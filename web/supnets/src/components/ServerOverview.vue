@@ -155,7 +155,7 @@ const fetchData = () => {
     .catch(() => {
       ElMessage({
         showClose: true,
-        message: 'Get server info from frps failed!',
+        message: 'Get server info from supnets failed!',
         type: 'warning',
       })
     })

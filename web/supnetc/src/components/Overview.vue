@@ -74,7 +74,7 @@ const fetchData = () => {
     .catch((err) => {
       ElMessage({
         showClose: true,
-        message: 'Get status info from frpc failed!' + err,
+        message: 'Get status info from supnetc failed!' + err,
         type: 'warning',
       })
     })

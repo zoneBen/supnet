@@ -23,8 +23,8 @@ var TestContext TestContextType
 // test-specific flags. However, those settings then get added
 // regardless whether the test is actually in the test suite.
 func RegisterCommonFlags(flags *flag.FlagSet) {
-	flags.StringVar(&TestContext.supnetclientPath, "supnetc-path", "../../bin/supnetc", "The frp client binary to use.")
-	flags.StringVar(&TestContext.supnetserverPath, "supnets-path", "../../bin/supnets", "The frp server binary to use.")
+	flags.StringVar(&TestContext.supnetclientPath, "supnetc-path", "../../bin/supnetc", "The supnet client binary to use.")
+	flags.StringVar(&TestContext.supnetserverPath, "supnets-path", "../../bin/supnets", "The supnet server binary to use.")
 	flags.StringVar(&TestContext.LogLevel, "log-level", "debug", "Log level.")
 	flags.BoolVar(&TestContext.Debug, "debug", false, "Enable debug mode to print detail info.")
 }

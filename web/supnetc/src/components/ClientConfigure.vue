@@ -8,7 +8,7 @@
       type="textarea"
       autosize
       v-model="textarea"
-      placeholder="frpc configrue file, can not be empty..."
+      placeholder="supnetc configrue file, can not be empty..."
     ></el-input>
   </div>
 </template>
@@ -30,7 +30,7 @@ const fetchData = () => {
     .catch(() => {
       ElMessage({
         showClose: true,
-        message: 'Get configure content from frpc failed!',
+        message: 'Get configure content from supnetc failed!',
         type: 'warning',
       })
     })
@@ -38,7 +38,7 @@ const fetchData = () => {
 
 const uploadConfig = () => {
   ElMessageBox.confirm(
-    'This operation will upload your frpc configure file content and hot reload it, do you want to continue?',
+    'This operation will upload your supnetc configure file content and hot reload it, do you want to continue?',
     'Notice',
     {
       confirmButtonText: 'Yes',
@@ -71,7 +71,7 @@ const uploadConfig = () => {
             .catch((err) => {
               ElMessage({
                 showClose: true,
-                message: 'Reload frpc configure file error, ' + err,
+                message: 'Reload supnetc configure file error, ' + err,
                 type: 'warning',
               })
             })
@@ -79,7 +79,7 @@ const uploadConfig = () => {
         .catch(() => {
           ElMessage({
             showClose: true,
-            message: 'Put config to frpc and hot reload failed!',
+            message: 'Put config to supnetc and hot reload failed!',
             type: 'warning',
           })
         })

@@ -40,7 +40,7 @@ func NewMockServers(portAllocator *port.Allocator) *MockServers {
 	)
 
 	udsIndex := portAllocator.Get()
-	udsAddr := fmt.Sprintf("%s/frp_echo_server_%d.sock", os.TempDir(), udsIndex)
+	udsAddr := fmt.Sprintf("%s/supnet_echo_server_%d.sock", os.TempDir(), udsIndex)
 	os.Remove(udsAddr)
 	s.udsEchoServer = streamserver.New(streamserver.Unix, streamserver.WithBindAddr(udsAddr))
 	return s

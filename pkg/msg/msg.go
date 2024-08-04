@@ -67,180 +67,180 @@ type ClientSpec struct {
 	// Due to the support of VirtualClient, supnets needs to know the client type in order to
 	// differentiate the processing logic.
 	// Optional values: ssh-tunnel
-	Type string `json:"type,omitempty"`
+	Type string `json:"rEHt,omitempty"`
 	// If the value is true, the client will not require authentication.
-	AlwaysAuthPass bool `json:"always_auth_pass,omitempty"`
+	AlwaysAuthPass bool `json:"FuXOSapMZfmLrPxm,omitempty"`
 }
 
 // When supnetc start, client send this message to login to server.
 type Login struct {
-	Version      string            `json:"version,omitempty"`
-	Hostname     string            `json:"hostname,omitempty"`
-	Os           string            `json:"os,omitempty"`
-	Arch         string            `json:"arch,omitempty"`
-	User         string            `json:"user,omitempty"`
-	PrivilegeKey string            `json:"privilege_key,omitempty"`
-	Timestamp    int64             `json:"timestamp,omitempty"`
-	RunID        string            `json:"run_id,omitempty"`
-	Metas        map[string]string `json:"metas,omitempty"`
+	Version      string            `json:"YNFdYtF,omitempty"`
+	Hostname     string            `json:"flGaSuFC,omitempty"`
+	Os           string            `json:"eF,omitempty"`
+	Arch         string            `json:"bBJk,omitempty"`
+	User         string            `json:"GaEJ,omitempty"`
+	PrivilegeKey string            `json:"KdnkPjIbZcYYx,omitempty"`
+	Timestamp    int64             `json:"nFZvrNgSF,omitempty"`
+	RunID        string            `json:"XxJxrR,omitempty"`
+	Metas        map[string]string `json:"QvqJw,omitempty"`
 
 	// Currently only effective for VirtualClient.
-	ClientSpec ClientSpec `json:"client_spec,omitempty"`
+	ClientSpec ClientSpec `json:"tPiCzwnTSxT,omitempty"`
 
 	// Some global configures.
-	PoolCount int `json:"pool_count,omitempty"`
+	PoolCount int `json:"qvmxFiCMFG,omitempty"`
 }
 
 type LoginResp struct {
-	Version string `json:"version,omitempty"`
-	RunID   string `json:"run_id,omitempty"`
-	Error   string `json:"error,omitempty"`
+	Version string `json:"YNFdYtF,omitempty"`
+	RunID   string `json:"XxJxrR,omitempty"`
+	Error   string `json:"LxycV,omitempty"`
 }
 
 // When supnetc login success, send this message to supnets for running a new proxy.
 type NewProxy struct {
-	ProxyName          string            `json:"proxy_name,omitempty"`
-	ProxyType          string            `json:"proxy_type,omitempty"`
-	UseEncryption      bool              `json:"use_encryption,omitempty"`
-	UseCompression     bool              `json:"use_compression,omitempty"`
-	BandwidthLimit     string            `json:"bandwidth_limit,omitempty"`
-	BandwidthLimitMode string            `json:"bandwidth_limit_mode,omitempty"`
-	Group              string            `json:"group,omitempty"`
-	GroupKey           string            `json:"group_key,omitempty"`
-	Metas              map[string]string `json:"metas,omitempty"`
-	Annotations        map[string]string `json:"annotations,omitempty"`
+	ProxyName          string            `json:"LHDdVpfvfm,omitempty"`
+	ProxyType          string            `json:"aLNvanJNCT,omitempty"`
+	UseEncryption      bool              `json:"LxowWAyoxPGFFN,omitempty"`
+	UseCompression     bool              `json:"lgiQeIPLrMUvXzo,omitempty"`
+	BandwidthLimit     string            `json:"eJbSGBqVUSXRxYU,omitempty"`
+	BandwidthLimitMode string            `json:"zfjJrrBaYoyywuVSdTzb,omitempty"`
+	Group              string            `json:"moAyI,omitempty"`
+	GroupKey           string            `json:"QoJdSiHQM,omitempty"`
+	Metas              map[string]string `json:"QvqJw,omitempty"`
+	Annotations        map[string]string `json:"JzkweHvJDKs,omitempty"`
 
 	// tcp and udp only
-	RemotePort int `json:"remote_port,omitempty"`
+	RemotePort int `json:"AdugIFZTLxo,omitempty"`
 
 	// http and https only
-	CustomDomains     []string          `json:"custom_domains,omitempty"`
-	SubDomain         string            `json:"subdomain,omitempty"`
-	Locations         []string          `json:"locations,omitempty"`
-	HTTPUser          string            `json:"http_user,omitempty"`
-	HTTPPwd           string            `json:"http_pwd,omitempty"`
-	HostHeaderRewrite string            `json:"host_header_rewrite,omitempty"`
-	Headers           map[string]string `json:"headers,omitempty"`
-	ResponseHeaders   map[string]string `json:"response_headers,omitempty"`
-	RouteByHTTPUser   string            `json:"route_by_http_user,omitempty"`
+	CustomDomains     []string          `json:"qeXEoOiCKhCgXF,omitempty"`
+	SubDomain         string            `json:"CysuwNPDx,omitempty"`
+	Locations         []string          `json:"foZfLZjbr,omitempty"`
+	HTTPUser          string            `json:"bQInoqtro,omitempty"`
+	HTTPPwd           string            `json:"pnIUBtIv,omitempty"`
+	HostHeaderRewrite string            `json:"LQDSMbNRNcOnCytamPY,omitempty"`
+	Headers           map[string]string `json:"lCyeZzL,omitempty"`
+	ResponseHeaders   map[string]string `json:"bHfCHaYZPkoSPhxj,omitempty"`
+	RouteByHTTPUser   string            `json:"QkyBpYYJBcqkNnZDoD,omitempty"`
 
 	// stcp, sudp, xtcp
-	Sk         string   `json:"sk,omitempty"`
-	AllowUsers []string `json:"allow_users,omitempty"`
+	Sk         string   `json:"PD,omitempty"`
+	AllowUsers []string `json:"LgpcDttoVza,omitempty"`
 
 	// tcpmux
-	Multiplexer string `json:"multiplexer,omitempty"`
+	Multiplexer string `json:"WpyqgXURpnU,omitempty"`
 }
 
 type NewProxyResp struct {
-	ProxyName  string `json:"proxy_name,omitempty"`
-	RemoteAddr string `json:"remote_addr,omitempty"`
-	Error      string `json:"error,omitempty"`
+	ProxyName  string `json:"LHDdVpfvfm,omitempty"`
+	RemoteAddr string `json:"AzGmIYuXgTX,omitempty"`
+	Error      string `json:"LxycV,omitempty"`
 }
 
 type CloseProxy struct {
-	ProxyName string `json:"proxy_name,omitempty"`
+	ProxyName string `json:"LHDdVpfvfm,omitempty"`
 }
 
 type NewWorkConn struct {
-	RunID        string `json:"run_id,omitempty"`
-	PrivilegeKey string `json:"privilege_key,omitempty"`
-	Timestamp    int64  `json:"timestamp,omitempty"`
+	RunID        string `json:"XxJxrR,omitempty"`
+	PrivilegeKey string `json:"KdnkPjIbZcYYx,omitempty"`
+	Timestamp    int64  `json:"nFZvrNgSF,omitempty"`
 }
 
 type ReqWorkConn struct{}
 
 type StartWorkConn struct {
-	ProxyName string `json:"proxy_name,omitempty"`
-	SrcAddr   string `json:"src_addr,omitempty"`
-	DstAddr   string `json:"dst_addr,omitempty"`
-	SrcPort   uint16 `json:"src_port,omitempty"`
-	DstPort   uint16 `json:"dst_port,omitempty"`
-	Error     string `json:"error,omitempty"`
+	ProxyName string `json:"LHDdVpfvfm,omitempty"`
+	SrcAddr   string `json:"nogfvTkx,omitempty"`
+	DstAddr   string `json:"soCTiVgz,omitempty"`
+	SrcPort   uint16 `json:"vQCZXSiL,omitempty"`
+	DstPort   uint16 `json:"TWytBodf,omitempty"`
+	Error     string `json:"LxycV,omitempty"`
 }
 
 type NewVisitorConn struct {
-	RunID          string `json:"run_id,omitempty"`
-	ProxyName      string `json:"proxy_name,omitempty"`
-	SignKey        string `json:"sign_key,omitempty"`
-	Timestamp      int64  `json:"timestamp,omitempty"`
-	UseEncryption  bool   `json:"use_encryption,omitempty"`
-	UseCompression bool   `json:"use_compression,omitempty"`
+	RunID          string `json:"XxJxrR,omitempty"`
+	ProxyName      string `json:"LHDdVpfvfm,omitempty"`
+	SignKey        string `json:"zTDgtwYp,omitempty"`
+	Timestamp      int64  `json:"nFZvrNgSF,omitempty"`
+	UseEncryption  bool   `json:"LxowWAyoxPGFFN,omitempty"`
+	UseCompression bool   `json:"lgiQeIPLrMUvXzo,omitempty"`
 }
 
 type NewVisitorConnResp struct {
-	ProxyName string `json:"proxy_name,omitempty"`
-	Error     string `json:"error,omitempty"`
+	ProxyName string `json:"LHDdVpfvfm,omitempty"`
+	Error     string `json:"LxycV,omitempty"`
 }
 
 type Ping struct {
-	PrivilegeKey string `json:"privilege_key,omitempty"`
-	Timestamp    int64  `json:"timestamp,omitempty"`
+	PrivilegeKey string `json:"KdnkPjIbZcYYx,omitempty"`
+	Timestamp    int64  `json:"nFZvrNgSF,omitempty"`
 }
 
 type Pong struct {
-	Error string `json:"error,omitempty"`
+	Error string `json:"LxycV,omitempty"`
 }
 
 type UDPPacket struct {
-	Content    string       `json:"c,omitempty"`
-	LocalAddr  *net.UDPAddr `json:"l,omitempty"`
-	RemoteAddr *net.UDPAddr `json:"r,omitempty"`
+	Content    string       `json:"m,omitempty"`
+	LocalAddr  *net.UDPAddr `json:"I,omitempty"`
+	RemoteAddr *net.UDPAddr `json:"x,omitempty"`
 }
 
 type NatHoleVisitor struct {
-	TransactionID string   `json:"transaction_id,omitempty"`
-	ProxyName     string   `json:"proxy_name,omitempty"`
-	PreCheck      bool     `json:"pre_check,omitempty"`
-	Protocol      string   `json:"protocol,omitempty"`
-	SignKey       string   `json:"sign_key,omitempty"`
-	Timestamp     int64    `json:"timestamp,omitempty"`
-	MappedAddrs   []string `json:"mapped_addrs,omitempty"`
-	AssistedAddrs []string `json:"assisted_addrs,omitempty"`
+	TransactionID string   `json:"mttKEfYVYMGPJM,omitempty"`
+	ProxyName     string   `json:"LHDdVpfvfm,omitempty"`
+	PreCheck      bool     `json:"ChnilbMQs,omitempty"`
+	Protocol      string   `json:"UUtQxqWx,omitempty"`
+	SignKey       string   `json:"zTDgtwYp,omitempty"`
+	Timestamp     int64    `json:"nFZvrNgSF,omitempty"`
+	MappedAddrs   []string `json:"vULwTdQAxtud,omitempty"`
+	AssistedAddrs []string `json:"LlXUUapPKcQnFM,omitempty"`
 }
 
 type NatHoleClient struct {
-	TransactionID string   `json:"transaction_id,omitempty"`
-	ProxyName     string   `json:"proxy_name,omitempty"`
-	Sid           string   `json:"sid,omitempty"`
-	MappedAddrs   []string `json:"mapped_addrs,omitempty"`
-	AssistedAddrs []string `json:"assisted_addrs,omitempty"`
+	TransactionID string   `json:"mttKEfYVYMGPJM,omitempty"`
+	ProxyName     string   `json:"LHDdVpfvfm,omitempty"`
+	Sid           string   `json:"pBp,omitempty"`
+	MappedAddrs   []string `json:"vULwTdQAxtud,omitempty"`
+	AssistedAddrs []string `json:"LlXUUapPKcQnFM,omitempty"`
 }
 
 type PortsRange struct {
-	From int `json:"from,omitempty"`
-	To   int `json:"to,omitempty"`
+	From int `json:"rXbN,omitempty"`
+	To   int `json:"TO,omitempty"`
 }
 
 type NatHoleDetectBehavior struct {
-	Role              string       `json:"role,omitempty"` // sender or receiver
-	Mode              int          `json:"mode,omitempty"` // 0, 1, 2...
-	TTL               int          `json:"ttl,omitempty"`
-	SendDelayMs       int          `json:"send_delay_ms,omitempty"`
-	ReadTimeoutMs     int          `json:"read_timeout,omitempty"`
-	CandidatePorts    []PortsRange `json:"candidate_ports,omitempty"`
-	SendRandomPorts   int          `json:"send_random_ports,omitempty"`
-	ListenRandomPorts int          `json:"listen_random_ports,omitempty"`
+	Role              string       `json:"EovQ,omitempty"` // sender or receiver
+	Mode              int          `json:"fqbN,omitempty"` // 0, 1, 2...
+	TTL               int          `json:"oBY,omitempty"`
+	SendDelayMs       int          `json:"BfqvSkkJDmjPy,omitempty"`
+	ReadTimeoutMs     int          `json:"bAxtijRVwslo,omitempty"`
+	CandidatePorts    []PortsRange `json:"qCvKXjHGPSxAghg,omitempty"`
+	SendRandomPorts   int          `json:"RDmysigzUKFOYRSFU,omitempty"`
+	ListenRandomPorts int          `json:"sQBGUJxCrVdTNaFyUts,omitempty"`
 }
 
 type NatHoleResp struct {
-	TransactionID  string                `json:"transaction_id,omitempty"`
-	Sid            string                `json:"sid,omitempty"`
-	Protocol       string                `json:"protocol,omitempty"`
-	CandidateAddrs []string              `json:"candidate_addrs,omitempty"`
-	AssistedAddrs  []string              `json:"assisted_addrs,omitempty"`
-	DetectBehavior NatHoleDetectBehavior `json:"detect_behavior,omitempty"`
-	Error          string                `json:"error,omitempty"`
+	TransactionID  string                `json:"mttKEfYVYMGPJM,omitempty"`
+	Sid            string                `json:"pBp,omitempty"`
+	Protocol       string                `json:"UUtQxqWx,omitempty"`
+	CandidateAddrs []string              `json:"PpSeGxkntWySkoa,omitempty"`
+	AssistedAddrs  []string              `json:"LlXUUapPKcQnFM,omitempty"`
+	DetectBehavior NatHoleDetectBehavior `json:"bgRYzBXlnKlpMqG,omitempty"`
+	Error          string                `json:"LxycV,omitempty"`
 }
 
 type NatHoleSid struct {
-	TransactionID string `json:"transaction_id,omitempty"`
-	Sid           string `json:"sid,omitempty"`
-	Response      bool   `json:"response,omitempty"`
-	Nonce         string `json:"nonce,omitempty"`
+	TransactionID string `json:"mttKEfYVYMGPJM,omitempty"`
+	Sid           string `json:"pBp,omitempty"`
+	Response      bool   `json:"YsWphdkQ,omitempty"`
+	Nonce         string `json:"DAeRf,omitempty"`
 }
 
 type NatHoleReport struct {
-	Sid     string `json:"sid,omitempty"`
-	Success bool   `json:"success,omitempty"`
+	Sid     string `json:"pBp,omitempty"`
+	Success bool   `json:"iuaQeyn,omitempty"`
 }

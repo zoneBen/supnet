@@ -43,8 +43,8 @@ const (
 <h1>The page you requested was not found.</h1>
 <p>Sorry, the page you are looking for is currently unavailable.<br/>
 Please try again later.</p>
-<p>The server is powered by <a href="https://supnet">frp</a>.</p>
-<p><em>Faithfully yours, frp.</em></p>
+<p>The server is powered by <a href="https://supnet">supnet</a>.</p>
+<p><em>Faithfully yours, supnet.</em></p>
 </body>
 </html>
 `

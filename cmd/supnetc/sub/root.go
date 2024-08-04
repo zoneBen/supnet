@@ -51,7 +51,7 @@ func init() {
 
 var rootCmd = &cobra.Command{
 	Use:   "supnetc",
-	Short: "supnetc is the client of frp (https://supnet)",
+	Short: "supnetc is the client of supnet ",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if showVersion {
 			fmt.Println(version.Full())

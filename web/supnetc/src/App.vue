@@ -3,7 +3,7 @@
     <header class="grid-content header-color">
       <div class="header-content">
         <div class="brand">
-          <a href="#">frp client</a>
+          <a href="#">supnet client</a>
         </div>
         <div class="dark-switch">
           <el-switch
@@ -57,7 +57,7 @@ const toggleDark = useToggle(isDark)
 
 const handleSelect = (key: string) => {
   if (key == '') {
-    window.open('https://github.com/fatedier/frp')
+    window.open('')
   }
 }
 </script>

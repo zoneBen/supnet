@@ -1,4 +1,4 @@
-# frpc-dashboard
+# supnetc-dashboard
 
 ## Project Setup
 

@@ -1,4 +1,4 @@
-// Copyright 2023 The frp Authors
+//
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import (
 func createSuccessInfo(user string, pc v1.ProxyConfigurer, ps *proxy.WorkingStatus) string {
 	base := pc.GetBaseConfig()
 	out := "\n"
-	out += "frp (via SSH) (Ctrl+C to quit)\n\n"
+	out += "supnet (via SSH) (Ctrl+C to quit)\n\n"
 	out += "User: " + user + "\n"
 	out += "ProxyName: " + base.Name + "\n"
 	out += "Type: " + base.Type + "\n"

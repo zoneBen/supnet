@@ -1,4 +1,4 @@
-# frps-dashboard
+# supnets-dashboard
 
 ## Project Setup
 

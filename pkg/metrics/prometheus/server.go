@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	namespace       = "frp"
+	namespace       = "supnet"
 	serverSubsystem = "server"
 )
 

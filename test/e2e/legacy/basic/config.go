@@ -20,11 +20,11 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 
 			portName := port.GenName("TCP")
 			serverConf += fmt.Sprintf(`
-			token = {{ %s{{ .Envs.FRP_TOKEN }}%s }}
+			token = {{ %s{{ .Envs.SUPNET_TOKEN }}%s }}
 			`, "`", "`")
 
 			clientConf += fmt.Sprintf(`
-			token = {{ %s{{ .Envs.FRP_TOKEN }}%s }}
+			token = {{ %s{{ .Envs.SUPNET_TOKEN }}%s }}
 
 			[tcp]
 			type = tcp
@@ -32,7 +32,7 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 			remote_port = {{ .%s }}
 			`, "`", "`", framework.TCPEchoServerPort, portName)
 
-			f.SetEnvs([]string{"FRP_TOKEN=123"})
+			f.SetEnvs([]string{"SUPNET_TOKEN=123"})
 			f.RunProcesses([]string{serverConf}, []string{clientConf})
 
 			framework.NewRequestExpect(f).PortName(portName).Ensure()

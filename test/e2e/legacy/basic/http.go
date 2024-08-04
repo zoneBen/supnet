@@ -276,7 +276,7 @@ var _ = ginkgo.Describe("[Feature: HTTP]", func() {
 			type = http
 			local_port = %d
 			custom_domains = normal.example.com
-			header_X-From-Where = frp
+			header_X-From-Where = supnet
 			`, localPort)
 
 		f.RunProcesses([]string{serverConf}, []string{clientConf})
@@ -286,7 +286,7 @@ var _ = ginkgo.Describe("[Feature: HTTP]", func() {
 			RequestModify(func(r *request.Request) {
 				r.HTTP().HTTPHost("normal.example.com")
 			}).
-			ExpectResp([]byte("frp")). // local http server will write this X-From-Where header to response body
+			ExpectResp([]byte("supnet")). // local http server will write this X-From-Where header to response body
 			Ensure()
 	})
 

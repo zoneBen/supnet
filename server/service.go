@@ -62,7 +62,7 @@ const (
 )
 
 func init() {
-	crypto.DefaultSalt = "frp"
+	crypto.DefaultSalt = "supnet"
 	// Disable quic-go's receive buffer warning.
 	os.Setenv("QUIC_GO_DISABLE_RECEIVE_BUFFER_WARNING", "true")
 	// Disable quic-go's ECN support by default. It may cause issues on certain operating systems.
@@ -88,7 +88,7 @@ type Service struct {
 	// Accept connections using websocket
 	websocketListener net.Listener
 
-	// Accept frp tls connections
+	// Accept supnet tls connections
 	tlsListener net.Listener
 
 	// Accept pipe connections from ssh tunnel gateway
@@ -249,7 +249,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	if cfg.QUICBindPort > 0 {
 		address := net.JoinHostPort(cfg.BindAddr, strconv.Itoa(cfg.QUICBindPort))
 		quicTLSCfg := tlsConfig.Clone()
-		quicTLSCfg.NextProtos = []string{"frp"}
+		quicTLSCfg.NextProtos = []string{"supnet"}
 		svr.quicListener, err = quic.ListenAddr(address, quicTLSCfg, &quic.Config{
 			MaxIdleTimeout:     time.Duration(cfg.Transport.QUIC.MaxIdleTimeout) * time.Second,
 			MaxIncomingStreams: int64(cfg.Transport.QUIC.MaxIncomingStreams),
@@ -325,7 +325,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		}
 	}
 
-	// frp tls listener
+	// supnet tls listener
 	svr.tlsListener = svr.muxer.Listen(2, 1, func(data []byte) bool {
 		// tls first byte can be 0x16 only when vhost https port is not same with bind port
 		return int(data[0]) == netpkg.FRPTLSHeadByte || int(data[0]) == 0x16
