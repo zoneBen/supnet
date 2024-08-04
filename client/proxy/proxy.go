@@ -24,10 +24,10 @@ import (
 	"sync"
 	"time"
 
-	libio "github.com/fatedier/golib/io"
-	libnet "github.com/fatedier/golib/net"
 	pp "github.com/pires/go-proxyproto"
 	"golang.org/x/time/rate"
+	libio "supnet/golib/io"
+	libnet "supnet/golib/net"
 
 	"supnet/pkg/config/types"
 	v1 "supnet/pkg/config/v1"

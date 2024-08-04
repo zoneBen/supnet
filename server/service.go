@@ -26,11 +26,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fatedier/golib/crypto"
-	"github.com/fatedier/golib/net/mux"
 	fmux "github.com/hashicorp/yamux"
 	quic "github.com/quic-go/quic-go"
 	"github.com/samber/lo"
+	"supnet/golib/crypto"
+	"supnet/golib/net/mux"
 
 	"supnet/pkg/auth"
 	v1 "supnet/pkg/config/v1"

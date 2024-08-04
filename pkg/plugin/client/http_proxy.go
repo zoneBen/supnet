@@ -24,8 +24,8 @@ import (
 	"strings"
 	"time"
 
-	libio "github.com/fatedier/golib/io"
-	libnet "github.com/fatedier/golib/net"
+	libio "supnet/golib/io"
+	libnet "supnet/golib/net"
 
 	v1 "supnet/pkg/config/v1"
 	netpkg "supnet/pkg/util/net"

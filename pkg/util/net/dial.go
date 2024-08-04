@@ -5,8 +5,8 @@ import (
 	"net"
 	"net/url"
 
-	libnet "github.com/fatedier/golib/net"
 	"golang.org/x/net/websocket"
+	libnet "supnet/golib/net"
 )
 
 func DialHookCustomTLSHeadByte(enableTLS bool, disableCustomTLSHeadByte bool) libnet.AfterHookFunc {

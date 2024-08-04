@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	libio "github.com/fatedier/golib/io"
 	"golang.org/x/time/rate"
+	libio "supnet/golib/io"
 
 	"supnet/pkg/config/types"
 	v1 "supnet/pkg/config/v1"

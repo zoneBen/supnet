@@ -20,7 +20,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 
-	"github.com/fatedier/golib/pool"
+	"supnet/golib/pool"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/util/log"

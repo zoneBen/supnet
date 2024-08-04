@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/fatedier/golib/errors"
+	"supnet/golib/errors"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"

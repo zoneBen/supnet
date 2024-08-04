@@ -20,8 +20,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fatedier/golib/errors"
-	"github.com/fatedier/golib/pool"
+	"supnet/golib/errors"
+	"supnet/golib/pool"
 
 	"supnet/pkg/msg"
 )

@@ -20,7 +20,7 @@ import (
 	"net"
 	"time"
 
-	libnet "github.com/fatedier/golib/net"
+	libnet "supnet/golib/net"
 )
 
 var FRPTLSHeadByte = 0x83

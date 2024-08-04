@@ -20,7 +20,7 @@ import (
 	"net"
 	"sync"
 
-	gerr "github.com/fatedier/golib/errors"
+	gerr "supnet/golib/errors"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/util/tcpmux"

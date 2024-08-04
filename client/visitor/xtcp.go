@@ -24,10 +24,10 @@ import (
 	"sync"
 	"time"
 
-	libio "github.com/fatedier/golib/io"
 	fmux "github.com/hashicorp/yamux"
 	quic "github.com/quic-go/quic-go"
 	"golang.org/x/time/rate"
+	libio "supnet/golib/io"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"

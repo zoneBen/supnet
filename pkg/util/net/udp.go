@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fatedier/golib/pool"
+	"supnet/golib/pool"
 )
 
 type UDPPacket struct {

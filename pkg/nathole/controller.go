@@ -25,9 +25,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fatedier/golib/errors"
 	"github.com/samber/lo"
 	"golang.org/x/sync/errgroup"
+	"supnet/golib/errors"
 
 	"supnet/pkg/msg"
 	"supnet/pkg/transport"

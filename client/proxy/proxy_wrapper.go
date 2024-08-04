@@ -23,7 +23,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fatedier/golib/errors"
+	"supnet/golib/errors"
 
 	"supnet/client/event"
 	"supnet/client/health"

@@ -3,8 +3,8 @@ package ssh
 import (
 	"net"
 
-	libio "github.com/fatedier/golib/io"
 	"golang.org/x/crypto/ssh"
+	libio "supnet/golib/io"
 )
 
 type TunnelClient struct {

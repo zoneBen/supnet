@@ -20,7 +20,7 @@ import (
 	"strconv"
 	"time"
 
-	libio "github.com/fatedier/golib/io"
+	libio "supnet/golib/io"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"

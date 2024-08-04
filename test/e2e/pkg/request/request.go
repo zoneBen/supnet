@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	libnet "github.com/fatedier/golib/net"
+	libnet "supnet/golib/net"
 
 	httppkg "supnet/pkg/util/http"
 	"supnet/test/e2e/pkg/rpc"

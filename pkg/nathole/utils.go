@@ -20,8 +20,8 @@ import (
 	"net"
 	"strconv"
 
-	"github.com/fatedier/golib/crypto"
 	"github.com/pion/stun/v2"
+	"supnet/golib/crypto"
 
 	"supnet/pkg/msg"
 )

@@ -21,7 +21,7 @@ import (
 	"slices"
 	"sync"
 
-	libio "github.com/fatedier/golib/io"
+	libio "supnet/golib/io"
 
 	netpkg "supnet/pkg/util/net"
 	"supnet/pkg/util/util"

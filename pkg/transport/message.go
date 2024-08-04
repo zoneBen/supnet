@@ -19,7 +19,7 @@ import (
 	"reflect"
 	"sync"
 
-	"github.com/fatedier/golib/errors"
+	"supnet/golib/errors"
 
 	"supnet/pkg/msg"
 )

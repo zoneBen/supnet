@@ -19,7 +19,7 @@ import (
 	"strconv"
 	"sync"
 
-	gerr "github.com/fatedier/golib/errors"
+	gerr "supnet/golib/errors"
 
 	"supnet/server/ports"
 )

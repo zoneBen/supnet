@@ -22,8 +22,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fatedier/golib/crypto"
 	quic "github.com/quic-go/quic-go"
+	"supnet/golib/crypto"
 
 	"supnet/pkg/util/xlog"
 )

@@ -23,8 +23,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/fatedier/golib/errors"
-	libio "github.com/fatedier/golib/io"
+	"supnet/golib/errors"
+	libio "supnet/golib/io"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"

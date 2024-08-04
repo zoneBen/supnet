@@ -24,8 +24,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/fatedier/golib/crypto"
 	"github.com/samber/lo"
+	"supnet/golib/crypto"
 
 	"supnet/client/proxy"
 	"supnet/pkg/auth"

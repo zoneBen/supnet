@@ -24,10 +24,10 @@ import (
 	"sync"
 	"time"
 
-	libnet "github.com/fatedier/golib/net"
 	fmux "github.com/hashicorp/yamux"
 	quic "github.com/quic-go/quic-go"
 	"github.com/samber/lo"
+	libnet "supnet/golib/net"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/transport"

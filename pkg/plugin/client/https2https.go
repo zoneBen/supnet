@@ -26,8 +26,8 @@ import (
 	"net/http/httputil"
 	"time"
 
-	"github.com/fatedier/golib/pool"
 	"github.com/samber/lo"
+	"supnet/golib/pool"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/transport"

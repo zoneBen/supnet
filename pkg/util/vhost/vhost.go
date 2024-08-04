@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fatedier/golib/errors"
+	"supnet/golib/errors"
 
 	"supnet/pkg/util/log"
 	netpkg "supnet/pkg/util/net"

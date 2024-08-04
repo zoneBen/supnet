@@ -27,8 +27,8 @@ import (
 	"strings"
 	"time"
 
-	libio "github.com/fatedier/golib/io"
-	"github.com/fatedier/golib/pool"
+	libio "supnet/golib/io"
+	"supnet/golib/pool"
 
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"

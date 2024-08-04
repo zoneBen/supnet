@@ -24,9 +24,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/fatedier/golib/pool"
 	"golang.org/x/net/ipv4"
 	"k8s.io/apimachinery/pkg/util/sets"
+	"supnet/golib/pool"
 
 	"supnet/pkg/msg"
 	"supnet/pkg/transport"

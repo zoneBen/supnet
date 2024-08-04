@@ -20,8 +20,8 @@ import (
 	"net"
 	"sync"
 
-	"github.com/fatedier/golib/errors"
 	pp "github.com/pires/go-proxyproto"
+	"supnet/golib/errors"
 
 	v1 "supnet/pkg/config/v1"
 )

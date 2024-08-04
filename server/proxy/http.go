@@ -20,7 +20,7 @@ import (
 	"reflect"
 	"strings"
 
-	libio "github.com/fatedier/golib/io"
+	libio "supnet/golib/io"
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/util/limit"
