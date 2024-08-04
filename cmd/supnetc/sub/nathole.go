@@ -20,9 +20,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/fatedier/frp/pkg/config"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/nathole"
+	"supnet/pkg/config"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/nathole"
 )
 
 var (

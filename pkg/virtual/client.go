@@ -18,10 +18,10 @@ import (
 	"context"
 	"net"
 
-	"github.com/fatedier/frp/client"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
+	"supnet/client"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	netpkg "supnet/pkg/util/net"
 )
 
 type ClientOptions struct {

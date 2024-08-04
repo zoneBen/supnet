@@ -27,15 +27,15 @@ import (
 	libio "github.com/fatedier/golib/io"
 	"golang.org/x/time/rate"
 
-	"github.com/fatedier/frp/pkg/config/types"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/util/limit"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/server/controller"
-	"github.com/fatedier/frp/server/metrics"
+	"supnet/pkg/config/types"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	plugin "supnet/pkg/plugin/server"
+	"supnet/pkg/util/limit"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/xlog"
+	"supnet/server/controller"
+	"supnet/server/metrics"
 )
 
 var proxyFactoryRegistry = map[reflect.Type]func(*BaseProxy) Proxy{}
@@ -119,7 +119,7 @@ func (pxy *BaseProxy) Close() {
 }
 
 // GetWorkConnFromPool try to get a new work connections from pool
-// for quickly response, we immediately send the StartWorkConn message to frpc after take out one from pool
+// for quickly response, we immediately send the StartWorkConn message to supnetc after take out one from pool
 func (pxy *BaseProxy) GetWorkConnFromPool(src, dst net.Addr) (workConn net.Conn, err error) {
 	xl := xlog.FromContextSafe(pxy.ctx)
 	// try all connections from the pool

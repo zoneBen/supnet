@@ -1,0 +1,21 @@
+[common]
+bind_addr = 0.0.0.0
+bind_port = 62101
+bind_udp_port = 62102
+kcp_bind_port = 62103
+vhost_http_port = 62104
+vhost_https_port = 62105
+vhost_http_timeout = 60
+dashboard_addr = 0.0.0.0
+dashboard_port = 62106
+dashboard_user = admin
+dashboard_pwd = @Ss55555
+log_level = info
+log_max_days = 3
+token = 26c3dd56b8846a2f033d755a6b
+heartbeat_timeout = 90
+allow_ports = 62110-62610
+max_pool_count = 5
+max_ports_per_client = 0
+authentication_timeout = 900
+tcp_mux = true

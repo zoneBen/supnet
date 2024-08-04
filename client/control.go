@@ -20,22 +20,22 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/client/visitor"
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/transport"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/wait"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"supnet/client/proxy"
+	"supnet/client/visitor"
+	"supnet/pkg/auth"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	"supnet/pkg/transport"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/wait"
+	"supnet/pkg/util/xlog"
 )
 
 type SessionContext struct {
 	// The client common configuration.
 	Common *v1.ClientCommonConfig
 
-	// Unique ID obtained from frps.
+	// Unique ID obtained from supnets.
 	// It should be attached to the login message when reconnecting.
 	RunID string
 	// Underlying control connection. Once conn is closed, the msgDispatcher and the entire Control will exit.
@@ -218,7 +218,7 @@ func (ctl *Control) Done() <-chan struct{} {
 	return ctl.doneCh
 }
 
-// connectServer return a new connection to frps
+// connectServer return a new connection to supnets
 func (ctl *Control) connectServer() (net.Conn, error) {
 	return ctl.sessionCtx.Connector.Connect()
 }

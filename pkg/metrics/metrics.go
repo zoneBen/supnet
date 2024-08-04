@@ -15,7 +15,7 @@
 package metrics
 
 import (
-	"github.com/fatedier/frp/pkg/metrics/aggregate"
+	"supnet/pkg/metrics/aggregate"
 )
 
 var (

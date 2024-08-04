@@ -32,28 +32,28 @@ import (
 	quic "github.com/quic-go/quic-go"
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	modelmetrics "github.com/fatedier/frp/pkg/metrics"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/nathole"
-	plugin "github.com/fatedier/frp/pkg/plugin/server"
-	"github.com/fatedier/frp/pkg/ssh"
-	"github.com/fatedier/frp/pkg/transport"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
-	"github.com/fatedier/frp/pkg/util/log"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/tcpmux"
-	"github.com/fatedier/frp/pkg/util/util"
-	"github.com/fatedier/frp/pkg/util/version"
-	"github.com/fatedier/frp/pkg/util/vhost"
-	"github.com/fatedier/frp/pkg/util/xlog"
-	"github.com/fatedier/frp/server/controller"
-	"github.com/fatedier/frp/server/group"
-	"github.com/fatedier/frp/server/metrics"
-	"github.com/fatedier/frp/server/ports"
-	"github.com/fatedier/frp/server/proxy"
-	"github.com/fatedier/frp/server/visitor"
+	"supnet/pkg/auth"
+	v1 "supnet/pkg/config/v1"
+	modelmetrics "supnet/pkg/metrics"
+	"supnet/pkg/msg"
+	"supnet/pkg/nathole"
+	plugin "supnet/pkg/plugin/server"
+	"supnet/pkg/ssh"
+	"supnet/pkg/transport"
+	httppkg "supnet/pkg/util/http"
+	"supnet/pkg/util/log"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/tcpmux"
+	"supnet/pkg/util/util"
+	"supnet/pkg/util/version"
+	"supnet/pkg/util/vhost"
+	"supnet/pkg/util/xlog"
+	"supnet/server/controller"
+	"supnet/server/group"
+	"supnet/server/metrics"
+	"supnet/server/ports"
+	"supnet/server/proxy"
+	"supnet/server/visitor"
 )
 
 const (
@@ -234,7 +234,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	ln = svr.muxer.DefaultListener()
 
 	svr.listener = ln
-	log.Infof("frps tcp listen on %s", address)
+	log.Infof("supnets tcp listen on %s", address)
 
 	// Listen for accepting connections from client using kcp protocol.
 	if cfg.KCPBindPort > 0 {
@@ -243,7 +243,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		if err != nil {
 			return nil, fmt.Errorf("listen on kcp udp address %s error: %v", address, err)
 		}
-		log.Infof("frps kcp listen on udp %s", address)
+		log.Infof("supnets kcp listen on udp %s", address)
 	}
 
 	if cfg.QUICBindPort > 0 {
@@ -258,7 +258,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		if err != nil {
 			return nil, fmt.Errorf("listen on quic udp address %s error: %v", address, err)
 		}
-		log.Infof("frps quic listen on %s", address)
+		log.Infof("supnets quic listen on %s", address)
 	}
 
 	if cfg.SSHTunnelGateway.BindPort > 0 {
@@ -267,7 +267,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 			return nil, fmt.Errorf("create ssh gateway error: %v", err)
 		}
 		svr.sshTunnelGateway = sshGateway
-		log.Infof("frps sshTunnelGateway listen on port %d", cfg.SSHTunnelGateway.BindPort)
+		log.Infof("supnets sshTunnelGateway listen on port %d", cfg.SSHTunnelGateway.BindPort)
 	}
 
 	// Listen for accepting connections from client using websocket protocol.
@@ -506,16 +506,16 @@ func (svr *Service) HandleListener(l net.Listener, internal bool) {
 		}
 
 		// Start a new goroutine to handle connection.
-		go func(ctx context.Context, frpConn net.Conn) {
+		go func(ctx context.Context, supnetconn net.Conn) {
 			if lo.FromPtr(svr.cfg.Transport.TCPMux) && !internal {
 				fmuxCfg := fmux.DefaultConfig()
 				fmuxCfg.KeepAliveInterval = time.Duration(svr.cfg.Transport.TCPMuxKeepaliveInterval) * time.Second
 				fmuxCfg.LogOutput = io.Discard
 				fmuxCfg.MaxStreamWindowSize = 6 * 1024 * 1024
-				session, err := fmux.Server(frpConn, fmuxCfg)
+				session, err := fmux.Server(supnetconn, fmuxCfg)
 				if err != nil {
 					log.Warnf("Failed to create mux connection: %v", err)
-					frpConn.Close()
+					supnetconn.Close()
 					return
 				}
 
@@ -529,7 +529,7 @@ func (svr *Service) HandleListener(l net.Listener, internal bool) {
 					go svr.handleConnection(ctx, stream, internal)
 				}
 			} else {
-				svr.handleConnection(ctx, frpConn, internal)
+				svr.handleConnection(ctx, supnetconn, internal)
 			}
 		}(ctx, c)
 	}
@@ -544,15 +544,15 @@ func (svr *Service) HandleQUICListener(l *quic.Listener) {
 			return
 		}
 		// Start a new goroutine to handle connection.
-		go func(ctx context.Context, frpConn quic.Connection) {
+		go func(ctx context.Context, supnetconn quic.Connection) {
 			for {
-				stream, err := frpConn.AcceptStream(context.Background())
+				stream, err := supnetconn.AcceptStream(context.Background())
 				if err != nil {
 					log.Debugf("Accept new quic mux stream error: %v", err)
-					_ = frpConn.CloseWithError(0, "")
+					_ = supnetconn.CloseWithError(0, "")
 					return
 				}
-				go svr.handleConnection(ctx, netpkg.QuicStreamToNetConn(stream, frpConn), false)
+				go svr.handleConnection(ctx, netpkg.QuicStreamToNetConn(stream, supnetconn), false)
 			}
 		}(context.Background(), c)
 	}

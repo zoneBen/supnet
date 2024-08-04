@@ -25,12 +25,12 @@ import (
 
 	"github.com/fatedier/golib/errors"
 
-	"github.com/fatedier/frp/client/event"
-	"github.com/fatedier/frp/client/health"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"supnet/client/event"
+	"supnet/client/health"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	"supnet/pkg/transport"
+	"supnet/pkg/util/xlog"
 )
 
 const (

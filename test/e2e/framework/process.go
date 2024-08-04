@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"time"
 
-	flog "github.com/fatedier/frp/pkg/util/log"
-	"github.com/fatedier/frp/test/e2e/pkg/process"
+	flog "supnet/pkg/util/log"
+	"supnet/test/e2e/pkg/process"
 )
 
 // RunProcesses run multiple processes from templates.
-// The first template should always be frps.
+// The first template should always be supnets.
 func (f *Framework) RunProcesses(serverTemplates []string, clientTemplates []string) ([]*process.Process, []*process.Process) {
 	templates := make([]string, 0, len(serverTemplates)+len(clientTemplates))
 	templates = append(templates, serverTemplates...)
@@ -34,7 +34,7 @@ func (f *Framework) RunProcesses(serverTemplates []string, clientTemplates []str
 			flog.Debugf("[%s] %s", path, outs[i])
 		}
 
-		p := process.NewWithEnvs(TestContext.FRPServerPath, []string{"-c", path}, f.osEnvs)
+		p := process.NewWithEnvs(TestContext.supnetserverPath, []string{"-c", path}, f.osEnvs)
 		f.serverConfPaths = append(f.serverConfPaths, path)
 		f.serverProcesses = append(f.serverProcesses, p)
 		currentServerProcesses = append(currentServerProcesses, p)
@@ -55,7 +55,7 @@ func (f *Framework) RunProcesses(serverTemplates []string, clientTemplates []str
 			flog.Debugf("[%s] %s", path, outs[index])
 		}
 
-		p := process.NewWithEnvs(TestContext.FRPClientPath, []string{"-c", path}, f.osEnvs)
+		p := process.NewWithEnvs(TestContext.supnetclientPath, []string{"-c", path}, f.osEnvs)
 		f.clientConfPaths = append(f.clientConfPaths, path)
 		f.clientProcesses = append(f.clientProcesses, p)
 		currentClientProcesses = append(currentClientProcesses, p)
@@ -68,8 +68,8 @@ func (f *Framework) RunProcesses(serverTemplates []string, clientTemplates []str
 	return currentServerProcesses, currentClientProcesses
 }
 
-func (f *Framework) RunFrps(args ...string) (*process.Process, string, error) {
-	p := process.NewWithEnvs(TestContext.FRPServerPath, args, f.osEnvs)
+func (f *Framework) Runsupnets(args ...string) (*process.Process, string, error) {
+	p := process.NewWithEnvs(TestContext.supnetserverPath, args, f.osEnvs)
 	f.serverProcesses = append(f.serverProcesses, p)
 	err := p.Start()
 	if err != nil {
@@ -80,8 +80,8 @@ func (f *Framework) RunFrps(args ...string) (*process.Process, string, error) {
 	return p, p.StdOutput(), nil
 }
 
-func (f *Framework) RunFrpc(args ...string) (*process.Process, string, error) {
-	p := process.NewWithEnvs(TestContext.FRPClientPath, args, f.osEnvs)
+func (f *Framework) Runsupnetc(args ...string) (*process.Process, string, error) {
+	p := process.NewWithEnvs(TestContext.supnetclientPath, args, f.osEnvs)
 	f.clientProcesses = append(f.clientProcesses, p)
 	err := p.Start()
 	if err != nil {

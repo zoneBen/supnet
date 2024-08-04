@@ -23,11 +23,11 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/client/event"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"supnet/client/event"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	"supnet/pkg/transport"
+	"supnet/pkg/util/xlog"
 )
 
 type Manager struct {

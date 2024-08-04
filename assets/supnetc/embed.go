@@ -1,9 +1,9 @@
-package frpc
+package supnetc
 
 import (
 	"embed"
 
-	"github.com/fatedier/frp/assets"
+	"supnet/assets"
 )
 
 //go:embed static/*

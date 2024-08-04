@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//go:build !frps
+//go:build !supnets
 
 package proxy
 
@@ -26,11 +26,11 @@ import (
 	"github.com/fatedier/golib/errors"
 	libio "github.com/fatedier/golib/io"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/proto/udp"
-	"github.com/fatedier/frp/pkg/util/limit"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	"supnet/pkg/proto/udp"
+	"supnet/pkg/util/limit"
+	netpkg "supnet/pkg/util/net"
 )
 
 func init() {

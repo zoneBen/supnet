@@ -29,11 +29,11 @@ import (
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/apimachinery/pkg/util/yaml"
 
-	"github.com/fatedier/frp/pkg/config/legacy"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/config/v1/validation"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/util/util"
+	"supnet/pkg/config/legacy"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/config/v1/validation"
+	"supnet/pkg/msg"
+	"supnet/pkg/util/util"
 )
 
 var glbEnvs map[string]string

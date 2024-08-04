@@ -27,16 +27,16 @@ import (
 	"github.com/fatedier/golib/crypto"
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/client/proxy"
-	"github.com/fatedier/frp/pkg/auth"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/msg"
-	httppkg "github.com/fatedier/frp/pkg/util/http"
-	"github.com/fatedier/frp/pkg/util/log"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/version"
-	"github.com/fatedier/frp/pkg/util/wait"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"supnet/client/proxy"
+	"supnet/pkg/auth"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/msg"
+	httppkg "supnet/pkg/util/http"
+	"supnet/pkg/util/log"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/version"
+	"supnet/pkg/util/wait"
+	"supnet/pkg/util/xlog"
 )
 
 func init() {
@@ -75,14 +75,14 @@ type ServiceOptions struct {
 	// The Connector shields the underlying connection details, whether it is through TCP or QUIC connection,
 	// and regardless of whether multiplexing is used.
 	//
-	// If it is not set, the default frpc connector will be used.
-	// By using a custom Connector, it can be used to implement a VirtualClient, which connects to frps
+	// If it is not set, the default supnetc connector will be used.
+	// By using a custom Connector, it can be used to implement a VirtualClient, which connects to supnets
 	// through a pipe instead of a real physical connection.
 	ConnectorCreator func(context.Context, *v1.ClientCommonConfig) Connector
 
 	// HandleWorkConnCb is a callback function that is called when a new work connection is created.
 	//
-	// If it is not set, the default frpc implementation will be used.
+	// If it is not set, the default supnetc implementation will be used.
 	HandleWorkConnCb func(*v1.ProxyBaseConfig, net.Conn, *msg.StartWorkConn) bool
 }
 
@@ -96,12 +96,12 @@ func setServiceOptionsDefault(options *ServiceOptions) {
 	}
 }
 
-// Service is the client service that connects to frps and provides proxy services.
+// Service is the client service that connects to supnets and provides proxy services.
 type Service struct {
 	ctlMu sync.RWMutex
 	// manager control connection with server
 	ctl *Control
-	// Uniq id got from frps, it will be attached to loginMsg.
+	// Uniq id got from supnets, it will be attached to loginMsg.
 	runID string
 
 	// Sets authentication based on selected method
@@ -169,7 +169,7 @@ func (svr *Service) Run(ctx context.Context) error {
 		netpkg.SetDefaultDNSAddress(svr.common.DNSServer)
 	}
 
-	// first login to frps
+	// first login to supnets
 	svr.loopLoginUntilSuccess(10*time.Second, lo.FromPtr(svr.common.LoginFailExit))
 	if svr.ctl == nil {
 		cancelCause := cancelErr{}
@@ -223,7 +223,7 @@ func (svr *Service) keepControllerWorking() {
 	), true, svr.ctx.Done())
 }
 
-// login creates a connection to frps and registers it self as a client
+// login creates a connection to supnets and registers it self as a client
 // conn: control connection
 // session: if it's not nil, using tcp mux
 func (svr *Service) login() (conn net.Conn, connector Connector, err error) {

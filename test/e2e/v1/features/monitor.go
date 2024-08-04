@@ -7,10 +7,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/pkg/util/log"
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"supnet/pkg/util/log"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: Monitor]", func() {

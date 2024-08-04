@@ -8,8 +8,8 @@ import (
 	"github.com/onsi/ginkgo/v2"
 	"github.com/tidwall/gjson"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
 )
 
 var _ = ginkgo.Describe("[Feature: Annotations]", func() {
@@ -39,7 +39,7 @@ var _ = ginkgo.Describe("[Feature: Annotations]", func() {
 
 		framework.NewRequestExpect(f).Port(p1Port).Ensure()
 
-		// check annotations in frps
+		// check annotations in supnets
 		resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/api/proxy/tcp/%s", webPort, "p1"))
 		framework.ExpectNoError(err)
 		framework.ExpectEqual(resp.StatusCode, 200)

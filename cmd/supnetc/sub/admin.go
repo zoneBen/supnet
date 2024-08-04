@@ -22,15 +22,15 @@ import (
 	"github.com/rodaine/table"
 	"github.com/spf13/cobra"
 
-	"github.com/fatedier/frp/pkg/config"
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	clientsdk "github.com/fatedier/frp/pkg/sdk/client"
+	"supnet/pkg/config"
+	v1 "supnet/pkg/config/v1"
+	clientsdk "supnet/pkg/sdk/client"
 )
 
 func init() {
 	rootCmd.AddCommand(NewAdminCommand(
 		"reload",
-		"Hot-Reload frpc configuration",
+		"Hot-Reload supnetc configuration",
 		ReloadHandler,
 	))
 
@@ -42,7 +42,7 @@ func init() {
 
 	rootCmd.AddCommand(NewAdminCommand(
 		"stop",
-		"Stop the running frpc",
+		"Stop the running supnetc",
 		StopHandler,
 	))
 }

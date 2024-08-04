@@ -29,10 +29,10 @@ import (
 	"github.com/samber/lo"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/transport"
-	"github.com/fatedier/frp/pkg/util/log"
-	"github.com/fatedier/frp/pkg/util/util"
+	"supnet/pkg/msg"
+	"supnet/pkg/transport"
+	"supnet/pkg/util/log"
+	"supnet/pkg/util/util"
 )
 
 // NatHoleTimeout seconds.

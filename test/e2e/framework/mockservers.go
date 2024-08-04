@@ -5,11 +5,11 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/mock/server"
-	"github.com/fatedier/frp/test/e2e/mock/server/httpserver"
-	"github.com/fatedier/frp/test/e2e/mock/server/streamserver"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/mock/server"
+	"supnet/test/e2e/mock/server/httpserver"
+	"supnet/test/e2e/mock/server/streamserver"
+	"supnet/test/e2e/pkg/port"
 )
 
 const (

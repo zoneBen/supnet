@@ -6,10 +6,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/pkg/port"
+	"supnet/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: XTCP]", func() {

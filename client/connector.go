@@ -29,10 +29,10 @@ import (
 	quic "github.com/quic-go/quic-go"
 	"github.com/samber/lo"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/transport"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/transport"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/xlog"
 )
 
 // Connector is an interface for establishing connections to the server.
@@ -42,7 +42,7 @@ type Connector interface {
 	Close() error
 }
 
-// defaultConnectorImpl is the default implementation of Connector for normal frpc.
+// defaultConnectorImpl is the default implementation of Connector for normal supnetc.
 type defaultConnectorImpl struct {
 	ctx context.Context
 	cfg *v1.ClientCommonConfig

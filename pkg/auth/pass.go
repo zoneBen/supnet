@@ -15,7 +15,7 @@
 package auth
 
 import (
-	"github.com/fatedier/frp/pkg/msg"
+	"supnet/pkg/msg"
 )
 
 var AlwaysPassVerifier = &alwaysPass{}

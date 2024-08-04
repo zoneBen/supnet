@@ -8,9 +8,9 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: ClientManage]", func() {
@@ -53,7 +53,7 @@ var _ = ginkgo.Describe("[Feature: ClientManage]", func() {
 		framework.NewRequestExpect(f).Port(p2Port).Ensure()
 		framework.NewRequestExpect(f).Port(p3Port).Ensure()
 
-		client := f.APIClientForFrpc(adminPort)
+		client := f.APIClientForsupnetc(adminPort)
 		conf, err := client.GetConfig()
 		framework.ExpectNoError(err)
 
@@ -119,13 +119,13 @@ var _ = ginkgo.Describe("[Feature: ClientManage]", func() {
 
 		framework.NewRequestExpect(f).Port(testPort).Ensure()
 
-		client := f.APIClientForFrpc(adminPort)
+		client := f.APIClientForsupnetc(adminPort)
 		err := client.Stop()
 		framework.ExpectNoError(err)
 
 		time.Sleep(3 * time.Second)
 
-		// frpc stopped so the port is not listened, expect error
+		// supnetc stopped so the port is not listened, expect error
 		framework.NewRequestExpect(f).Port(testPort).ExpectError(true).Ensure()
 	})
 })

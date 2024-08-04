@@ -5,9 +5,9 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/pkg/port"
 )
 
 var _ = ginkgo.Describe("[Feature: Config]", func() {
@@ -70,7 +70,7 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 
 			f.RunProcesses([]string{serverConf}, []string{clientConf})
 
-			client := f.APIClientForFrpc(adminPort)
+			client := f.APIClientForsupnetc(adminPort)
 			checkProxyFn := func(name string, localPort, remotePort int) {
 				status, err := client.GetProxyStatus(name)
 				framework.ExpectNoError(err)
@@ -116,10 +116,10 @@ var _ = ginkgo.Describe("[Feature: Config]", func() {
 			includes = ["%s","%s"]
 			`, serverPort, proxyConfigPath, proxyConfigPath2))
 
-			_, _, err := f.RunFrps("-c", serverConfigPath)
+			_, _, err := f.Runsupnets("-c", serverConfigPath)
 			framework.ExpectNoError(err)
 
-			_, _, err = f.RunFrpc("-c", clientConfigPath)
+			_, _, err = f.Runsupnetc("-c", clientConfigPath)
 			framework.ExpectNoError(err)
 
 			framework.NewRequestExpect(f).Port(remotePort).Ensure()

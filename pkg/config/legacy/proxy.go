@@ -20,7 +20,7 @@ import (
 
 	"gopkg.in/ini.v1"
 
-	"github.com/fatedier/frp/pkg/config/types"
+	"supnet/pkg/config/types"
 )
 
 type ProxyType string
@@ -54,7 +54,7 @@ type ProxyConf interface {
 	// GetBaseConfig returns the BaseProxyConf for this config.
 	GetBaseConfig() *BaseProxyConf
 	// UnmarshalFromIni unmarshals a ini.Section into this config. This function
-	// will be called on the frpc side.
+	// will be called on the supnetc side.
 	UnmarshalFromIni(string, string, *ini.Section) error
 }
 

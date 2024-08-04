@@ -19,10 +19,10 @@ import (
 	"net"
 	"sync"
 
-	v1 "github.com/fatedier/frp/pkg/config/v1"
-	"github.com/fatedier/frp/pkg/transport"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/transport"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/xlog"
 )
 
 // Helper wraps some functions for visitor to use.

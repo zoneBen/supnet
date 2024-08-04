@@ -23,9 +23,9 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/fatedier/frp/pkg/config/types"
-	"github.com/fatedier/frp/pkg/msg"
-	"github.com/fatedier/frp/pkg/util/util"
+	"supnet/pkg/config/types"
+	"supnet/pkg/msg"
+	"supnet/pkg/util/util"
 )
 
 type ProxyTransport struct {
@@ -207,10 +207,10 @@ type ProxyConfigurer interface {
 	Complete(namePrefix string)
 	GetBaseConfig() *ProxyBaseConfig
 	// MarshalToMsg marshals this config into a msg.NewProxy message. This
-	// function will be called on the frpc side.
+	// function will be called on the supnetc side.
 	MarshalToMsg(*msg.NewProxy)
 	// UnmarshalFromMsg unmarshal a msg.NewProxy message into this config.
-	// This function will be called on the frps side.
+	// This function will be called on the supnets side.
 	UnmarshalFromMsg(*msg.NewProxy)
 }
 

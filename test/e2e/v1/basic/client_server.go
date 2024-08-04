@@ -7,10 +7,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/cert"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/pkg/cert"
+	"supnet/test/e2e/pkg/port"
 )
 
 type generalTestConfigures struct {
@@ -111,7 +111,7 @@ var _ = ginkgo.Describe("[Feature: Client-Server]", func() {
 	})
 
 	// wss is special, it needs to be tested separately.
-	// frps only supports ws, so there should be a proxy to terminate TLS before frps.
+	// supnets only supports ws, so there should be a proxy to terminate TLS before supnets.
 	ginkgo.Describe("Protocol wss", func() {
 		wssPort := f.AllocPort()
 		configures := &generalTestConfigures{
@@ -122,7 +122,7 @@ var _ = ginkgo.Describe("[Feature: Client-Server]", func() {
 				transport.protocol = "wss"
 				log.level = "trace"
 			`, wssPort),
-			// Due to the fact that frps cannot directly accept wss connections, we use the https2http plugin of another frpc to terminate TLS.
+			// Due to the fact that supnets cannot directly accept wss connections, we use the https2http plugin of another supnetc to terminate TLS.
 			client2: fmt.Sprintf(`
 				[[proxies]]
 				name = "wss2ws"

@@ -15,9 +15,9 @@
 package aggregate
 
 import (
-	"github.com/fatedier/frp/pkg/metrics/mem"
-	"github.com/fatedier/frp/pkg/metrics/prometheus"
-	"github.com/fatedier/frp/server/metrics"
+	"supnet/pkg/metrics/mem"
+	"supnet/pkg/metrics/prometheus"
+	"supnet/server/metrics"
 )
 
 // EnableMem start to mark metrics to memory monitor system.

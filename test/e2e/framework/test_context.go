@@ -7,10 +7,10 @@ import (
 )
 
 type TestContextType struct {
-	FRPClientPath string
-	FRPServerPath string
-	LogLevel      string
-	Debug         bool
+	supnetclientPath string
+	supnetserverPath string
+	LogLevel         string
+	Debug            bool
 }
 
 var TestContext TestContextType
@@ -23,21 +23,21 @@ var TestContext TestContextType
 // test-specific flags. However, those settings then get added
 // regardless whether the test is actually in the test suite.
 func RegisterCommonFlags(flags *flag.FlagSet) {
-	flags.StringVar(&TestContext.FRPClientPath, "frpc-path", "../../bin/frpc", "The frp client binary to use.")
-	flags.StringVar(&TestContext.FRPServerPath, "frps-path", "../../bin/frps", "The frp server binary to use.")
+	flags.StringVar(&TestContext.supnetclientPath, "supnetc-path", "../../bin/supnetc", "The frp client binary to use.")
+	flags.StringVar(&TestContext.supnetserverPath, "supnets-path", "../../bin/supnets", "The frp server binary to use.")
 	flags.StringVar(&TestContext.LogLevel, "log-level", "debug", "Log level.")
 	flags.BoolVar(&TestContext.Debug, "debug", false, "Enable debug mode to print detail info.")
 }
 
 func ValidateTestContext(t *TestContextType) error {
-	if t.FRPClientPath == "" || t.FRPServerPath == "" {
-		return fmt.Errorf("frpc and frps binary path can't be empty")
+	if t.supnetclientPath == "" || t.supnetserverPath == "" {
+		return fmt.Errorf("supnetc and supnets binary path can't be empty")
 	}
-	if _, err := os.Stat(t.FRPClientPath); err != nil {
-		return fmt.Errorf("load frpc-path error: %v", err)
+	if _, err := os.Stat(t.supnetclientPath); err != nil {
+		return fmt.Errorf("load supnetc-path error: %v", err)
 	}
-	if _, err := os.Stat(t.FRPServerPath); err != nil {
-		return fmt.Errorf("load frps-path error: %v", err)
+	if _, err := os.Stat(t.supnetserverPath); err != nil {
+		return fmt.Errorf("load supnets-path error: %v", err)
 	}
 	return nil
 }

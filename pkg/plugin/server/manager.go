@@ -20,8 +20,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/fatedier/frp/pkg/util/util"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"supnet/pkg/util/util"
+	"supnet/pkg/util/xlog"
 )
 
 type Manager struct {

@@ -21,9 +21,9 @@ import (
 
 	"github.com/fatedier/golib/errors"
 
-	"github.com/fatedier/frp/pkg/util/log"
-	netpkg "github.com/fatedier/frp/pkg/util/net"
-	"github.com/fatedier/frp/pkg/util/xlog"
+	"supnet/pkg/util/log"
+	netpkg "supnet/pkg/util/net"
+	"supnet/pkg/util/xlog"
 )
 
 type RouteInfo string

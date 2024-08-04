@@ -7,10 +7,10 @@ import (
 
 	"github.com/onsi/ginkgo/v2"
 
-	"github.com/fatedier/frp/test/e2e/framework"
-	"github.com/fatedier/frp/test/e2e/framework/consts"
-	"github.com/fatedier/frp/test/e2e/pkg/port"
-	"github.com/fatedier/frp/test/e2e/pkg/request"
+	"supnet/test/e2e/framework"
+	"supnet/test/e2e/framework/consts"
+	"supnet/test/e2e/pkg/port"
+	"supnet/test/e2e/pkg/request"
 )
 
 var _ = ginkgo.Describe("[Feature: Server Manager]", func() {
@@ -66,7 +66,7 @@ var _ = ginkgo.Describe("[Feature: Server Manager]", func() {
 		// Not Allowed
 		framework.NewRequestExpect(f).Port(11001).ExpectError(true).Ensure()
 
-		// Unavailable, already bind by frps
+		// Unavailable, already bind by supnets
 		framework.NewRequestExpect(f).PortName(consts.PortServerName).ExpectError(true).Ensure()
 
 		// UDP
@@ -98,7 +98,7 @@ var _ = ginkgo.Describe("[Feature: Server Manager]", func() {
 
 		f.RunProcesses([]string{serverConf}, []string{clientConf})
 
-		client := f.APIClientForFrpc(adminPort)
+		client := f.APIClientForsupnetc(adminPort)
 
 		// tcp random port
 		status, err := client.GetProxyStatus("tcp")
