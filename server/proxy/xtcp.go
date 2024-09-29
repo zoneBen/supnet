@@ -46,6 +46,9 @@ func NewXTCPProxy(baseProxy *BaseProxy) Proxy {
 	}
 }
 
+func (pxy *XTCPProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *XTCPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 

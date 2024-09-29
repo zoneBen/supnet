@@ -13,6 +13,14 @@ class BaseProxy {
   clientVersion: string
   addr: string
   port: number
+  user: string
+
+  pxType:string
+
+  LocalIP: string
+  LocalPort: number
+  RemotePort: number
+  runId: string
 
   customDomains: string
   hostHeaderRewrite: string
@@ -28,7 +36,12 @@ class BaseProxy {
         this.annotations.set(key, proxyStats.conf.annotations[key])
       }
     }
-
+    this.pxType = proxyStats.conf?.type
+    this.LocalIP = proxyStats.localIP
+    this.LocalPort = proxyStats.localPort
+    this.RemotePort = proxyStats.RemotePort
+    this.runId = proxyStats.runId
+    this.user = proxyStats.user
     this.encryption = false
     this.compression = false
     this.encryption =

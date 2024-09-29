@@ -355,6 +355,7 @@ func (ctl *Control) worker() {
 
 	metrics.Server.CloseClient()
 	xl.Infof("client exit success")
+	// TODO 退出处理
 	close(ctl.doneCh)
 }
 
@@ -399,6 +400,7 @@ func (ctl *Control) handleNewProxy(m msg.Message) {
 		xl.Infof("new proxy [%s] type [%s] success", inMsg.ProxyName, inMsg.ProxyType)
 		metrics.Server.NewProxy(inMsg.ProxyName, inMsg.ProxyType)
 	}
+	// TODO 新建连接处理
 	_ = ctl.msgDispatcher.Send(resp)
 }
 
@@ -478,6 +480,10 @@ func (ctl *Control) RegisterProxy(pxyMsg *msg.NewProxy) (remoteAddr string, err 
 		GetWorkConnFn:      ctl.GetWorkConn,
 		Configurer:         pxyConf,
 		ServerCfg:          ctl.serverCfg,
+		LocalIP:            pxyMsg.LocalIP,
+		LocalPort:          pxyMsg.LocalPort,
+		RemotePort:         pxyMsg.RemotePort,
+		Machine:            ctl.loginMsg.Machine,
 	})
 	if err != nil {
 		return remoteAddr, err

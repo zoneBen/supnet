@@ -11,14 +11,14 @@
       <template #extra>
         <div class="flex items-center" style="margin-right: 30px">
           <el-popconfirm
-            title="Are you sure to clear all data of offline proxies?"
+            title="你确定要清除所有离线代理的数据吗？"
             @confirm="clearOfflineProxies"
           >
             <template #reference>
-              <el-button>ClearOfflineProxies</el-button>
+              <el-button>清理</el-button>
             </template>
           </el-popconfirm>
-          <el-button @click="$emit('refresh')">Refresh</el-button>
+          <el-button @click="$emit('refresh')">刷新</el-button>
         </div>
       </template>
     </el-page-header>
@@ -33,27 +33,41 @@
           <ProxyViewExpand :row="props.row" :proxyType="proxyType" />
         </template>
       </el-table-column>
-      <el-table-column label="Name" prop="name" sortable> </el-table-column>
-      <el-table-column label="Port" prop="port" sortable> </el-table-column>
-      <el-table-column label="Connections" prop="conns" sortable>
+
+      <el-table-column label="用户" prop="user" sortable>
       </el-table-column>
+
+      <el-table-column label="客户端" prop="runId" sortable>
+      </el-table-column>
+
+      <el-table-column label="本地连接" prop="localAdr">
+        <template #default="scope">
+          {{ scope.row.pxType }}://{{scope.row.LocalIP}}:{{scope.row.LocalPort}}
+        </template>
+      </el-table-column>
+
+      <el-table-column label="端口" prop="port" sortable> </el-table-column>
+      <el-table-column label="连接数" prop="conns" sortable>
+      </el-table-column>
+
+
+
       <el-table-column
-        label="Traffic In"
+        label="流入"
         prop="trafficIn"
         :formatter="formatTrafficIn"
         sortable
       >
       </el-table-column>
       <el-table-column
-        label="Traffic Out"
+        label="流出"
         prop="trafficOut"
         :formatter="formatTrafficOut"
         sortable
       >
       </el-table-column>
-      <el-table-column label="ClientVersion" prop="clientVersion" sortable>
-      </el-table-column>
-      <el-table-column label="Status" prop="status" sortable>
+
+      <el-table-column label="状态" prop="status" sortable>
         <template #default="scope">
           <el-tag v-if="scope.row.status === 'online'" type="success">{{
             scope.row.status
@@ -61,14 +75,14 @@
           <el-tag v-else type="danger">{{ scope.row.status }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="Operations">
+      <el-table-column label="操作">
         <template #default="scope">
           <el-button
             type="primary"
             :name="scope.row.name"
             style="margin-bottom: 10px"
             @click="dialogVisibleName = scope.row.name; dialogVisible = true"
-            >Traffic
+            >流量
           </el-button>
         </template>
       </el-table-column>

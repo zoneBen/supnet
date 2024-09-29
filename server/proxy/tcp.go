@@ -45,7 +45,9 @@ func NewTCPProxy(baseProxy *BaseProxy) Proxy {
 		cfg:       unwrapped,
 	}
 }
-
+func (pxy *TCPProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *TCPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 	if pxy.cfg.LoadBalancer.Group != "" {

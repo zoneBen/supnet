@@ -44,7 +44,9 @@ func NewTCPMuxProxy(baseProxy *BaseProxy) Proxy {
 		cfg:       unwrapped,
 	}
 }
-
+func (pxy *TCPMuxProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *TCPMuxProxy) httpConnectListen(
 	domain, routeByHTTPUser, httpUser, httpPwd string, addrs []string) ([]string, error,
 ) {

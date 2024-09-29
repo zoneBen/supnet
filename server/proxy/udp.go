@@ -74,7 +74,9 @@ func NewUDPProxy(baseProxy *BaseProxy) Proxy {
 		cfg:       unwrapped,
 	}
 }
-
+func (pxy *UDPProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *UDPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 	pxy.realBindPort, err = pxy.rc.UDPPortManager.Acquire(pxy.name, pxy.cfg.RemotePort)

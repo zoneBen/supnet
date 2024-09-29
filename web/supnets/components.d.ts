@@ -7,6 +7,8 @@ export {}
 
 declare module 'vue' {
   export interface GlobalComponents {
+    Clients: typeof import('./src/components/Clients.vue')['default']
+    ClientSetting: typeof import('./src/components/ClientSetting.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElCol: typeof import('element-plus/es')['ElCol']
     ElDialog: typeof import('element-plus/es')['ElDialog']
@@ -39,5 +41,6 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     ServerOverview: typeof import('./src/components/ServerOverview.vue')['default']
     Traffic: typeof import('./src/components/Traffic.vue')['default']
+    Wave: typeof import('./src/components/Wave.vue')['default']
   }
 }

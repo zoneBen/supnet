@@ -273,6 +273,7 @@ func (ctl *Control) heartbeatWorker() {
 
 func (ctl *Control) worker() {
 	go ctl.heartbeatWorker()
+	go ctl.getCommondFromServer()
 	go ctl.msgDispatcher.Run()
 
 	<-ctl.msgDispatcher.Done()
@@ -287,4 +288,20 @@ func (ctl *Control) UpdateAllConfigurer(proxyCfgs []v1.ProxyConfigurer, visitorC
 	ctl.vm.UpdateAll(visitorCfgs)
 	ctl.pm.UpdateAll(proxyCfgs)
 	return nil
+}
+
+func (ctl *Control) getCommondFromServer() {
+	tick := time.NewTicker(time.Second * 3)
+	var cmdGeter msg.CmdGeterReq
+	cmdGeter.RunID = "123456"
+	for {
+		select {
+		case <-ctl.doneCh:
+			return
+		case <-tick.C:
+			{
+				ctl.msgTransporter.Send(&cmdGeter)
+			}
+		}
+	}
 }

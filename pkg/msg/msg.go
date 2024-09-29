@@ -15,6 +15,10 @@
 package msg
 
 import (
+	"github.com/shirou/gopsutil/cpu"
+	"github.com/shirou/gopsutil/disk"
+	mem2 "github.com/shirou/gopsutil/mem"
+	net2 "github.com/shirou/gopsutil/net"
 	"net"
 	"reflect"
 )
@@ -38,6 +42,8 @@ const (
 	TypeNatHoleResp        = 'm'
 	TypeNatHoleSid         = '5'
 	TypeNatHoleReport      = '6'
+	TypeCmdGeterReq        = '7'
+	TypeCmdGeterRsp        = '8'
 )
 
 var msgTypeMap = map[byte]interface{}{
@@ -59,10 +65,20 @@ var msgTypeMap = map[byte]interface{}{
 	TypeNatHoleResp:        NatHoleResp{},
 	TypeNatHoleSid:         NatHoleSid{},
 	TypeNatHoleReport:      NatHoleReport{},
+	TypeCmdGeterReq:        CmdGeterReq{},
 }
 
 var TypeNameNatHoleResp = reflect.TypeOf(&NatHoleResp{}).Elem().Name()
 
+type CmdGeterReq struct {
+	RunID string
+}
+
+type CmdGeterRsp struct {
+	Status bool
+}
+
+// ClientSpec ClientSpec
 type ClientSpec struct {
 	// Due to the support of VirtualClient, supnets needs to know the client type in order to
 	// differentiate the processing logic.
@@ -83,7 +99,7 @@ type Login struct {
 	Timestamp    int64             `json:"nFZvrNgSF,omitempty"`
 	RunID        string            `json:"XxJxrR,omitempty"`
 	Metas        map[string]string `json:"QvqJw,omitempty"`
-
+	Machine      Machine           `json:"QzqJvwn,omitempty"`
 	// Currently only effective for VirtualClient.
 	ClientSpec ClientSpec `json:"tPiCzwnTSxT,omitempty"`
 
@@ -109,7 +125,9 @@ type NewProxy struct {
 	GroupKey           string            `json:"QoJdSiHQM,omitempty"`
 	Metas              map[string]string `json:"QvqJw,omitempty"`
 	Annotations        map[string]string `json:"JzkweHvJDKs,omitempty"`
-
+	// 小葱新增
+	LocalIP   string `json:"HvJzkwe,omitempty"`
+	LocalPort int    `json:"KeHDKsvJ,omitempty"`
 	// tcp and udp only
 	RemotePort int `json:"AdugIFZTLxo,omitempty"`
 
@@ -243,4 +261,15 @@ type NatHoleSid struct {
 type NatHoleReport struct {
 	Sid     string `json:"pBp,omitempty"`
 	Success bool   `json:"iuaQeyn,omitempty"`
+}
+
+type Machine struct {
+	CPU       []cpu.InfoStat
+	MEM       *mem2.VirtualMemoryStat
+	Disk      []disk.PartitionStat
+	Nets      []net2.InterfaceStat
+	OS        string
+	ARCH      string
+	NumCPU    int
+	OsVersion string
 }

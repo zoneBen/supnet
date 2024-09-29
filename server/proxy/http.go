@@ -51,7 +51,9 @@ func NewHTTPProxy(baseProxy *BaseProxy) Proxy {
 		cfg:       unwrapped,
 	}
 }
-
+func (pxy *HTTPProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *HTTPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 	routeConfig := vhost.RouteConfig{

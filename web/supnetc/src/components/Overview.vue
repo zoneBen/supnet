@@ -11,39 +11,39 @@
           >
             <el-table-column
               prop="name"
-              label="name"
+              label="名称"
               sortable
             ></el-table-column>
             <el-table-column
               prop="type"
-              label="type"
+              label="类型"
               width="150"
               sortable
             ></el-table-column>
             <el-table-column
               prop="local_addr"
-              label="local address"
+              label="本地地址"
               width="200"
               sortable
             ></el-table-column>
             <el-table-column
               prop="plugin"
-              label="plugin"
+              label="插件"
               width="200"
               sortable
             ></el-table-column>
             <el-table-column
               prop="remote_addr"
-              label="remote address"
+              label="远端地址"
               sortable
             ></el-table-column>
             <el-table-column
               prop="status"
-              label="status"
+              label="状态"
               width="150"
               sortable
             ></el-table-column>
-            <el-table-column prop="err" label="info"></el-table-column>
+            <el-table-column prop="err" label="信息"></el-table-column>
           </el-table>
         </div>
       </el-col>

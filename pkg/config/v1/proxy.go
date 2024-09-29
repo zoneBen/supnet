@@ -139,6 +139,8 @@ func (c *ProxyBaseConfig) MarshalToMsg(m *msg.NewProxy) {
 	m.UseEncryption = c.Transport.UseEncryption
 	m.UseCompression = c.Transport.UseCompression
 	m.BandwidthLimit = c.Transport.BandwidthLimit.String()
+	m.LocalIP = c.ProxyBackend.LocalIP
+	m.LocalPort = c.ProxyBackend.LocalPort
 	// leave it empty for default value to reduce traffic
 	if c.Transport.BandwidthLimitMode != "client" {
 		m.BandwidthLimitMode = c.Transport.BandwidthLimitMode

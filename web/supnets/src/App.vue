@@ -9,8 +9,8 @@
           <el-switch
             v-model="darkmodeSwitch"
             inline-prompt
-            active-text="Dark"
-            inactive-text="Light"
+            active-text="暗色"
+            inactive-text="亮色"
             @change="toggleDark"
             style="
               --el-switch-on-color: #444452;
@@ -30,10 +30,11 @@
             router="false"
             @select="handleSelect"
           >
-            <el-menu-item index="/">Overview</el-menu-item>
+            <el-menu-item index="/">概览</el-menu-item>
+            <el-menu-item index="/clients">客户端</el-menu-item>
             <el-sub-menu index="/proxies">
               <template #title>
-                <span>Proxies</span>
+                <span>全部代理</span>
               </template>
               <el-menu-item index="/proxies/tcp">TCP</el-menu-item>
               <el-menu-item index="/proxies/udp">UDP</el-menu-item>
@@ -43,7 +44,7 @@
               <el-menu-item index="/proxies/stcp">STCP</el-menu-item>
               <el-menu-item index="/proxies/sudp">SUDP</el-menu-item>
             </el-sub-menu>
-            <el-menu-item index="">Help</el-menu-item>
+
           </el-menu>
         </el-col>
 
@@ -68,7 +69,7 @@ const toggleDark = useToggle(isDark)
 
 const handleSelect = (key: string) => {
   if (key == '') {
-    window.open('https://github.com/fatedier/frp')
+
   }
 }
 </script>

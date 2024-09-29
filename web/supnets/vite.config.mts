@@ -26,4 +26,15 @@ export default defineConfig({
   build: {
     assetsDir: '',
   },
+  server:{
+    // cors: true, // 默认启用并允许任何源
+    open: true, // 在服务器启动时自动在浏览器中打开应用程序
+    proxy:{
+      '/api':{
+        target:'http://localhost:62106/api',
+        changeOrigin:true,
+        rewrite:(path)=>path.replace(/^\/api/,'')
+      },
+    }
+  }
 })

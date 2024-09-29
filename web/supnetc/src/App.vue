@@ -3,14 +3,14 @@
     <header class="grid-content header-color">
       <div class="header-content">
         <div class="brand">
-          <a href="#">supnet client</a>
+          <a href="#">supnet</a>
         </div>
         <div class="dark-switch">
           <el-switch
             v-model="darkmodeSwitch"
             inline-prompt
-            active-text="Dark"
-            inactive-text="Light"
+            active-text="暗色"
+            inactive-text="亮色"
             @change="toggleDark"
             style="
               --el-switch-on-color: #444452;
@@ -30,9 +30,9 @@
             router="false"
             @select="handleSelect"
           >
-            <el-menu-item index="/">Overview</el-menu-item>
-            <el-menu-item index="/configure">Configure</el-menu-item>
-            <el-menu-item index="">Help</el-menu-item>
+            <el-menu-item index="/">概览</el-menu-item>
+            <el-menu-item index="/configure">配置</el-menu-item>
+            <el-menu-item index="/helper">Help</el-menu-item>
           </el-menu>
         </el-col>
 

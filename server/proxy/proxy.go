@@ -58,6 +58,10 @@ type Proxy interface {
 	GetLimiter() *rate.Limiter
 	GetLoginMsg() *msg.Login
 	Close()
+	GetLocalIP() string
+	GetLocalPort() int
+	GetReomtePort() int
+	GetMachine() msg.Machine
 }
 
 type BaseProxy struct {
@@ -72,12 +76,28 @@ type BaseProxy struct {
 	userInfo      plugin.UserInfo
 	loginMsg      *msg.Login
 	configurer    v1.ProxyConfigurer
-
-	mu  sync.RWMutex
-	xl  *xlog.Logger
-	ctx context.Context
+	LocalIP       string
+	LocalPort     int
+	RemotePort    int
+	Machine       msg.Machine
+	mu            sync.RWMutex
+	xl            *xlog.Logger
+	ctx           context.Context
 }
 
+func (pxy *BaseProxy) GetRemotePort() int {
+	return pxy.RemotePort
+}
+
+func (pxy *BaseProxy) GetMachine() msg.Machine {
+	return pxy.Machine
+}
+func (pxy *BaseProxy) GetLocalIP() string {
+	return pxy.LocalIP
+}
+func (pxy *BaseProxy) GetLocalPort() int {
+	return pxy.LocalPort
+}
 func (pxy *BaseProxy) GetName() string {
 	return pxy.name
 }
@@ -279,6 +299,10 @@ type Options struct {
 	GetWorkConnFn      GetWorkConnFn
 	Configurer         v1.ProxyConfigurer
 	ServerCfg          *v1.ServerConfig
+	LocalIP            string
+	LocalPort          int
+	RemotePort         int
+	Machine            msg.Machine
 }
 
 func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
@@ -304,6 +328,10 @@ func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
 		userInfo:      options.UserInfo,
 		loginMsg:      options.LoginMsg,
 		configurer:    configurer,
+		LocalIP:       options.LocalIP,
+		LocalPort:     options.LocalPort,
+		RemotePort:    options.RemotePort,
+		Machine:       options.Machine,
 	}
 
 	factory := proxyFactoryRegistry[reflect.TypeOf(configurer)]
@@ -329,14 +357,17 @@ func NewManager() *Manager {
 		pxys: make(map[string]Proxy),
 	}
 }
-
+func (pm *Manager) GetPxys() map[string]Proxy {
+	pm.mu.Lock()
+	defer pm.mu.Unlock()
+	return pm.pxys
+}
 func (pm *Manager) Add(name string, pxy Proxy) error {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
 	if _, ok := pm.pxys[name]; ok {
 		return fmt.Errorf("proxy name [%s] is already in use", name)
 	}
-
 	pm.pxys[name] = pxy
 	return nil
 }

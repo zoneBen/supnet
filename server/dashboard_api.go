@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"slices"
+	"supnet/server/client"
 
 	"github.com/gorilla/mux"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -54,7 +55,8 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/api/proxy/{type}/{name}", svr.apiProxyByTypeAndName).Methods("GET")
 	subRouter.HandleFunc("/api/traffic/{name}", svr.apiProxyTraffic).Methods("GET")
 	subRouter.HandleFunc("/api/proxies", svr.deleteProxies).Methods("DELETE")
-
+	subRouter.HandleFunc("/api/clients", svr.Clients).Methods("GET")
+	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
 	// view
 	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS)).Methods("GET")
 	subRouter.PathPrefix("/static/").Handler(
@@ -205,6 +207,12 @@ type ProxyStatsInfo struct {
 	LastStartTime   string      `json:"lastStartTime"`
 	LastCloseTime   string      `json:"lastCloseTime"`
 	Status          string      `json:"status"`
+	LocalIP         string      `json:"localIP,omitempty"`
+	LocalPort       int         `json:"localPort,omitempty"`
+	RemotePort      int         `json:"remotePort,omitempty"`
+	//小葱新增
+	User  string `json:"user"`
+	RunId string `json:"runId"`
 }
 
 type GetProxyInfoResp struct {
@@ -247,6 +255,11 @@ func (svr *Service) getProxyStatsByType(proxyType string) (proxyInfos []*ProxySt
 				log.Warnf("marshal proxy [%s] conf info error: %v", ps.Name, err)
 				continue
 			}
+			proxyInfo.LocalIP = pxy.GetLocalIP()
+			proxyInfo.LocalPort = pxy.GetLocalPort()
+			proxyInfo.User = pxy.GetUserInfo().User
+			proxyInfo.RunId = pxy.GetUserInfo().RunID
+			proxyInfo.RemotePort = pxy.GetReomtePort()
 			proxyInfo.Conf = getConfByType(ps.Type)
 			if err = json.Unmarshal(content, &proxyInfo.Conf); err != nil {
 				log.Warnf("unmarshal proxy [%s] conf info error: %v", ps.Name, err)
@@ -380,6 +393,93 @@ func (svr *Service) apiProxyTraffic(w http.ResponseWriter, r *http.Request) {
 
 	buf, _ := json.Marshal(&trafficResp)
 	res.Msg = string(buf)
+}
+
+// Clients 获取客户端列表
+func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	log.Infof("Http request: [%s]", r.URL.Path)
+	runIdCache := make(map[string]string)
+	var clients []client.SClient
+	pyxs := svr.pxyManager.GetPxys()
+	for _, pxy := range pyxs {
+		if _, ok := runIdCache[pxy.GetUserInfo().RunID]; ok {
+			continue
+		}
+		var client client.SClient
+		client.User = pxy.GetUserInfo().User
+		client.RunId = pxy.GetUserInfo().RunID
+		client.Machine = pxy.GetLoginMsg().Machine
+		clients = append(clients, client)
+		runIdCache[pxy.GetUserInfo().RunID] = ""
+	}
+	content, err := json.Marshal(clients)
+	if err == nil {
+		res.Msg = string(content)
+	} else {
+		res.Msg = ""
+	}
+
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+}
+
+// GetProxsByRunId 获取客户端 代理列表
+func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
+
+	res := GeneralResponse{Code: 200}
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+	qeryParams := r.URL.Query()
+	var runId string
+	if v, ok := qeryParams["runId"]; ok {
+		runId = v[0]
+	} else {
+		return
+	}
+	log.Infof("Http request: [%s]", r.URL.Path)
+	var Proxies []ProxyStatsInfo
+	pyxs := svr.pxyManager.GetPxys()
+	for _, pxy := range pyxs {
+		if pxy.GetUserInfo().RunID == runId {
+			ps := mem.StatsCollector.GetProxiesByTypeAndName(pxy.GetConfigurer().GetBaseConfig().Type, pxy.GetName())
+			var proxyStatsInfo ProxyStatsInfo
+			proxyStatsInfo.Name = pxy.GetName()
+			proxyStatsInfo.User = pxy.GetUserInfo().User
+			proxyStatsInfo.RunId = pxy.GetUserInfo().RunID
+			proxyStatsInfo.LocalIP = pxy.GetLocalIP()
+			proxyStatsInfo.LocalPort = pxy.GetLocalPort()
+			proxyStatsInfo.RemotePort = pxy.GetReomtePort()
+			proxyStatsInfo.CurConns = ps.CurConns
+			proxyStatsInfo.TodayTrafficIn = ps.TodayTrafficIn
+			proxyStatsInfo.TodayTrafficOut = ps.TodayTrafficOut
+			proxyStatsInfo.LastStartTime = ps.LastStartTime
+			proxyStatsInfo.LastCloseTime = ps.LastCloseTime
+			if _, ok := svr.pxyManager.GetByName(pxy.GetName()); ok {
+				proxyStatsInfo.Status = "online"
+			} else {
+				proxyStatsInfo.Status = "offline"
+			}
+			Proxies = append(Proxies, proxyStatsInfo)
+		}
+	}
+	content, err := json.Marshal(Proxies)
+	if err == nil {
+		res.Msg = string(content)
+	} else {
+		res.Msg = ""
+	}
+
 }
 
 // DELETE /api/proxies?status=offline

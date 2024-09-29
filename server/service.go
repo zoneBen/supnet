@@ -426,7 +426,7 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn, interna
 		return
 	}
 	_ = conn.SetReadDeadline(time.Time{})
-
+	// TODO 流量处理入口
 	switch m := rawMsg.(type) {
 	case *msg.Login:
 		// server plugin hook
@@ -466,6 +466,12 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn, interna
 			_ = msg.WriteMsg(conn, &msg.NewVisitorConnResp{
 				ProxyName: m.ProxyName,
 				Error:     "",
+			})
+		}
+	case *msg.CmdGeterReq:
+		{
+			err = msg.WriteMsg(conn, &msg.CmdGeterRsp{
+				Status: true,
 			})
 		}
 	default:
@@ -568,7 +574,7 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, inter
 			return err
 		}
 	}
-
+	// TODO 登录处理
 	ctx := netpkg.NewContextFromConn(ctlConn)
 	xl := xlog.FromContextSafe(ctx)
 	xl.AppendPrefix(loginMsg.RunID)

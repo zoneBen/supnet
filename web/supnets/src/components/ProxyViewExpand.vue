@@ -5,27 +5,27 @@
     inline
     class="proxy-table-expand"
   >
-    <el-form-item label="Name">
+    <el-form-item label="名称">
       <span>{{ row.name }}</span>
     </el-form-item>
-    <el-form-item label="Type">
+    <el-form-item label="类型">
       <span>{{ row.type }}</span>
     </el-form-item>
-    <el-form-item label="Encryption">
+    <el-form-item label="加密">
       <span>{{ row.encryption }}</span>
     </el-form-item>
-    <el-form-item label="Compression">
+    <el-form-item label="压缩">
       <span>{{ row.compression }}</span>
     </el-form-item>
-    <el-form-item label="Last Start">
+    <el-form-item label="上次时间">
       <span>{{ row.lastStartTime }}</span>
     </el-form-item>
-    <el-form-item label="Last Close">
+    <el-form-item label="上次关闭时间">
       <span>{{ row.lastCloseTime }}</span>
     </el-form-item>
 
     <div v-if="proxyType === 'http' || proxyType === 'https'">
-      <el-form-item label="Domains">
+      <el-form-item label="域名">
         <span>{{ row.customDomains }}</span>
       </el-form-item>
       <el-form-item label="SubDomain">
@@ -53,8 +53,13 @@
       </el-form-item>
     </div>
     <div v-else>
-      <el-form-item label="Addr">
+      <el-form-item label="地址">
         <span>{{ row.addr }}</span>
+      </el-form-item>
+    </div>
+    <div v-else>
+      <el-form-item label="版本">
+        <span>{{ row.clientVersion }}</span>
       </el-form-item>
     </div>
   </el-form>

@@ -39,7 +39,9 @@ func NewSUDPProxy(baseProxy *BaseProxy) Proxy {
 		cfg:       unwrapped,
 	}
 }
-
+func (pxy *SUDPProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *SUDPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 	allowUsers := pxy.cfg.AllowUsers

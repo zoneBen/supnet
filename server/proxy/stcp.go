@@ -39,7 +39,9 @@ func NewSTCPProxy(baseProxy *BaseProxy) Proxy {
 		cfg:       unwrapped,
 	}
 }
-
+func (pxy *STCPProxy) GetReomtePort() int {
+	return pxy.RemotePort
+}
 func (pxy *STCPProxy) Run() (remoteAddr string, err error) {
 	xl := pxy.xl
 	allowUsers := pxy.cfg.AllowUsers

@@ -26,7 +26,7 @@ import (
 
 type MessageTransporter interface {
 	Send(msg.Message) error
-	// Recv(ctx context.Context, laneKey string, msgType string) (Message, error)
+	//Recv(ctx context.Context, laneKey string, msgType string) (Message, error)
 	// Do will first send msg, then recv msg with the same laneKey and specified msgType.
 	Do(ctx context.Context, req msg.Message, laneKey, recvMsgType string) (msg.Message, error)
 	// Dispatch will dispatch message to related channel registered in Do function by its message type and laneKey.

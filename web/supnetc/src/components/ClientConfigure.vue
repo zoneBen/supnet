@@ -1,8 +1,8 @@
 <template>
   <div>
     <el-row id="head">
-      <el-button type="primary" @click="fetchData">Refresh</el-button>
-      <el-button type="primary" @click="uploadConfig">Upload</el-button>
+      <el-button type="primary" @click="fetchData">刷新</el-button>
+      <el-button type="primary" @click="uploadConfig">上传</el-button>
     </el-row>
     <el-input
       type="textarea"

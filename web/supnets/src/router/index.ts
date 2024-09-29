@@ -7,6 +7,8 @@ import ProxiesHTTPS from '../components/ProxiesHTTPS.vue'
 import ProxiesTCPMux from '../components/ProxiesTCPMux.vue'
 import ProxiesSTCP from '../components/ProxiesSTCP.vue'
 import ProxiesSUDP from '../components/ProxiesSUDP.vue'
+import Clients from '../components/Clients.vue'
+import ClientSetting from '../components/ClientSetting.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -50,6 +52,16 @@ const router = createRouter({
       path: '/proxies/sudp',
       name: 'ProxiesSUDP',
       component: ProxiesSUDP,
+    },
+    {
+      path: '/clients',
+      name: 'Clients',
+      component: Clients,
+    },
+    {
+      path: '/clientSetting',
+      name: 'ClientSetting',
+      component: ClientSetting,
     },
   ],
 })
