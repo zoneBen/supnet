@@ -25,7 +25,7 @@ import (
 	"time"
 
 	fmux "github.com/hashicorp/yamux"
-	quic "github.com/quic-go/quic-go"
+	"github.com/quic-go/quic-go"
 	"github.com/samber/lo"
 	libnet "supnet/golib/net"
 

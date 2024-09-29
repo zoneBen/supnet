@@ -27,7 +27,7 @@ import (
 	"time"
 
 	fmux "github.com/hashicorp/yamux"
-	quic "github.com/quic-go/quic-go"
+	"github.com/quic-go/quic-go"
 	"github.com/samber/lo"
 	"supnet/golib/crypto"
 	"supnet/golib/net/mux"
@@ -57,8 +57,8 @@ import (
 )
 
 const (
-	connReadTimeout       time.Duration = 10 * time.Second
-	vhostReadWriteTimeout time.Duration = 30 * time.Second
+	connReadTimeout       = 10 * time.Second
+	vhostReadWriteTimeout = 30 * time.Second
 )
 
 func init() {

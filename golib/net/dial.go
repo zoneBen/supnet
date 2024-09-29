@@ -20,7 +20,7 @@ import (
 	"net"
 	"sort"
 
-	kcp "github.com/xtaci/kcp-go/v5"
+	"github.com/xtaci/kcp-go/v5"
 )
 
 func Dial(addr string, opts ...DialOption) (c net.Conn, err error) {

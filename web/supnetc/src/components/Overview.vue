@@ -63,7 +63,7 @@ const fetchData = () => {
       return res.json()
     })
     .then((json) => {
-      status.value = new Array()
+      status.value = []
       for (let key in json) {
         for (let ps of json[key]) {
           console.log(ps)

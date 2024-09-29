@@ -22,7 +22,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	quic "github.com/quic-go/quic-go"
+	"github.com/quic-go/quic-go"
 	"supnet/golib/crypto"
 
 	"supnet/pkg/util/xlog"

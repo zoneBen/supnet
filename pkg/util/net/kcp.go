@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"net"
 
-	kcp "github.com/xtaci/kcp-go/v5"
+	"github.com/xtaci/kcp-go/v5"
 )
 
 type KCPListener struct {
