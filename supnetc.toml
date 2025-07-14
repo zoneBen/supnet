@@ -1,10 +1,7 @@
 user = "mrcong_dev"
 serverAddr = "127.0.0.1"
 serverPort = 62101
-webServer.addr = "127.0.0.1"
-webServer.port = 7400
-webServer.user = "admin"
-webServer.password = "admin"
+metadatas.token = "fakefakefakefakefakefake"
 auth.method = "token"
 auth.token = "26c3dd56b8846a2f033d755a6b"
 transport.heartbeatInterval = 60
@@ -13,12 +10,12 @@ transport.tls.enable = true
 [[proxies]]
 name = "test-tcp"
 type = "tcp"
-localIP = "192.168.0.3"
+localIP = "10.10.140.216"
 localPort = 80
 remotePort = 62604
 [[proxies]]
 name = "test-tcp2"
 type = "tcp"
-localIP = "192.168.0.3"
-localPort = 22
+localIP = "10.10.140.217"
+localPort = 80
 remotePort = 62605

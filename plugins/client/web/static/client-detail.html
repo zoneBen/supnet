@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>客户端详情</title>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <script src="./tailwindcss.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- 头部导航 -->
+<header class="bg-white shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <h1 class="text-xl font-semibold text-gray-800">客户端详情</h1>
+    <a href="./dashbord.html" class="text-blue-600 hover:underline">返回列表</a>
+  </div>
+</header>
+
+<!-- 客户端基本信息 -->
+<main class="max-w-7xl mx-auto p-6 space-y-8">
+  <!-- 基本信息 -->
+  <section class="bg-white shadow rounded-lg p-6">
+    <h2 class="text-lg font-medium text-gray-800 mb-4">基本信息</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <p class="text-sm text-gray-500">用户名</p>
+        <p id="username" class="text-lg font-semibold text-gray-900">-</p>
+      </div>
+      <div>
+        <p class="text-sm text-gray-500">IP 地址</p>
+        <p id="ipAddress" class="text-lg font-semibold text-gray-900">-</p>
+      </div>
+      <div>
+        <p class="text-sm text-gray-500">操作系统</p>
+        <p id="osInfo" class="text-lg font-semibold text-gray-900">-</p>
+      </div>
+      <div>
+        <p class="text-sm text-gray-500">连接时间</p>
+        <p id="connectedAt" class="text-lg font-semibold text-gray-900">-</p>
+      </div>
+      <div>
+        <p class="text-sm text-gray-500">状态</p>
+        <span id="statusBadge"
+              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            -
+          </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 转发配置列表 -->
+  <section class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h2 class="text-lg font-medium text-gray-800">转发配置</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">服务端端口</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">目标地址</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">协议</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+        </tr>
+        </thead>
+        <tbody id="tunnels-list" class="divide-y divide-gray-200">
+        <!-- 已有转发配置将在这里动态插入 -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 新增转发配置表单 -->
+  <section class="bg-white shadow rounded-lg p-6">
+    <h2 class="text-lg font-medium text-gray-800 mb-4">添加转发配置</h2>
+    <form id="tunnelForm" class="space-y-4">
+      <div>
+        <label for="serverPort" class="block text-sm font-medium text-gray-700 mb-1">服务端端口</label>
+        <div class="flex items-center space-x-2">
+          <select id="portSelect"
+                  class="block w-40 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">请选择端口</option>
+            <option value="8080">8080</option>
+            <option value="8000">8000</option>
+            <option value="custom">自定义端口</option>
+          </select>
+          <input type="number"
+                 id="customPortInput"
+                 placeholder="例如：8081"
+                 min="1024"
+                 max="65535"
+                 class="w-32 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 hidden"
+                 oninput="this.value = this.value.replace(/[^0-9]/g, '')" />
+        </div>
+      </div>
+
+      <div>
+        <label for="targetAddress" class="block text-sm font-medium text-gray-700 mb-1">目标地址</label>
+        <input type="text"
+               id="targetAddress"
+               required
+               placeholder="例如：localhost:3000"
+               class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div>
+        <button type="submit"
+                class="px-4 py-2 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition duration-200">
+          添加转发配置
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 踢下线按钮 -->
+  <section class="bg-white shadow rounded-lg p-6">
+    <h2 class="text-lg font-medium text-gray-800 mb-4">操作</h2>
+    <button id="kickButton"
+            onclick="kickClient()"
+            class="px-4 py-2 bg-red-600 text-white font-medium rounded-md hover:bg-red-700 transition duration-200">
+      释放所有连接
+    </button>
+  </section>
+</main>
+
+<!-- JS 控制逻辑 -->
+<script>
+  async function getClientIdFromURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get('id');
+  }
+
+  // 加载客户端详情
+  async function loadClientDetail() {
+    const clientId = await getClientIdFromURL();
+    if (!clientId) return;
+
+    const res = await fetch(`/api/client/${clientId}/detail`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert("获取客户端信息失败");
+      return;
+    }
+
+    const client = data.data;
+
+    document.getElementById('username').innerText = client.username || '未知';
+    document.getElementById('ipAddress').innerText = client.ip_address || '未知';
+    document.getElementById('osInfo').innerText = client.os_info || '未知';
+    document.getElementById('connectedAt').innerText = client.connected_at || '-';
+    const statusBadge = document.getElementById('statusBadge');
+    statusBadge.innerText = client.status === 'online' ? '在线' : '离线';
+    statusBadge.className = client.status === 'online'
+            ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800'
+            : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800';
+
+    // 加载转发配置
+    loadTunnelList(clientId);
+  }
+
+  // 加载转发配置列表
+  async function loadTunnelList(clientId) {
+    const res = await fetch(`/api/client/${clientId}/tunnels`);
+    const data = await res.json();
+
+    const container = document.getElementById('tunnels-list');
+    container.innerHTML = '';
+
+    if (data.data && data.data.length > 0) {
+      data.data.forEach(tunnel => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${tunnel.server_port}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">${tunnel.target_address}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">${tunnel.protocol}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+              ${tunnel.status}
+            </span>
+          </td>
+        `;
+        container.appendChild(tr);
+      });
+    } else {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="4" class="px-6 py-4 text-center text-gray-500">暂无转发配置</td>`;
+      container.appendChild(tr);
+    }
+  }
+
+  // 端口下拉切换逻辑
+  const portSelect = document.getElementById('portSelect');
+  const customPortInput = document.getElementById('customPortInput');
+
+  portSelect.addEventListener('change', function () {
+    if (this.value === 'custom') {
+      customPortInput.classList.remove('hidden');
+      customPortInput.focus();
+    } else {
+      customPortInput.classList.add('hidden');
+      customPortInput.value = '';
+    }
+  });
+
+  // 表单提交逻辑
+  document.getElementById('tunnelForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const selectedPort = portSelect.value;
+    const customPort = customPortInput.value;
+    const target = document.getElementById('targetAddress').value.trim();
+
+    let finalPort = selectedPort === 'custom' ? customPort : selectedPort;
+
+    if (!finalPort || !target) {
+      alert('请填写完整信息');
+      return;
+    }
+
+    const clientId = await getClientIdFromURL();
+    const res = await fetch('/api/tunnel/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id: clientId,
+        server_port: finalPort,
+        target_address: target,
+        protocol: "tcp"
+      })
+    });
+
+    const result = await res.json();
+
+    if (res.ok) {
+      alert('转发配置添加成功！');
+      location.reload(); // 刷新页面查看最新配置
+    } else {
+      alert(result.error || '添加失败，请重试');
+    }
+  });
+
+  // 踢下线功能
+  async function kickClient() {
+    const clientId = await getClientIdFromURL();
+    if (!clientId) return;
+
+    if (!confirm("确定要将该客户端踢下线吗？")) return;
+
+    const res = await fetch('/api/client/kick', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: clientId })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("客户端已踢下线");
+      window.location.reload();
+    } else {
+      alert(data.error || "踢下线失败");
+    }
+  }
+
+  // 页面加载时调用
+  window.onload = loadClientDetail;
+</script>
+
+</body>
+</html>

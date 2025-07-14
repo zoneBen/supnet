@@ -38,7 +38,7 @@ var (
 )
 
 func init() {
-	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "", "config file of supnets")
+	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "./supnets.toml", "config file of supnets")
 	rootCmd.PersistentFlags().BoolVarP(&showVersion, "version", "v", false, "version of supnets")
 	rootCmd.PersistentFlags().BoolVarP(&strictConfigMode, "strict_config", "", true, "strict config parsing mode, unknown fields will cause errors")
 

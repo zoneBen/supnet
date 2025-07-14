@@ -1,4 +1,4 @@
-// Copyright 2021 The frp Authors
+// Copyright 2021 The supnet_api Authors
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
