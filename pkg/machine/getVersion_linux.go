@@ -2,6 +2,11 @@
 
 package machine
 
+import (
+	"bytes"
+	"os/exec"
+)
+
 func getVersion() (string, error) {
 	cmd := exec.Command("uname", "-r")
 	var out bytes.Buffer
