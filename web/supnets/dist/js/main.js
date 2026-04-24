@@ -360,7 +360,7 @@ var routes = [{
   redirect: '/404'
 }];
 var router = (0,vue_router/* createRouter */.aE)({
-  history: (0,vue_router/* createWebHistory */.LA)('/'),
+  history: (0,vue_router/* createWebHistory */.LA)('/static/'),
   routes: routes
 });
 /* harmony default export */ const src_router = (router);

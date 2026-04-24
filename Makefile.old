@@ -1,0 +1,418 @@
+# SupNet 编译 Makefile
+# 支持本地编译和 Docker 容器编译
+
+.PHONY: help
+
+help:
+	@echo "SupNet 项目构建工具"
+	@echo
+	@echo "基础命令:"
+	@echo "  env                    检查 Go 环境"
+	@echo "  fmt                    格式化代码"
+	@echo "  build, frps, frpc      构建本地版本"
+	@echo "  clean                  清理构建文件"
+	@echo
+	@echo "本地构建:"
+	@echo "  quick                  快速构建（当前平台）"
+	@echo "  local                  构建所有本地平台版本"
+	@echo "  build-amd64            只构建 amd64 架构"
+	@echo "  build-arm              只构建 arm/armv7 架构"
+	@echo "  build-arm64            只构建 arm64 架构"
+	@echo
+	@echo "Docker 构建:"
+	@echo "  docker-prepare         准备 Docker 构建环境"
+	@echo "  docker                 在 Docker 中构建所有平台"
+	@echo "  docker-amd64, docker-arm, docker-arm64 单独构建"
+	@echo "  docker-clean           清理 Docker 容器"
+	@echo
+	@echo "测试:"
+	@echo "  test                   运行所有测试"
+	@echo "  gotest                 运行 Go 单元测试"
+	@echo "  cross-test             测试交叉编译配置"
+	@echo
+	@echo "发布:"
+	@echo "  compress               压缩二进制（需要 UPX）"
+	@echo "  release                打包发布"
+	@echo "  info                   显示构建信息"
+	@echo
+	@echo "其他:"
+	@echo "  vet                    代码静态检查"
+	@echo "  fmt-more, gci          高级格式化工具"
+
+# 项目基本信息
+PROJECT_NAME := supnet
+VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
+BUILD_TIME := $(shell date +"%Y%m%d_%H%M%S")
+GIT_COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
+
+# 二进制输出目录
+OUTPUT_DIR ?= dist
+BIN_DIR ?= bin
+BINARY_SERVER ?= $(OUTPUT_DIR)/supnets
+BINARY_CLIENT ?= $(OUTPUT_DIR)/supnetc
+
+# Go 工具链配置
+GO := go
+# 优先使用系统路径，也可以通过环境变量指定
+GOROOT ?= $(shell go env GOROOT 2>/dev/null || echo /usr/local/go)
+GOPATH ?= $(shell go env GOPATH 2>/dev/null || echo $(HOME)/go)
+GO111MODULE := on
+
+# 如果有本地 Go 压缩包，使用它
+ifneq (,$(wildcard /home/mrcong/data/go1.25.0.linux-amd64.tar.gz))
+GO_LOCAL_ARCHIVE ?= /home/mrcong/data/go1.25.0.linux-amd64.tar.gz
+endif
+
+# CGO 和交叉编译参数
+CGO_ENABLED ?= 1
+CC ?= gcc
+LDFLAGS := -X main.Version=$(VERSION) -X main.BuildTime=$(BUILD_TIME) -X main.GitCommit=$(GIT_COMMIT) -s -w
+
+# Docker 构建配置
+DOCKER_IMAGE ?= ubuntu:18.04
+DOCKER_CONTAINER ?= $(PROJECT_NAME)-build
+DOCKER_CMD ?= docker
+DOCKER_MOUNT ?= $(CURDIR):/app
+
+# 目标架构
+PLATFORMS := amd64 arm arm64
+
+.PHONY: all env fmt build vet clean quick server client test
+.PHONY: local docker docker-prepare docker-clean
+.PHONY: release compress info cross-test
+
+# --- 默认构建目标 ---
+
+# 默认目标 - 快速构建
+all: env fmt build
+
+# 基本环境检查
+env:
+	@$(GO) version
+
+# 格式化代码
+fmt:
+	$(GO) fmt ./...
+
+# 静态分析
+vet:
+	$(GO) vet ./...
+
+# 原有的构建目标（用于保持兼容性）
+build: server client
+
+# 原有的 frps/frpc 目标的兼容性别名
+frps: server
+frpc: client
+
+# --- SupNet 构建目标 ---
+
+# 构建服务器端
+server:
+	@mkdir -p $(BIN_DIR)
+	@echo "Building supnets..."
+	@env CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" -tags frps -o $(BIN_DIR)/supnets ./cmd/supnets
+
+# 构建客户端
+client:
+	@mkdir -p $(BIN_DIR)
+	@echo "Building supnetc..."
+	@env CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" -tags frpc -o $(BIN_DIR)/supnetc ./cmd/supnetc
+
+# 快速编译（仅本地开发版）
+quick: env
+	@mkdir -p $(OUTPUT_DIR) $(BIN_DIR)
+	@echo "Building quick version..."
+	@$(GO) build -o $(BINARY_SERVER) ./cmd/supnets/
+	@$(GO) build -o $(BINARY_CLIENT) ./cmd/supnetc/
+	@ln -sf $(BINARY_SERVER) $(BIN_DIR)/supnets || true
+	@ln -sf $(BINARY_CLIENT) $(BIN_DIR)/supnetc || true
+
+# --- 本地多平台编译 ---
+
+# 本地编译（所有平台）
+local: build-amd64 build-arm build-arm64
+
+# 本地 AMD64 编译
+build-amd64:
+	@mkdir -p $(OUTPUT_DIR)
+	@echo "Building AMD64 server..."
+	@GOOS=linux GOARCH=amd64 CGO_ENABLED=$(CGO_ENABLED) CC=$(CC) \
+		$(GO) build -ldflags '$(LDFLAGS)' \
+		-o $(BINARY_SERVER)-amd64 ./cmd/supnets/
+	@echo "Building AMD64 client..."
+	@GOOS=linux GOARCH=amd64 CGO_ENABLED=$(CGO_ENABLED) CC=$(CC) \
+		$(GO) build -ldflags '$(LDFLAGS)' \
+		-o $(BINARY_CLIENT)-amd64 ./cmd/supnetc/
+	@ln -sf $(BINARY_SERVER)-amd64 $(BINARY_SERVER)
+	@ln -sf $(BINARY_CLIENT)-amd64 $(BINARY_CLIENT)
+
+# 本地 ARM 编译
+build-arm:
+	@mkdir -p $(OUTPUT_DIR)
+	@echo "Building ARM server..."
+	@GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=arm-linux-gnueabihf-gcc \
+		$(GO) build -ldflags '$(LDFLAGS)' \
+		-o $(BINARY_SERVER)-arm ./cmd/supnets/
+	@echo "Building ARM client..."
+	@GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=arm-linux-gnueabihf-gcc \
+		$(GO) build -ldflags '$(LDFLAGS)' \
+		-o $(BINARY_CLIENT)-arm ./cmd/supnetc/
+
+# 本地 ARM64 编译
+build-arm64:
+	@mkdir -p $(OUTPUT_DIR)
+	@echo "Building ARM64 server..."
+	@GOOS=linux GOARCH=arm64 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=aarch64-linux-gnu-gcc \
+		$(GO) build -ldflags '$(LDFLAGS)' \
+		-o $(BINARY_SERVER)-arm64 ./cmd/supnets/
+	@echo "Building ARM64 client..."
+	@GOOS=linux GOARCH=arm64 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=aarch64-linux-gnu-gcc \
+		$(GO) build -ldflags '$(LDFLAGS)' \
+		-o $(BINARY_CLIENT)-arm64 ./cmd/supnetc/
+
+# --- Docker 容器编译 ---
+
+# 准备 Docker 容器
+docker-prepare:
+	@if [ -z "$$($(DOCKER_CMD) ps -q -f name=$(DOCKER_CONTAINER) || true)" ]; then \
+		# 清理可能存在的旧容器
+		if [ -n "$$($(DOCKER_CMD) ps -a -q -f name=$(DOCKER_CONTAINER) || true)" ]; then \
+			$(DOCKER_CMD) rm -f $(DOCKER_CONTAINER) || true; \
+		fi; \
+		# 创建新容器
+		echo "Creating Docker build container..." && \
+		$(DOCKER_CMD) run -d --name $(DOCKER_CONTAINER) \
+			--network host \
+			$(DOCKER_IMAGE) bash -c "while true; do sleep 60; done" && \
+		# 等待容器启动
+		echo "Waiting for container to be ready..." && sleep 3; \
+		# 更新系统并安装依赖
+		echo "Updating system..." && \
+		$(DOCKER_CMD) exec $(DOCKER_CONTAINER) apt-get update -qq && \
+		echo "Installing build dependencies..." && \
+		$(DOCKER_CMD) exec $(DOCKER_CONTAINER) apt-get install -qq -y \
+			gcc g++ make git wget curl tar ca-certificates \
+			gcc-arm-linux-gnueabi g++-arm-linux-gnueabi \
+			gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+			gcc-aarch64-linux-gnu g++-aarch64-linux-gnu; \
+		# 安装 Go
+		echo "Installing Go 1.25.0..." && \
+		if [ -f "$(GO_LOCAL_ARCHIVE)" ]; then \
+			echo "Copying local Go archive to container..."; \
+			$(DOCKER_CMD) cp $(GO_LOCAL_ARCHIVE) $(DOCKER_CONTAINER):/tmp/go.tar.gz && \
+			$(DOCKER_CMD) exec $(DOCKER_CONTAINER) tar -C /usr/local -xzf /tmp/go.tar.gz && \
+			$(DOCKER_CMD) exec $(DOCKER_CONTAINER) rm -f /tmp/go.tar.gz; \
+		else \
+			echo "Downloading Go from network..."; \
+			$(DOCKER_CMD) exec $(DOCKER_CONTAINER) wget -q -O /tmp/go.tar.gz https://go.dev/dl/go1.25.0.linux-amd64.tar.gz && \
+			$(DOCKER_CMD) exec $(DOCKER_CONTAINER) tar -C /usr/local -xzf /tmp/go.tar.gz && \
+			$(DOCKER_CMD) exec $(DOCKER_CONTAINER) rm -f /tmp/go.tar.gz; \
+		fi && \
+		# 验证 Go 安装
+		echo "Verifying Go installation..." && \
+		$(DOCKER_CMD) exec $(DOCKER_CONTAINER) /usr/local/go/bin/go version; \
+		echo "Docker build environment ready!"; \
+	else \
+		echo "Docker build container already running!"; \
+	fi
+
+# 清理 Docker 容器
+docker-clean:
+	@if [ -n "$$($(DOCKER_CMD) ps -q -f name=$(DOCKER_CONTAINER))" ]; then \
+		$(DOCKER_CMD) rm -f $(DOCKER_CONTAINER); \
+	fi
+	@if [ -n "$$($(DOCKER_CMD) images -q $(PROJECT_NAME):build)" ]; then \
+		$(DOCKER_CMD) rmi -f $(PROJECT_NAME):build; \
+	fi
+
+# Docker 容器编译（所有平台）
+docker: docker-amd64 docker-arm docker-arm64
+
+# Docker AMD64 编译
+docker-amd64: docker-prepare
+	@echo "Copying source to container..." && \
+	$(DOCKER_CMD) cp -a $(CURDIR)/. $(DOCKER_CONTAINER):/app && \
+	@echo "Building AMD64 server in Docker..." && \
+	$(DOCKER_CMD) exec $(DOCKER_CONTAINER) bash -c '\
+		export PATH=/usr/local/go/bin:$$PATH && \
+		export GOROOT=/usr/local/go && \
+		export GOPROXY=https://goproxy.cn,direct && \
+		export GO111MODULE=on && \
+		cd /app && \
+		mkdir -p $(OUTPUT_DIR) && \
+		GOOS=linux GOARCH=amd64 CGO_ENABLED=$(CGO_ENABLED) CC=$(CC) \
+		go build -ldflags "$(LDFLAGS)" \
+		-o $(BINARY_SERVER)-amd64 ./cmd/supnets/ && \
+		GOOS=linux GOARCH=amd64 CGO_ENABLED=$(CGO_ENABLED) CC=$(CC) \
+		go build -ldflags "$(LDFLAGS)" \
+		-o $(BINARY_CLIENT)-amd64 ./cmd/supnetc/ && \
+		ln -sf $(BINARY_SERVER)-amd64 $(BINARY_SERVER) && \
+		ln -sf $(BINARY_CLIENT)-amd64 $(BINARY_CLIENT) \
+	' && \
+	@echo "Copying builds from container to host..." && \
+	$(DOCKER_CMD) cp $(DOCKER_CONTAINER):/app/$(OUTPUT_DIR) $(CURDIR)/
+
+# Docker ARM 编译
+docker-arm: docker-prepare
+	@echo "Copying source to container..." && \
+	$(DOCKER_CMD) cp -a $(CURDIR)/. $(DOCKER_CONTAINER):/app && \
+	@echo "Building ARM server in Docker..." && \
+	$(DOCKER_CMD) exec $(DOCKER_CONTAINER) bash -c '\
+		export PATH=/usr/local/go/bin:$$PATH && \
+		export GOROOT=/usr/local/go && \
+		export GOPROXY=https://goproxy.cn,direct && \
+		export GO111MODULE=on && \
+		cd /app && \
+		mkdir -p $(OUTPUT_DIR) && \
+		GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=arm-linux-gnueabihf-gcc \
+		go build -ldflags "$(LDFLAGS)" \
+		-o $(BINARY_SERVER)-arm ./cmd/supnets/ && \
+		GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=arm-linux-gnueabihf-gcc \
+		go build -ldflags "$(LDFLAGS)" \
+		-o $(BINARY_CLIENT)-arm ./cmd/supnetc/ \
+	' && \
+	@echo "Copying builds from container to host..." && \
+	$(DOCKER_CMD) cp $(DOCKER_CONTAINER):/app/$(OUTPUT_DIR) $(CURDIR)/
+
+# Docker ARM64 编译
+docker-arm64: docker-prepare
+	@echo "Copying source to container..." && \
+	$(DOCKER_CMD) cp -a $(CURDIR)/. $(DOCKER_CONTAINER):/app && \
+	@echo "Building ARM64 server in Docker..." && \
+	$(DOCKER_CMD) exec $(DOCKER_CONTAINER) bash -c '\
+		export PATH=/usr/local/go/bin:$$PATH && \
+		export GOROOT=/usr/local/go && \
+		export GOPROXY=https://goproxy.cn,direct && \
+		export GO111MODULE=on && \
+		cd /app && \
+		mkdir -p $(OUTPUT_DIR) && \
+		GOOS=linux GOARCH=arm64 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=aarch64-linux-gnu-gcc \
+		go build -ldflags "$(LDFLAGS)" \
+		-o $(BINARY_SERVER)-arm64 ./cmd/supnets/ && \
+		GOOS=linux GOARCH=arm64 CGO_ENABLED=$(CGO_ENABLED) \
+		CC=aarch64-linux-gnu-gcc \
+		go build -ldflags "$(LDFLAGS)" \
+		-o $(BINARY_CLIENT)-arm64 ./cmd/supnetc/ \
+	' && \
+	@echo "Copying builds from container to host..." && \
+	$(DOCKER_CMD) cp $(DOCKER_CONTAINER):/app/$(OUTPUT_DIR) $(CURDIR)/
+
+# --- 测试和发布 ---
+
+# 测试
+test: gotest
+
+gotest:
+	$(GO) test -v --cover ./assets/...
+	$(GO) test -v --cover ./cmd/...
+	$(GO) test -v --cover ./client/...
+	$(GO) test -v --cover ./server/...
+	$(GO) test -v --cover ./pkg/...
+
+# 交叉编译测试
+cross-test:
+	@echo "Testing cross-compilation flags..."
+	@GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=$(CGO_ENABLED) CC=arm-linux-gnueabihf-gcc go env
+	@GOOS=linux GOARCH=arm64 CGO_ENABLED=$(CGO_ENABLED) CC=aarch64-linux-gnu-gcc go env
+
+# 显示编译信息
+info:
+	@echo "Project: $(PROJECT_NAME)"
+	@echo "Version: $(VERSION)"
+	@echo "Git Commit: $(GIT_COMMIT)"
+	@echo "Build Time: $(BUILD_TIME)"
+	@echo "GOROOT: $(GOROOT)"
+	@echo "GOPATH: $(GOPATH)"
+	@echo "Output: $(OUTPUT_DIR)/"
+	@echo "Binary Server: $(BINARY_SERVER)"
+	@echo "Binary Client: $(BINARY_CLIENT)"
+	@echo "Docker Image: $(DOCKER_IMAGE)"
+
+# 压缩二进制文件
+compress: all
+	@if command -v upx &> /dev/null; then \
+		for file in $(OUTPUT_DIR)/supnets-* $(OUTPUT_DIR)/supnetc-*; do \
+			if [ -f "$$file" ]; then \
+				echo "Compressing $$file..."; \
+				upx --best "$$file"; \
+			fi; \
+		done; \
+	else \
+		echo "UPX not found, skipping compression"; \
+	fi
+
+# 打包发布
+release: compress
+	@echo "Creating release package..."
+	@mkdir -p $(OUTPUT_DIR)/release/
+	@cp -f $(BINARY_SERVER)-amd64 $(OUTPUT_DIR)/release/supnets || true
+	@cp -f $(BINARY_CLIENT)-amd64 $(OUTPUT_DIR)/release/supnetc || true
+	@cp -f $(BINARY_SERVER)-arm $(OUTPUT_DIR)/release/supnets-arm || true
+	@cp -f $(BINARY_CLIENT)-arm $(OUTPUT_DIR)/release/supnetc-arm || true
+	@cp -f $(BINARY_SERVER)-arm64 $(OUTPUT_DIR)/release/supnets-arm64 || true
+	@cp -f $(BINARY_CLIENT)-arm64 $(OUTPUT_DIR)/release/supnetc-arm64 || true
+	@cp -f supnetc.toml $(OUTPUT_DIR)/release/ 2>/dev/null || true
+	@cp -f supnets.toml $(OUTPUT_DIR)/release/ 2>/dev/null || true
+	@for f in README* LICENSE CHANGES*; do \
+		if [ -f "$$f" ]; then cp "$$f" $(OUTPUT_DIR)/release/ 2>/dev/null; fi; \
+	done;
+	@echo "Release package created in $(OUTPUT_DIR)/release/"
+
+# 清理
+clean:
+	@echo "Cleaning..."
+	@rm -f ./bin/frpc
+	@rm -f ./bin/frps
+	@rm -f $(BIN_DIR)/supnets
+	@rm -f $(BIN_DIR)/supnetc
+	@rm -rf $(OUTPUT_DIR)
+	@rm -rf ./lastversion
+
+# --- 原有目标的兼容性 ---
+
+# 保持原有的文件相关目标
+file:
+	rm -rf ./assets/frps/static/*
+	rm -rf ./assets/frpc/static/*
+	cp -rf ./web/frps/dist/* ./assets/frps/static 2>/dev/null || true
+	cp -rf ./web/frpc/dist/* ./assets/frpc/static 2>/dev/null || true
+
+fmt-more:
+	gofumpt -l -w . 2>/dev/null || true
+
+gci:
+	gci write -s standard -s default -s "prefix(github.com/fatedier/frp/)" ./ 2>/dev/null || true
+
+e2e:
+	./hack/run-e2e.sh 2>/dev/null || true
+
+e2e-trace:
+	DEBUG=true LOG_LEVEL=trace ./hack/run-e2e.sh 2>/dev/null || true
+
+e2e-compatibility-last-frpc:
+	if [ ! -d "./lastversion" ]; then \
+		TARGET_DIRNAME=lastversion ./hack/download.sh 2>/dev/null || true; \
+	fi
+	if [ -f "./lastversion/frpc" ]; then \
+		FRPC_PATH="`pwd`/lastversion/frpc" ./hack/run-e2e.sh 2>/dev/null || true; \
+		rm -r ./lastversion; \
+	fi
+
+e2e-compatibility-last-frps:
+	if [ ! -d "./lastversion" ]; then \
+		TARGET_DIRNAME=lastversion ./hack/download.sh 2>/dev/null || true; \
+	fi
+	if [ -f "./lastversion/frps" ]; then \
+		FRPS_PATH="`pwd`/lastversion/frps" ./hack/run-e2e.sh 2>/dev/null || true; \
+		rm -r ./lastversion; \
+	fi
+
+alltest: vet gotest e2e

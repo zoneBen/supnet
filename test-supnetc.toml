@@ -1,0 +1,10 @@
+user = "mrcong_dev"
+serverAddr = "127.0.0.1"
+serverPort = 62101
+metadatas.token = "fakefakefakefakefakefake"
+auth.method = "token"
+auth.token = "26c3dd56b8846a2f033d755a6b"
+transport.heartbeatInterval = 60
+transport.heartbeatTimeout = 90
+transport.tls.enable = false
+log.level = "debug"

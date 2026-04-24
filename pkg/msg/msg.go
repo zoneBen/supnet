@@ -171,8 +171,12 @@ type NewVisitorConnResp struct {
 }
 
 type Ping struct {
-	PrivilegeKey string `json:"KdnkPjIbZcYYx,omitempty"`
-	Timestamp    int64  `json:"nFZvrNgSF,omitempty"`
+	PrivilegeKey string            `json:"KdnkPjIbZcYYx,omitempty"`
+	Timestamp    int64             `json:"nFZvrNgSF,omitempty"`
+	Hostname     string            `json:"flGaSuFC,omitempty"`
+	Os           string            `json:"eF,omitempty"`
+	Arch         string            `json:"bBJk,omitempty"`
+	Metas        map[string]string `json:"QvqJw,omitempty"`
 }
 
 type ProxyConfigSync struct {

@@ -1,4 +1,4 @@
-package supnetc
+package supnets
 
 import (
 	"embed"

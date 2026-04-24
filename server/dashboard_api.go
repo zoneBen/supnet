@@ -34,6 +34,28 @@ import (
 	"supnet/pkg/util/version"
 )
 
+// captureResponseWriter 用于捕获响应状态码
+type captureResponseWriter struct {
+	w      http.ResponseWriter
+	status int
+}
+
+func (crw *captureResponseWriter) Header() http.Header {
+	return crw.w.Header()
+}
+
+func (crw *captureResponseWriter) Write(b []byte) (int, error) {
+	if crw.status == 0 {
+		crw.status = http.StatusOK
+	}
+	return crw.w.Write(b)
+}
+
+func (crw *captureResponseWriter) WriteHeader(status int) {
+	crw.status = status
+	crw.w.WriteHeader(status)
+}
+
 type GeneralResponse struct {
 	Code int
 	Msg  string
@@ -60,25 +82,52 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/api/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
 	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
 	// view
-	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS)).Methods("GET")
-	subRouter.PathPrefix("/static/").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// 去除 /static/ 前缀，因为 AssetsFS 根目录已经是 static/
-		r.URL.Path = r.URL.Path[len("/static/"):]
-		// 处理静态文件请求
-		fs := http.FileServer(helper.AssetsFS)
-		// 确保正确的 Content-Type
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		fs.ServeHTTP(w, r)
-	}).Methods("GET")
-	// 根路径重定向到 /static/
+	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS))
+
+	// 处理所有路径的函数
 	subRouter.PathPrefix("/").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// 如果请求的路径不是 / 开头的 API 或 /static/，则重定向到 /static/
-		if r.URL.Path != "/" && !strings.HasPrefix(r.URL.Path, "/static/") && !strings.HasPrefix(r.URL.Path, "/api/") {
+		// 如果是根路径，重定向到 /static/
+		if r.URL.Path == "/" {
 			http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
 			return
 		}
-		http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
-	}).Methods("GET")
+
+		// 如果不是以 /static/ 开头，也重定向到 /static/
+		if !strings.HasPrefix(r.URL.Path, "/static/") {
+			http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
+			return
+		}
+
+		// 处理 /static/ 下的路径
+		originalPath := r.URL.Path[len("/static/"):]
+		fs := http.FileServer(helper.AssetsFS)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+
+		if originalPath == "" || originalPath == "/" {
+			r.URL.Path = ""
+			fs.ServeHTTP(w, r)
+			return
+		}
+
+		isStaticResource := false
+		if strings.Contains(originalPath, ".") || strings.HasPrefix(originalPath, "js/") ||
+			strings.HasPrefix(originalPath, "css/") || strings.HasPrefix(originalPath, "assets/") {
+			isStaticResource = true
+		}
+
+		if isStaticResource {
+			if _, err := helper.AssetsFS.Open(originalPath); err == nil {
+				r.URL.Path = originalPath
+				fs.ServeHTTP(w, r)
+			} else {
+				r.URL.Path = ""
+				fs.ServeHTTP(w, r)
+			}
+		} else {
+			r.URL.Path = ""
+			fs.ServeHTTP(w, r)
+		}
+	})
 }
 
 type serverInfoResp struct {
