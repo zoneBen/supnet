@@ -13,3 +13,10 @@
 
 # Dependency directories (remove the comment below to include it)
 # vendor/
+dist/
+web/supnets/dist/
+web/supnets/node_modules/
+bin/
+supnets
+.docker-tmp/
+*.log

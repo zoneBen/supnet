@@ -340,6 +340,19 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	return svr, nil
 }
 
+// BroadcastProxyConfig sends proxy config to all connected clients
+func (svr *Service) BroadcastProxyConfig(syncMsg *msg.ProxyConfigSync) {
+	ctls := svr.ctlManager.GetAllControls()
+	for _, ctl := range ctls {
+		_ = ctl.SendProxyConfigToClient(syncMsg)
+	}
+}
+
+// SendProxyConfigToClient sends proxy config to a specific client
+func (svr *Service) SendProxyConfigToClient(runID string, syncMsg *msg.ProxyConfigSync) error {
+	return svr.ctlManager.SendProxyConfigToClient(runID, syncMsg)
+}
+
 func (svr *Service) Run(ctx context.Context) {
 	ctx, cancel := context.WithCancel(ctx)
 	svr.ctx = ctx

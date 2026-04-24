@@ -32,7 +32,7 @@ module.exports = {
     path: path.resolve(__dirname, 'dist'),
     filename: isProduction ? 'js/[name].[contenthash].js' : 'js/[name].js',
     chunkFilename: isProduction ? 'js/[name].[contenthash].chunk.js' : 'js/[name].chunk.js',
-    publicPath: '/',
+    publicPath: '/static/',
     clean: true
   },
   resolve: {

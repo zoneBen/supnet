@@ -84,6 +84,27 @@ func (cm *ControlManager) GetByID(runID string) (ctl *Control, ok bool) {
 	return
 }
 
+// GetAllControls returns all controls for all clients
+func (cm *ControlManager) GetAllControls() []*Control {
+	cm.mu.RLock()
+	defer cm.mu.RUnlock()
+
+	ctls := make([]*Control, 0, len(cm.ctlsByRunID))
+	for _, ctl := range cm.ctlsByRunID {
+		ctls = append(ctls, ctl)
+	}
+	return ctls
+}
+
+// SendProxyConfigToClient sends proxy config to a specific client by run id
+func (cm *ControlManager) SendProxyConfigToClient(runID string, syncMsg *msg.ProxyConfigSync) error {
+	ctl, ok := cm.GetByID(runID)
+	if !ok {
+		return fmt.Errorf("client with run id %s not found", runID)
+	}
+	return ctl.SendProxyConfigToClient(syncMsg)
+}
+
 func (cm *ControlManager) Close() error {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
@@ -95,59 +116,25 @@ func (cm *ControlManager) Close() error {
 }
 
 type Control struct {
-	// all resource managers and controllers
-	rc *controller.ResourceController
-
-	// proxy manager
-	pxyManager *proxy.Manager
-
-	// plugin manager
-	pluginManager *plugin.Manager
-
-	// verifies authentication based on selected method
-	authVerifier auth.Verifier
-
-	// other components can use this to communicate with client
-	msgTransporter transport.MessageTransporter
-
-	// msgDispatcher is a wrapper for control connection.
-	// It provides a channel for sending messages, and you can register handlers to process messages based on their respective types.
-	msgDispatcher *msg.Dispatcher
-
-	// login message
-	loginMsg *msg.Login
-
-	// control connection
-	conn net.Conn
-
-	// work connections
-	workConnCh chan net.Conn
-
-	// proxies in one client
-	proxies map[string]proxy.Proxy
-
-	// pool count
-	poolCount int
-
-	// ports used, for limitations
-	portsUsedNum int
-
-	// last time got the Ping message
-	lastPing atomic.Value
-
-	// A new run id will be generated when a new client login.
-	// If run id got from login message has same run id, it means it's the same client, so we can
-	// replace old controller instantly.
-	runID string
-
-	mu sync.RWMutex
-
-	// Server configuration information
-	serverCfg *v1.ServerConfig
-
-	xl     *xlog.Logger
-	ctx    context.Context
-	doneCh chan struct{}
+	rc               *controller.ResourceController
+	pxyManager       *proxy.Manager
+	pluginManager    *plugin.Manager
+	authVerifier     auth.Verifier
+	msgTransporter   transport.MessageTransporter
+	msgDispatcher    *msg.Dispatcher
+	loginMsg         *msg.Login
+	conn             net.Conn
+	workConnCh       chan net.Conn
+	proxies          map[string]proxy.Proxy
+	poolCount        int
+	portsUsedNum     int
+	lastPing         atomic.Value
+	runID            string
+	mu               sync.RWMutex
+	serverCfg        *v1.ServerConfig
+	xl               *xlog.Logger
+	ctx              context.Context
+	doneCh           chan struct{}
 }
 
 // TODO(fatedier): Referencing the implementation of supnetc, encapsulate the input parameters as SessionContext.
@@ -433,6 +420,13 @@ func (ctl *Control) handlePing(m msg.Message) {
 	_ = ctl.msgDispatcher.Send(&msg.Pong{})
 }
 
+// SendProxyConfigToClient 向客户端发送代理配置
+func (ctl *Control) SendProxyConfigToClient(syncMsg *msg.ProxyConfigSync) error {
+	xl := ctl.xl
+	xl.Infof("send proxy config to client, operation: %s", syncMsg.Operation)
+	return ctl.msgDispatcher.Send(syncMsg)
+}
+
 func (ctl *Control) handleNatHoleVisitor(m msg.Message) {
 	inMsg := m.(*msg.NatHoleVisitor)
 	ctl.rc.NatHoleController.HandleVisitor(inMsg, ctl.msgTransporter, ctl.loginMsg.User)
@@ -483,7 +477,6 @@ func (ctl *Control) RegisterProxy(pxyMsg *msg.NewProxy) (remoteAddr string, err 
 		LocalIP:            pxyMsg.LocalIP,
 		LocalPort:          pxyMsg.LocalPort,
 		RemotePort:         pxyMsg.RemotePort,
-		Machine:            ctl.loginMsg.Machine,
 	})
 	if err != nil {
 		return remoteAddr, err

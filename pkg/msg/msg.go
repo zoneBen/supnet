@@ -15,10 +15,6 @@
 package msg
 
 import (
-	"github.com/shirou/gopsutil/cpu"
-	"github.com/shirou/gopsutil/disk"
-	mem2 "github.com/shirou/gopsutil/mem"
-	net2 "github.com/shirou/gopsutil/net"
 	"net"
 	"reflect"
 )
@@ -44,6 +40,7 @@ const (
 	TypeNatHoleReport      = '6'
 	TypeCmdGeterReq        = '7'
 	TypeCmdGeterRsp        = '8'
+	TypeProxyConfigSync    = '9'
 )
 
 var msgTypeMap = map[byte]interface{}{
@@ -66,6 +63,7 @@ var msgTypeMap = map[byte]interface{}{
 	TypeNatHoleSid:         NatHoleSid{},
 	TypeNatHoleReport:      NatHoleReport{},
 	TypeCmdGeterReq:        CmdGeterReq{},
+	TypeProxyConfigSync:    ProxyConfigSync{},
 }
 
 var TypeNameNatHoleResp = reflect.TypeOf(&NatHoleResp{}).Elem().Name()
@@ -78,17 +76,11 @@ type CmdGeterRsp struct {
 	Status bool
 }
 
-// ClientSpec ClientSpec
 type ClientSpec struct {
-	// Due to the support of VirtualClient, supnets needs to know the client type in order to
-	// differentiate the processing logic.
-	// Optional values: ssh-tunnel
-	Type string `json:"rEHt,omitempty"`
-	// If the value is true, the client will not require authentication.
+	Type           string `json:"rEHt,omitempty"`
 	AlwaysAuthPass bool `json:"FuXOSapMZfmLrPxm,omitempty"`
 }
 
-// When supnetc start, client send this message to login to server.
 type Login struct {
 	Version      string            `json:"YNFdYtF,omitempty"`
 	Hostname     string            `json:"flGaSuFC,omitempty"`
@@ -99,12 +91,8 @@ type Login struct {
 	Timestamp    int64             `json:"nFZvrNgSF,omitempty"`
 	RunID        string            `json:"XxJxrR,omitempty"`
 	Metas        map[string]string `json:"QvqJw,omitempty"`
-	Machine      Machine           `json:"QzqJvwn,omitempty"`
-	// Currently only effective for VirtualClient.
-	ClientSpec ClientSpec `json:"tPiCzwnTSxT,omitempty"`
-
-	// Some global configures.
-	PoolCount int `json:"qvmxFiCMFG,omitempty"`
+	ClientSpec   ClientSpec        `json:"tPiCzwnTSxT,omitempty"`
+	PoolCount    int               `json:"qvmxFiCMFG,omitempty"`
 }
 
 type LoginResp struct {
@@ -113,7 +101,6 @@ type LoginResp struct {
 	Error   string `json:"LxycV,omitempty"`
 }
 
-// When supnetc login success, send this message to supnets for running a new proxy.
 type NewProxy struct {
 	ProxyName          string            `json:"LHDdVpfvfm,omitempty"`
 	ProxyType          string            `json:"aLNvanJNCT,omitempty"`
@@ -125,13 +112,9 @@ type NewProxy struct {
 	GroupKey           string            `json:"QoJdSiHQM,omitempty"`
 	Metas              map[string]string `json:"QvqJw,omitempty"`
 	Annotations        map[string]string `json:"JzkweHvJDKs,omitempty"`
-	// 小葱新增
-	LocalIP   string `json:"HvJzkwe,omitempty"`
-	LocalPort int    `json:"KeHDKsvJ,omitempty"`
-	// tcp and udp only
-	RemotePort int `json:"AdugIFZTLxo,omitempty"`
-
-	// http and https only
+	LocalIP            string            `json:"HvJzkwe,omitempty"`
+	LocalPort          int               `json:"KeHDKsvJ,omitempty"`
+	RemotePort         int               `json:"AdugIFZTLxo,omitempty"`
 	CustomDomains     []string          `json:"qeXEoOiCKhCgXF,omitempty"`
 	SubDomain         string            `json:"CysuwNPDx,omitempty"`
 	Locations         []string          `json:"foZfLZjbr,omitempty"`
@@ -141,12 +124,8 @@ type NewProxy struct {
 	Headers           map[string]string `json:"lCyeZzL,omitempty"`
 	ResponseHeaders   map[string]string `json:"bHfCHaYZPkoSPhxj,omitempty"`
 	RouteByHTTPUser   string            `json:"QkyBpYYJBcqkNnZDoD,omitempty"`
-
-	// stcp, sudp, xtcp
 	Sk         string   `json:"PD,omitempty"`
 	AllowUsers []string `json:"LgpcDttoVza,omitempty"`
-
-	// tcpmux
 	Multiplexer string `json:"WpyqgXURpnU,omitempty"`
 }
 
@@ -196,6 +175,12 @@ type Ping struct {
 	Timestamp    int64  `json:"nFZvrNgSF,omitempty"`
 }
 
+type ProxyConfigSync struct {
+	Operation string `json:"operation,omitempty"`
+	Proxies []NewProxy `json:"proxies,omitempty"`
+	DeleteNames []string `json:"deleteNames,omitempty"`
+}
+
 type Pong struct {
 	Error string `json:"LxycV,omitempty"`
 }
@@ -231,8 +216,8 @@ type PortsRange struct {
 }
 
 type NatHoleDetectBehavior struct {
-	Role              string       `json:"EovQ,omitempty"` // sender or receiver
-	Mode              int          `json:"fqbN,omitempty"` // 0, 1, 2...
+	Role              string       `json:"EovQ,omitempty"`
+	Mode              int          `json:"fqbN,omitempty"`
 	TTL               int          `json:"oBY,omitempty"`
 	SendDelayMs       int          `json:"BfqvSkkJDmjPy,omitempty"`
 	ReadTimeoutMs     int          `json:"bAxtijRVwslo,omitempty"`
@@ -261,15 +246,4 @@ type NatHoleSid struct {
 type NatHoleReport struct {
 	Sid     string `json:"pBp,omitempty"`
 	Success bool   `json:"iuaQeyn,omitempty"`
-}
-
-type Machine struct {
-	CPU       []cpu.InfoStat
-	MEM       *mem2.VirtualMemoryStat
-	Disk      []disk.PartitionStat
-	Nets      []net2.InterfaceStat
-	OS        string
-	ARCH      string
-	NumCPU    int
-	OsVersion string
 }

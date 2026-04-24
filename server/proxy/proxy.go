@@ -60,8 +60,7 @@ type Proxy interface {
 	Close()
 	GetLocalIP() string
 	GetLocalPort() int
-	GetReomtePort() int
-	GetMachine() msg.Machine
+	GetRemotePort() int
 }
 
 type BaseProxy struct {
@@ -79,7 +78,6 @@ type BaseProxy struct {
 	LocalIP       string
 	LocalPort     int
 	RemotePort    int
-	Machine       msg.Machine
 	mu            sync.RWMutex
 	xl            *xlog.Logger
 	ctx           context.Context
@@ -89,9 +87,6 @@ func (pxy *BaseProxy) GetRemotePort() int {
 	return pxy.RemotePort
 }
 
-func (pxy *BaseProxy) GetMachine() msg.Machine {
-	return pxy.Machine
-}
 func (pxy *BaseProxy) GetLocalIP() string {
 	return pxy.LocalIP
 }
@@ -302,7 +297,6 @@ type Options struct {
 	LocalIP            string
 	LocalPort          int
 	RemotePort         int
-	Machine            msg.Machine
 }
 
 func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
@@ -331,7 +325,6 @@ func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
 		LocalIP:       options.LocalIP,
 		LocalPort:     options.LocalPort,
 		RemotePort:    options.RemotePort,
-		Machine:       options.Machine,
 	}
 
 	factory := proxyFactoryRegistry[reflect.TypeOf(configurer)]

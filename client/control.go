@@ -32,53 +32,27 @@ import (
 )
 
 type SessionContext struct {
-	// The client common configuration.
-	Common *v1.ClientCommonConfig
-
-	// Unique ID obtained from supnets.
-	// It should be attached to the login message when reconnecting.
-	RunID string
-	// Underlying control connection. Once conn is closed, the msgDispatcher and the entire Control will exit.
-	Conn net.Conn
-	// Indicates whether the connection is encrypted.
-	ConnEncrypted bool
-	// Sets authentication based on selected method
-	AuthSetter auth.Setter
-	// Connector is used to create new connections, which could be real TCP connections or virtual streams.
-	Connector Connector
+	Common         *v1.ClientCommonConfig
+	RunID          string
+	Conn           net.Conn
+	ConnEncrypted  bool
+	AuthSetter     auth.Setter
+	Connector      Connector
 }
 
 type Control struct {
-	// service context
-	ctx context.Context
-	xl  *xlog.Logger
-
-	// session context
-	sessionCtx *SessionContext
-
-	// manage all proxies
-	pm *proxy.Manager
-
-	// manage all visitors
-	vm *visitor.Manager
-
-	doneCh chan struct{}
-
-	// of time.Time, last time got the Pong message
-	lastPong atomic.Value
-
-	// The role of msgTransporter is similar to HTTP2.
-	// It allows multiple messages to be sent simultaneously on the same control connection.
-	// The server's response messages will be dispatched to the corresponding waiting goroutines based on the laneKey and message type.
-	msgTransporter transport.MessageTransporter
-
-	// msgDispatcher is a wrapper for control connection.
-	// It provides a channel for sending messages, and you can register handlers to process messages based on their respective types.
-	msgDispatcher *msg.Dispatcher
+	ctx             context.Context
+	xl              *xlog.Logger
+	sessionCtx      *SessionContext
+	pm              *proxy.Manager
+	vm              *visitor.Manager
+	doneCh          chan struct{}
+	lastPong        atomic.Value
+	msgTransporter  transport.MessageTransporter
+	msgDispatcher   *msg.Dispatcher
 }
 
 func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, error) {
-	// new xlog instance
 	ctl := &Control{
 		ctx:        ctx,
 		xl:         xlog.FromContextSafe(ctx),
@@ -106,11 +80,7 @@ func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, erro
 
 func (ctl *Control) Run(proxyCfgs []v1.ProxyConfigurer, visitorCfgs []v1.VisitorConfigurer) {
 	go ctl.worker()
-
-	// start all proxies
 	ctl.pm.UpdateAll(proxyCfgs)
-
-	// start all visitors
 	ctl.vm.UpdateAll(visitorCfgs)
 }
 
@@ -152,15 +122,12 @@ func (ctl *Control) handleReqWorkConn(_ msg.Message) {
 		return
 	}
 
-	// dispatch this work connection to related proxy
 	ctl.pm.HandleWorkConn(startMsg.ProxyName, workConn, &startMsg)
 }
 
 func (ctl *Control) handleNewProxyResp(m msg.Message) {
 	xl := ctl.xl
 	inMsg := m.(*msg.NewProxyResp)
-	// Server will return NewProxyResp message to each NewProxy message.
-	// Start a new proxy handler if no error got
 	err := ctl.pm.StartProxy(inMsg.ProxyName, inMsg.RemoteAddr, inMsg.Error)
 	if err != nil {
 		xl.Warnf("[%s] start error: %v", inMsg.ProxyName, err)
@@ -173,7 +140,6 @@ func (ctl *Control) handleNatHoleResp(m msg.Message) {
 	xl := ctl.xl
 	inMsg := m.(*msg.NatHoleResp)
 
-	// Dispatch the NatHoleResp message to the related proxy.
 	ok := ctl.msgTransporter.DispatchWithType(inMsg, msg.TypeNameNatHoleResp, inMsg.TransactionID)
 	if !ok {
 		xl.Tracef("dispatch NatHoleResp message to related proxy error")
@@ -193,7 +159,6 @@ func (ctl *Control) handlePong(m msg.Message) {
 	xl.Debugf("receive heartbeat from server")
 }
 
-// closeSession closes the control connection.
 func (ctl *Control) closeSession() {
 	ctl.sessionCtx.Conn.Close()
 	ctl.sessionCtx.Connector.Close()
@@ -208,17 +173,14 @@ func (ctl *Control) GracefulClose(d time.Duration) error {
 	ctl.vm.Close()
 
 	time.Sleep(d)
-
 	ctl.closeSession()
 	return nil
 }
 
-// Done returns a channel that will be closed after all resources are released
 func (ctl *Control) Done() <-chan struct{} {
 	return ctl.doneCh
 }
 
-// connectServer return a new connection to supnets
 func (ctl *Control) connectServer() (net.Conn, error) {
 	return ctl.sessionCtx.Connector.Connect()
 }
@@ -230,12 +192,10 @@ func (ctl *Control) registerMsgHandlers() {
 	ctl.msgDispatcher.RegisterHandler(&msg.Pong{}, ctl.handlePong)
 }
 
-// headerWorker sends heartbeat to server and check heartbeat timeout.
 func (ctl *Control) heartbeatWorker() {
 	xl := ctl.xl
 
 	if ctl.sessionCtx.Common.Transport.HeartbeatInterval > 0 {
-		// Send heartbeat to server.
 		sendHeartBeat := func() (bool, error) {
 			xl.Debugf("send heartbeat to server")
 			pingMsg := &msg.Ping{}
@@ -259,7 +219,6 @@ func (ctl *Control) heartbeatWorker() {
 		)
 	}
 
-	// Check heartbeat timeout.
 	if ctl.sessionCtx.Common.Transport.HeartbeatInterval > 0 && ctl.sessionCtx.Common.Transport.HeartbeatTimeout > 0 {
 		go wait.Until(func() {
 			if time.Since(ctl.lastPong.Load().(time.Time)) > time.Duration(ctl.sessionCtx.Common.Transport.HeartbeatTimeout)*time.Second {
@@ -273,12 +232,10 @@ func (ctl *Control) heartbeatWorker() {
 
 func (ctl *Control) worker() {
 	go ctl.heartbeatWorker()
-	go ctl.getCommondFromServer()
 	go ctl.msgDispatcher.Run()
 
 	<-ctl.msgDispatcher.Done()
 	ctl.closeSession()
-
 	ctl.pm.Close()
 	ctl.vm.Close()
 	close(ctl.doneCh)
@@ -288,20 +245,4 @@ func (ctl *Control) UpdateAllConfigurer(proxyCfgs []v1.ProxyConfigurer, visitorC
 	ctl.vm.UpdateAll(visitorCfgs)
 	ctl.pm.UpdateAll(proxyCfgs)
 	return nil
-}
-
-func (ctl *Control) getCommondFromServer() {
-	tick := time.NewTicker(time.Second * 3)
-	var cmdGeter msg.CmdGeterReq
-	cmdGeter.RunID = "123456"
-	for {
-		select {
-		case <-ctl.doneCh:
-			return
-		case <-tick.C:
-			{
-				ctl.msgTransporter.Send(&cmdGeter)
-			}
-		}
-	}
 }

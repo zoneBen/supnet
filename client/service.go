@@ -21,7 +21,6 @@ import (
 	"net"
 	"os"
 	"runtime"
-	"supnet/pkg/machine"
 	"sync"
 	"time"
 
@@ -244,7 +243,6 @@ func (svr *Service) login() (conn net.Conn, connector Connector, err error) {
 	if err != nil {
 		return
 	}
-	mInfo, err := machine.GetMachineInfo()
 	loginMsg := &msg.Login{
 		Arch:      runtime.GOARCH,
 		Os:        runtime.GOOS,
@@ -254,7 +252,6 @@ func (svr *Service) login() (conn net.Conn, connector Connector, err error) {
 		Timestamp: time.Now().Unix(),
 		RunID:     svr.runID,
 		Metas:     svr.common.Metadatas,
-		Machine:   mInfo,
 	}
 	if svr.clientSpec != nil {
 		loginMsg.ClientSpec = *svr.clientSpec
