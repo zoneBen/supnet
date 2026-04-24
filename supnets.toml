@@ -18,8 +18,8 @@ allowPorts = [
     { single = 9999 }
 ]
 
-[[httpPlugins]]
-name = "user-manager"
-addr = "127.0.0.1:6080"
-path = "/handler"
-ops = ["Login","NewProxy","CloseProxy","Ping","NewWorkConn","NewUserConn"]
+# [[httpPlugins]]
+# name = "user-manager"
+# addr = "127.0.0.1:6080"
+# path = "/handler"
+# ops = ["Login","NewProxy","CloseProxy","Ping","NewWorkConn","NewUserConn"]
