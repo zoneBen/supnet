@@ -129,6 +129,8 @@ type Control struct {
 	poolCount        int
 	portsUsedNum     int
 	lastPing         atomic.Value
+	lastActive       atomic.Value
+	connectTime      time.Time
 	runID            string
 	mu               sync.RWMutex
 	serverCfg        *v1.ServerConfig
@@ -153,6 +155,7 @@ func NewControl(
 	if poolCount > int(serverCfg.Transport.MaxPoolCount) {
 		poolCount = int(serverCfg.Transport.MaxPoolCount)
 	}
+	now := time.Now()
 	ctl := &Control{
 		rc:            rc,
 		pxyManager:    pxyManager,
@@ -164,6 +167,7 @@ func NewControl(
 		proxies:       make(map[string]proxy.Proxy),
 		poolCount:     poolCount,
 		portsUsedNum:  0,
+		connectTime:   now,
 		runID:         loginMsg.RunID,
 		serverCfg:     serverCfg,
 		xl:            xlog.FromContextSafe(ctx),
@@ -415,7 +419,9 @@ func (ctl *Control) handlePing(m msg.Message) {
 		})
 		return
 	}
-	ctl.lastPing.Store(time.Now())
+	now := time.Now()
+	ctl.lastPing.Store(now)
+	ctl.lastActive.Store(now)
 	xl.Debugf("receive heartbeat")
 	_ = ctl.msgDispatcher.Send(&msg.Pong{})
 }

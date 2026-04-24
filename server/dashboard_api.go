@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"strings"
 	"time"
 	"slices"
 
@@ -70,7 +71,12 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 		fs.ServeHTTP(w, r)
 	}).Methods("GET")
 	// 根路径重定向到 /static/
-	subRouter.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+	subRouter.PathPrefix("/").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 如果请求的路径不是 / 开头的 API 或 /static/，则重定向到 /static/
+		if r.URL.Path != "/" && !strings.HasPrefix(r.URL.Path, "/static/") && !strings.HasPrefix(r.URL.Path, "/api/") {
+			http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
+			return
+		}
 		http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
 	}).Methods("GET")
 }
@@ -457,7 +463,6 @@ func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 // ctlToClientInfo 将 Control 转换为 ClientInfo
 func ctlToClientInfo(ctl *Control) ClientInfo {
 	loginMsg := ctl.loginMsg
-	now := time.Now()
 
 	// 计算流量统计
 	var trafficIn, trafficOut int64 = 0, 0
@@ -501,6 +506,14 @@ func ctlToClientInfo(ctl *Control) ClientInfo {
 		}
 	}
 
+	// 获取最后活跃时间，如果未设置（第一次连接尚未收到心跳），则使用连接时间
+	var lastActive time.Time
+	if activeTime, ok := ctl.lastActive.Load().(time.Time); ok {
+		lastActive = activeTime
+	} else {
+		lastActive = ctl.connectTime
+	}
+
 	// 使用 Hostname 作为 Name，如果为空则使用 RunID
 	name := loginMsg.Hostname
 	if name == "" {
@@ -520,8 +533,8 @@ func ctlToClientInfo(ctl *Control) ClientInfo {
 		TrafficIn:       trafficIn,
 		TrafficOut:      trafficOut,
 		Latency:         latency,
-		ConnectTime:     now.Format(time.RFC3339),
-		LastActive:      now.Format(time.RFC3339),
+		ConnectTime:     ctl.connectTime.Format(time.RFC3339),
+		LastActive:      lastActive.Format(time.RFC3339),
 		ProxyCount:      proxyCount,
 		ConnectionCount: int(connCount),
 	}
