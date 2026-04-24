@@ -17,16 +17,17 @@ package server
 import (
 	"cmp"
 	"encoding/json"
+	"net"
 	"net/http"
+	"time"
 	"slices"
-	"supnet/server/client"
 
 	"github.com/gorilla/mux"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
 	"supnet/pkg/config/types"
 	v1 "supnet/pkg/config/v1"
-	"supnet/pkg/metrics/mem"
+	pkgmetrics "supnet/pkg/metrics/mem"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	netpkg "supnet/pkg/util/net"
@@ -56,6 +57,7 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/api/traffic/{name}", svr.apiProxyTraffic).Methods("GET")
 	subRouter.HandleFunc("/api/proxies", svr.deleteProxies).Methods("DELETE")
 	subRouter.HandleFunc("/api/clients", svr.Clients).Methods("GET")
+	subRouter.HandleFunc("/api/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
 	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
 	// view
 	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS)).Methods("GET")
@@ -69,24 +71,24 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 }
 
 type serverInfoResp struct {
-	Version               string `json:"version"`
-	BindPort              int    `json:"bindPort"`
-	VhostHTTPPort         int    `json:"vhostHTTPPort"`
-	VhostHTTPSPort        int    `json:"vhostHTTPSPort"`
-	TCPMuxHTTPConnectPort int    `json:"tcpmuxHTTPConnectPort"`
-	KCPBindPort           int    `json:"kcpBindPort"`
-	QUICBindPort          int    `json:"quicBindPort"`
-	SubdomainHost         string `json:"subdomainHost"`
-	MaxPoolCount          int64  `json:"maxPoolCount"`
-	MaxPortsPerClient     int64  `json:"maxPortsPerClient"`
-	HeartBeatTimeout      int64  `json:"heartbeatTimeout"`
-	AllowPortsStr         string `json:"allowPortsStr,omitempty"`
-	TLSForce              bool   `json:"tlsForce,omitempty"`
+	Version               string            `json:"version"`
+	BindPort              int               `json:"bindPort"`
+	VhostHTTPPort         int               `json:"vhostHTTPPort"`
+	VhostHTTPSPort        int               `json:"vhostHTTPSPort"`
+	TCPMuxHTTPConnectPort int               `json:"tcpmuxHTTPConnectPort"`
+	KCPBindPort           int               `json:"kcpBindPort"`
+	QUICBindPort          int               `json:"quicBindPort"`
+	SubDomainHost         string            `json:"subdomainHost"`
+	MaxPoolCount          int64             `json:"maxPoolCount"`
+	MaxPortsPerClient     int64             `json:"maxPortsPerClient"`
+	HeartbeatTimeout      int64             `json:"heartbeatTimeout"`
+	AllowPortsStr         string            `json:"allowPortsStr,omitempty"`
+	TLSForce              bool              `json:"tlsForce,omitempty"`
 
-	TotalTrafficIn  int64            `json:"totalTrafficIn"`
-	TotalTrafficOut int64            `json:"totalTrafficOut"`
-	CurConns        int64            `json:"curConns"`
-	ClientCounts    int64            `json:"clientCounts"`
+	TotalTrafficIn  int64             `json:"totalTrafficIn"`
+	TotalTrafficOut int64             `json:"totalTrafficOut"`
+	CurConns        int64             `json:"curConns"`
+	ClientCounts    int64             `json:"clientCounts"`
 	ProxyTypeCounts map[string]int64 `json:"proxyTypeCount"`
 }
 
@@ -107,7 +109,7 @@ func (svr *Service) apiServerInfo(w http.ResponseWriter, r *http.Request) {
 	}()
 
 	log.Infof("Http request: [%s]", r.URL.Path)
-	serverStats := mem.StatsCollector.GetServer()
+	serverStats := pkgmetrics.StatsCollector.GetServer()
 	svrResp := serverInfoResp{
 		Version:               version.Full(),
 		BindPort:              svr.cfg.BindPort,
@@ -116,10 +118,10 @@ func (svr *Service) apiServerInfo(w http.ResponseWriter, r *http.Request) {
 		TCPMuxHTTPConnectPort: svr.cfg.TCPMuxHTTPConnectPort,
 		KCPBindPort:           svr.cfg.KCPBindPort,
 		QUICBindPort:          svr.cfg.QUICBindPort,
-		SubdomainHost:         svr.cfg.SubDomainHost,
+		SubDomainHost:         svr.cfg.SubDomainHost,
 		MaxPoolCount:          svr.cfg.Transport.MaxPoolCount,
 		MaxPortsPerClient:     svr.cfg.MaxPortsPerClient,
-		HeartBeatTimeout:      svr.cfg.Transport.HeartbeatTimeout,
+		HeartbeatTimeout:      svr.cfg.Transport.HeartbeatTimeout,
 		AllowPortsStr:         types.PortsRangeSlice(svr.cfg.AllowPorts).String(),
 		TLSForce:              svr.cfg.Transport.TLS.Force,
 
@@ -210,9 +212,8 @@ type ProxyStatsInfo struct {
 	LocalIP         string      `json:"localIP,omitempty"`
 	LocalPort       int         `json:"localPort,omitempty"`
 	RemotePort      int         `json:"remotePort,omitempty"`
-	//小葱新增
-	User  string `json:"user"`
-	RunId string `json:"runId"`
+	User            string      `json:"user"`
+	RunId           string      `json:"runId"`
 }
 
 type GetProxyInfoResp struct {
@@ -245,7 +246,7 @@ func (svr *Service) apiProxyByType(w http.ResponseWriter, r *http.Request) {
 }
 
 func (svr *Service) getProxyStatsByType(proxyType string) (proxyInfos []*ProxyStatsInfo) {
-	proxyStats := mem.StatsCollector.GetProxiesByType(proxyType)
+	proxyStats := pkgmetrics.StatsCollector.GetProxiesByType(proxyType)
 	proxyInfos = make([]*ProxyStatsInfo, 0, len(proxyStats))
 	for _, ps := range proxyStats {
 		proxyInfo := &ProxyStatsInfo{}
@@ -259,7 +260,7 @@ func (svr *Service) getProxyStatsByType(proxyType string) (proxyInfos []*ProxySt
 			proxyInfo.LocalPort = pxy.GetLocalPort()
 			proxyInfo.User = pxy.GetUserInfo().User
 			proxyInfo.RunId = pxy.GetUserInfo().RunID
-			proxyInfo.RemotePort = pxy.GetReomtePort()
+			proxyInfo.RemotePort = pxy.GetRemotePort()
 			proxyInfo.Conf = getConfByType(ps.Type)
 			if err = json.Unmarshal(content, &proxyInfo.Conf); err != nil {
 				log.Warnf("unmarshal proxy [%s] conf info error: %v", ps.Name, err)
@@ -295,7 +296,7 @@ type GetProxyStatsResp struct {
 	Status          string      `json:"status"`
 }
 
-// /api/proxy/:type/:name
+// /api/proxy/{type}/{name}
 func (svr *Service) apiProxyByTypeAndName(w http.ResponseWriter, r *http.Request) {
 	res := GeneralResponse{Code: 200}
 	params := mux.Vars(r)
@@ -323,7 +324,7 @@ func (svr *Service) apiProxyByTypeAndName(w http.ResponseWriter, r *http.Request
 
 func (svr *Service) getProxyStatsByTypeAndName(proxyType string, proxyName string) (proxyInfo GetProxyStatsResp, code int, msg string) {
 	proxyInfo.Name = proxyName
-	ps := mem.StatsCollector.GetProxiesByTypeAndName(proxyType, proxyName)
+	ps := pkgmetrics.StatsCollector.GetProxiesByTypeAndName(proxyType, proxyName)
 	if ps == nil {
 		code = 404
 		msg = "no proxy info found"
@@ -358,7 +359,7 @@ func (svr *Service) getProxyStatsByTypeAndName(proxyType string, proxyName strin
 	return
 }
 
-// /api/traffic/:name
+// /api/traffic/{name}
 type GetProxyTrafficResp struct {
 	Name       string  `json:"name"`
 	TrafficIn  []int64 `json:"trafficIn"`
@@ -381,7 +382,7 @@ func (svr *Service) apiProxyTraffic(w http.ResponseWriter, r *http.Request) {
 
 	trafficResp := GetProxyTrafficResp{}
 	trafficResp.Name = name
-	proxyTrafficInfo := mem.StatsCollector.GetProxyTraffic(name)
+	proxyTrafficInfo := pkgmetrics.StatsCollector.GetProxyTraffic(name)
 
 	if proxyTrafficInfo == nil {
 		res.Code = 404
@@ -395,29 +396,48 @@ func (svr *Service) apiProxyTraffic(w http.ResponseWriter, r *http.Request) {
 	res.Msg = string(buf)
 }
 
+// ClientInfo 包含详细的客户端信息
+type ClientInfo struct {
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	User          string `json:"user"`
+	IP            string `json:"ip"`
+	Version       string `json:"version"`
+	Hostname      string `json:"hostname"`
+	OS            string `json:"os"`
+	Arch          string `json:"arch"`
+	Status        string `json:"status"`
+	TrafficIn     int64  `json:"trafficIn"`
+	TrafficOut    int64  `json:"trafficOut"`
+	Latency       int64  `json:"latency"`
+	ConnectTime   string `json:"connectTime"`
+	LastActive    string `json:"lastActive"`
+	ProxyCount    int    `json:"proxyCount"`
+	ConnectionCount int    `json:"connectionCount"`
+}
+
 // Clients 获取客户端列表
 func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
-	runIdCache := make(map[string]string)
-	var clients []client.SClient
-	pyxs := svr.pxyManager.GetPxys()
-	for _, pxy := range pyxs {
-		if _, ok := runIdCache[pxy.GetUserInfo().RunID]; ok {
-			continue
-		}
-		var client client.SClient
-		client.User = pxy.GetUserInfo().User
-		client.RunId = pxy.GetUserInfo().RunID
-		client.Machine = pxy.GetLoginMsg().Machine
-		clients = append(clients, client)
-		runIdCache[pxy.GetUserInfo().RunID] = ""
+
+	// 获取所有的 Control
+	ctls := svr.ctlManager.GetAllControls()
+	clients := make([]ClientInfo, 0, len(ctls))
+
+	// 为每个 Control 构造 ClientInfo
+	for _, ctl := range ctls {
+		clientInfo := ctlToClientInfo(ctl)
+		clients = append(clients, clientInfo)
 	}
+
+	// 返回客户端信息
 	content, err := json.Marshal(clients)
-	if err == nil {
-		res.Msg = string(content)
+	if err != nil {
+		log.Errorf("marshal clients error: %v", err)
+		res.Msg = "[]"
 	} else {
-		res.Msg = ""
+		res.Msg = string(content)
 	}
 
 	defer func() {
@@ -429,9 +449,106 @@ func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 	}()
 }
 
-// GetProxsByRunId 获取客户端 代理列表
-func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
+// ctlToClientInfo 将 Control 转换为 ClientInfo
+func ctlToClientInfo(ctl *Control) ClientInfo {
+	loginMsg := ctl.loginMsg
+	now := time.Now()
 
+	// 计算流量统计
+	var trafficIn, trafficOut int64 = 0, 0
+	var connCount int64 = 0
+	var proxyCount int = 0
+
+	// 获取该客户端的所有代理
+	ctl.mu.RLock()
+	for _, pxy := range ctl.proxies {
+		proxyCount++
+		if ps := pkgmetrics.StatsCollector.GetProxiesByTypeAndName(
+			pxy.GetConfigurer().GetBaseConfig().Type,
+			pxy.GetName()); ps != nil {
+			trafficIn += ps.TodayTrafficIn
+			trafficOut += ps.TodayTrafficOut
+			connCount += ps.CurConns
+		}
+	}
+	ctl.mu.RUnlock()
+
+	// 获取 IP 地址
+	var clientIP string
+	if ctl.conn != nil {
+		if remoteAddr := ctl.conn.RemoteAddr(); remoteAddr != nil {
+			if host, _, err := net.SplitHostPort(remoteAddr.String()); err == nil {
+				clientIP = host
+			} else {
+				clientIP = remoteAddr.String()
+			}
+		}
+	}
+
+	// 计算延迟模拟
+	var latency int64
+	if lastPing, ok := ctl.lastPing.Load().(time.Time); ok {
+		latency = int64(time.Since(lastPing).Milliseconds())
+		if latency < 0 {
+			latency = 0
+		} else if latency > 5000 {
+			latency = 5000
+		}
+	}
+
+	// 使用 Hostname 作为 Name，如果为空则使用 RunID
+	name := loginMsg.Hostname
+	if name == "" {
+		name = loginMsg.RunID
+	}
+
+	return ClientInfo{
+		ID:              loginMsg.RunID,
+		Name:            name,
+		User:            loginMsg.User,
+		IP:              clientIP,
+		Version:         loginMsg.Version,
+		Hostname:        loginMsg.Hostname,
+		OS:              loginMsg.Os,
+		Arch:            loginMsg.Arch,
+		Status:          "online",
+		TrafficIn:       trafficIn,
+		TrafficOut:      trafficOut,
+		Latency:         latency,
+		ConnectTime:     now.Format(time.RFC3339),
+		LastActive:      now.Format(time.RFC3339),
+		ProxyCount:      proxyCount,
+		ConnectionCount: int(connCount),
+	}
+}
+
+// DisconnectClient 断开指定客户端连接
+func (svr *Service) DisconnectClient(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	log.Infof("Http request: [%s]", r.URL.Path)
+
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	if ctl, ok := svr.ctlManager.GetByID(clientID); ok {
+		ctl.Close()
+		res.Msg = `{"success":true,"message":"Client disconnected successfully"}`
+	} else {
+		res.Code = 404
+		res.Msg = `{"success":false,"message":"Client not found"}`
+	}
+
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+}
+
+// GetProxsByRunId 获取客户端代理列表
+func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
 	res := GeneralResponse{Code: 200}
 	defer func() {
 		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
@@ -452,19 +569,21 @@ func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
 	pyxs := svr.pxyManager.GetPxys()
 	for _, pxy := range pyxs {
 		if pxy.GetUserInfo().RunID == runId {
-			ps := mem.StatsCollector.GetProxiesByTypeAndName(pxy.GetConfigurer().GetBaseConfig().Type, pxy.GetName())
+			ps := pkgmetrics.StatsCollector.GetProxiesByTypeAndName(pxy.GetConfigurer().GetBaseConfig().Type, pxy.GetName())
 			var proxyStatsInfo ProxyStatsInfo
 			proxyStatsInfo.Name = pxy.GetName()
 			proxyStatsInfo.User = pxy.GetUserInfo().User
 			proxyStatsInfo.RunId = pxy.GetUserInfo().RunID
 			proxyStatsInfo.LocalIP = pxy.GetLocalIP()
 			proxyStatsInfo.LocalPort = pxy.GetLocalPort()
-			proxyStatsInfo.RemotePort = pxy.GetReomtePort()
-			proxyStatsInfo.CurConns = ps.CurConns
-			proxyStatsInfo.TodayTrafficIn = ps.TodayTrafficIn
-			proxyStatsInfo.TodayTrafficOut = ps.TodayTrafficOut
-			proxyStatsInfo.LastStartTime = ps.LastStartTime
-			proxyStatsInfo.LastCloseTime = ps.LastCloseTime
+			proxyStatsInfo.RemotePort = pxy.GetRemotePort()
+			if ps != nil {
+				proxyStatsInfo.CurConns = ps.CurConns
+				proxyStatsInfo.TodayTrafficIn = ps.TodayTrafficIn
+				proxyStatsInfo.TodayTrafficOut = ps.TodayTrafficOut
+				proxyStatsInfo.LastStartTime = ps.LastStartTime
+				proxyStatsInfo.LastCloseTime = ps.LastCloseTime
+			}
 			if _, ok := svr.pxyManager.GetByName(pxy.GetName()); ok {
 				proxyStatsInfo.Status = "online"
 			} else {
@@ -474,12 +593,12 @@ func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	content, err := json.Marshal(Proxies)
-	if err == nil {
-		res.Msg = string(content)
+	if err != nil {
+		log.Errorf("marshal proxies error: %v", err)
+		res.Msg = "[]"
 	} else {
-		res.Msg = ""
+		res.Msg = string(content)
 	}
-
 }
 
 // DELETE /api/proxies?status=offline
@@ -501,6 +620,6 @@ func (svr *Service) deleteProxies(w http.ResponseWriter, r *http.Request) {
 		res.Msg = "status only support offline"
 		return
 	}
-	cleared, total := mem.StatsCollector.ClearOfflineProxies()
+	cleared, total := pkgmetrics.StatsCollector.ClearOfflineProxies()
 	log.Infof("cleared [%d] offline proxies, total [%d] proxies", cleared, total)
 }
