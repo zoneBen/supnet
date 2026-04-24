@@ -30,7 +30,6 @@ import (
 	pkgmetrics "supnet/pkg/metrics/mem"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
-	netpkg "supnet/pkg/util/net"
 	"supnet/pkg/util/version"
 )
 
@@ -61,13 +60,19 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
 	// view
 	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS)).Methods("GET")
-	subRouter.PathPrefix("/static/").Handler(
-		netpkg.MakeHTTPGzipHandler(http.StripPrefix("/static/", http.FileServer(helper.AssetsFS))),
-	).Methods("GET")
-
+	subRouter.PathPrefix("/static/").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 去除 /static/ 前缀，因为 AssetsFS 根目录已经是 static/
+		r.URL.Path = r.URL.Path[len("/static/"):]
+		// 处理静态文件请求
+		fs := http.FileServer(helper.AssetsFS)
+		// 确保正确的 Content-Type
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		fs.ServeHTTP(w, r)
+	}).Methods("GET")
+	// 根路径重定向到 /static/
 	subRouter.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
-	})
+	}).Methods("GET")
 }
 
 type serverInfoResp struct {
