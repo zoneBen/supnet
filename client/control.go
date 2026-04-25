@@ -23,6 +23,7 @@ import (
 	"supnet/client/proxy"
 	"supnet/client/visitor"
 	"supnet/pkg/auth"
+	"supnet/pkg/util/machine"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"
 	"supnet/pkg/transport"
@@ -198,7 +199,9 @@ func (ctl *Control) heartbeatWorker() {
 	if ctl.sessionCtx.Common.Transport.HeartbeatInterval > 0 {
 		sendHeartBeat := func() (bool, error) {
 			xl.Debugf("send heartbeat to server")
-			pingMsg := &msg.Ping{}
+			pingMsg := &msg.Ping{
+				MachineCode: machine.GenerateMachineCode(),
+			}
 			if err := ctl.sessionCtx.AuthSetter.SetPing(pingMsg); err != nil {
 				xl.Warnf("error during ping authentication: %v, skip sending ping message", err)
 				return false, err

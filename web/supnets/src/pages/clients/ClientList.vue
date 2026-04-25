@@ -39,19 +39,7 @@
           </div>
         </a-card>
       </a-col>
-      <a-col :xs="24" :sm="8">
-        <a-card class="stat-small-card">
-          <div class="stat-small-content">
-            <div class="stat-small-icon" style="background: rgba(85, 121, 245, 0.1)">
-              <GlobalOutlined style="color: #5579f5; fontSize: '24px'" />
-            </div>
-            <div class="stat-small-info">
-              <div class="stat-small-value">{{ stats.total }}</div>
-              <div class="stat-small-title">总客户端</div>
-            </div>
-          </div>
-        </a-card>
-      </a-col>
+
       <a-col :xs="24" :sm="8">
         <a-card class="stat-small-card">
           <div class="stat-small-content">
@@ -61,6 +49,19 @@
             <div class="stat-small-info">
               <div class="stat-small-value">{{ formatBytes(stats.totalTraffic) }}</div>
               <div class="stat-small-title">总流量</div>
+            </div>
+          </div>
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card class="stat-small-card">
+          <div class="stat-small-content">
+            <div class="stat-small-icon" style="background: rgba(99, 102, 241, 0.1)">
+              <ApiOutlined style="color: #6366f1; fontSize: '24px'" />
+            </div>
+            <div class="stat-small-info">
+              <div class="stat-small-value">{{ stats.totalProxies }}</div>
+              <div class="stat-small-title">转发端口数</div>
             </div>
           </div>
         </a-card>
@@ -99,17 +100,30 @@
             <div class="traffic-info">
               <div class="traffic-item">
                 <span class="traffic-label">↑ 上行</span>
-                <span class="traffic-value">{{ formatBytes(record.trafficUp || 0) }}</span>
+                <span class="traffic-value">{{ formatBytes(record.trafficIn || 0) }}</span>
               </div>
               <div class="traffic-item">
                 <span class="traffic-label">↓ 下行</span>
-                <span class="traffic-value">{{ formatBytes(record.trafficDown || 0) }}</span>
+                <span class="traffic-value">{{ formatBytes(record.trafficOut || 0) }}</span>
               </div>
             </div>
           </template>
-          <template v-else-if="column.key === 'latency'">
-            <a-tag :color="getLatencyColor(record.latency)">
-              {{ record.latency }}ms
+          <template v-else-if="column.key === 'connections'">
+            <a-tag color="blue">{{ record.connectionCount || 0 }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'proxyCount'">
+            <a-tag color="cyan">{{ record.proxyCount || 0 }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'machineCode'">
+            <a-tooltip :title="record.machineCode || '-'">
+              <span style="font-family: monospace; font-size: 12px;">
+                {{ record.machineCode ? (record.machineCode.length > 16 ? record.machineCode.substring(0, 16) + '...' : record.machineCode) : '-' }}
+              </span>
+            </a-tooltip>
+          </template>
+          <template v-else-if="column.key === 'lastHeartbeat'">
+            <a-tag :color="getHeartbeatColor(record.lastHeartbeatMs)">
+              {{ formatHeartbeatTime(record.lastHeartbeatMs) }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'version'">
@@ -153,9 +167,9 @@
           <a-descriptions-item label="版本">
             {{ selectedClient.version || '-' }}
           </a-descriptions-item>
-          <a-descriptions-item label="延迟">
-            <a-tag :color="getLatencyColor(selectedClient.latency)">
-              {{ selectedClient.latency }}ms
+          <a-descriptions-item label="上次心跳">
+            <a-tag :color="getHeartbeatColor(selectedClient.lastHeartbeatMs)">
+              {{ formatHeartbeatTime(selectedClient.lastHeartbeatMs) }}
             </a-tag>
           </a-descriptions-item>
           <a-descriptions-item label="连接时间">
@@ -165,10 +179,23 @@
             {{ selectedClient.lastActive || '-' }}
           </a-descriptions-item>
           <a-descriptions-item label="上行流量">
-            {{ formatBytes(selectedClient.trafficUp || 0) }}
+            {{ formatBytes(selectedClient.trafficIn || 0) }}
           </a-descriptions-item>
           <a-descriptions-item label="下行流量">
-            {{ formatBytes(selectedClient.trafficDown || 0) }}
+            {{ formatBytes(selectedClient.trafficOut || 0) }}
+          </a-descriptions-item>
+          <a-descriptions-item label="当前连接数">
+            {{ selectedClient.connectionCount || 0 }}
+          </a-descriptions-item>
+          <a-descriptions-item label="转发端口数">
+            {{ selectedClient.proxyCount || 0 }}
+          </a-descriptions-item>
+          <a-descriptions-item label="机器码">
+            <a-tooltip :title="selectedClient.machineCode || '-'">
+              <span style="font-family: monospace;">
+                {{ selectedClient.machineCode || '-' }}
+              </span>
+            </a-tooltip>
           </a-descriptions-item>
         </a-descriptions>
       </div>
@@ -183,7 +210,8 @@ import {
   ReloadOutlined,
   UserOutlined,
   GlobalOutlined,
-  CloudServerOutlined
+  CloudServerOutlined,
+  ApiOutlined
 } from '@ant-design/icons-vue';
 import { clientApi } from '@/api/client';
 
@@ -214,18 +242,21 @@ const clients = ref([]);
 const stats = ref({
   online: 0,
   total: 0,
-  totalTraffic: 0
+  totalTraffic: 0,
+  totalProxies: 0
 });
 
 // 表格列
 const columns = [
   {
     title: '客户端',
+    dataIndex: 'name',
     key: 'name',
     width: 240
   },
   {
     title: '状态',
+    dataIndex: 'status',
     key: 'status',
     width: 100
   },
@@ -235,9 +266,25 @@ const columns = [
     width: 200
   },
   {
-    title: '延迟',
-    key: 'latency',
+    title: '连接数',
+    key: 'connections',
     width: 100
+  },
+  {
+    title: '转发端口数',
+    key: 'proxyCount',
+    width: 120
+  },
+  {
+    title: '机器码',
+    key: 'machineCode',
+    width: 200,
+    ellipsis: true
+  },
+  {
+    title: '上次心跳',
+    key: 'lastHeartbeat',
+    width: 120
   },
   {
     title: '版本',
@@ -278,12 +325,22 @@ const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-// 获取延迟颜色
-const getLatencyColor = (latency) => {
-  if (latency === undefined || latency === null) return 'default';
-  if (latency < 50) return 'success';
-  if (latency < 100) return 'warning';
-  return 'error';
+// 获取心跳时间颜色
+const getHeartbeatColor = (ms) => {
+  if (ms === undefined || ms === null) return 'default';
+  if (ms < 60000) return 'success';  // 1分钟内
+  if (ms < 300000) return 'warning';  // 5分钟内
+  return 'error';  // 超过5分钟
+};
+
+// 格式化心跳时间显示
+const formatHeartbeatTime = (ms) => {
+  if (ms === undefined || ms === null) return '-';
+  if (ms < 1000) return ms + 'ms';
+  if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  return minutes + 'm' + seconds + 's';
 };
 
 // 刷新数据
@@ -291,13 +348,15 @@ const refreshData = async () => {
   loading.value = true;
   try {
     const data = await clientApi.getList();
+    console.log('API response data:', data); // 调试信息
     clients.value = data;
     pagination.value.total = data.length;
 
     // 更新统计
     stats.value.online = data.filter(c => c.status === 'online').length;
     stats.value.total = data.length;
-    stats.value.totalTraffic = data.reduce((sum, c) => sum + (c.trafficUp || 0) + (c.trafficDown || 0), 0);
+    stats.value.totalTraffic = data.reduce((sum, c) => sum + (c.trafficIn || 0) + (c.trafficOut || 0), 0);
+    stats.value.totalProxies = data.reduce((sum, c) => sum + (c.proxyCount || 0), 0);
   } catch (error) {
     message.error('加载数据失败');
     console.error(error);

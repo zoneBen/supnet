@@ -63,12 +63,25 @@
               </template>
               <template v-else-if="column.key === 'traffic'">
                 <div class="traffic-info">
-                  <span class="traffic-up">↑ {{ formatBytes(record.trafficUp) }}</span>
-                  <span class="traffic-down">↓ {{ formatBytes(record.trafficDown) }}</span>
+                  <span class="traffic-up">↑ {{ formatBytes(record.trafficIn) }}</span>
+                  <span class="traffic-down">↓ {{ formatBytes(record.trafficOut) }}</span>
                 </div>
               </template>
-              <template v-else-if="column.key === 'latency'">
-                <a-tag :color="getLatencyColor(record.latency)">{{ record.latency }}ms</a-tag>
+              <template v-else-if="column.key === 'connections'">
+                <a-tag color="blue">{{ record.connectionCount || 0 }}</a-tag>
+              </template>
+              <template v-else-if="column.key === 'proxyCount'">
+                <a-tag color="cyan">{{ record.proxyCount || 0 }}</a-tag>
+              </template>
+              <template v-else-if="column.key === 'machineCode'">
+                <a-tooltip :title="record.machineCode || '-'">
+                  <span style="font-family: monospace; font-size: 12px;">
+                    {{ record.machineCode ? (record.machineCode.length > 16 ? record.machineCode.substring(0, 16) + '...' : record.machineCode) : '-' }}
+                  </span>
+                </a-tooltip>
+              </template>
+              <template v-else-if="column.key === 'lastHeartbeat'">
+                <a-tag :color="getHeartbeatColor(record.lastHeartbeatMs)">{{ formatHeartbeatTime(record.lastHeartbeatMs) }}</a-tag>
               </template>
             </template>
           </a-table>
@@ -201,9 +214,9 @@ const statistics = ref([
     icon: CloudServerOutlined
   },
   {
-    title: '平均延迟',
-    value: '0ms',
-    color: '#8b5cf6',
+    title: '转发端口数',
+    value: '0',
+    color: '#6366f1',
     icon: ApiOutlined
   }
 ]);
@@ -229,8 +242,21 @@ const clientColumns = [
     key: 'traffic'
   },
   {
-    title: '延迟',
-    key: 'latency'
+    title: '连接数',
+    key: 'connections'
+  },
+  {
+    title: '转发端口数',
+    key: 'proxyCount'
+  },
+  {
+    title: '机器码',
+    key: 'machineCode',
+    ellipsis: true
+  },
+  {
+    title: '上次心跳',
+    key: 'lastHeartbeat'
   },
   {
     title: '连接时间',
@@ -266,11 +292,23 @@ const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-// 获取延迟颜色
-const getLatencyColor = (latency) => {
-  if (latency < 50) return 'success';
-  if (latency < 100) return 'warning';
-  return 'error';
+// 获取心跳时间颜色
+const getHeartbeatColor = (ms) => {
+  if (ms === undefined || ms === null) return 'default';
+  if (ms < 60000) return 'success';  // 1分钟内
+  if (ms < 300000) return 'warning';  // 5分钟内
+  return 'error';  // 超过5分钟
+};
+
+// 格式化心跳时间显示
+const formatHeartbeatTime = (ms) => {
+  console.log(ms);
+  if (ms === undefined || ms === null) return '-';
+  if (ms < 1000) return ms + 'ms';
+  if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  return minutes + 'm' + seconds + 's';
 };
 
 // 获取状态颜色
@@ -447,12 +485,10 @@ const refreshData = async () => {
 
     // 更新统计数据
     statistics.value[0].value = clients.length.toString();
-    const totalTraffic = clients.reduce((sum, c) => sum + (c.trafficUp || 0) + (c.trafficDown || 0), 0);
+    const totalTraffic = clients.reduce((sum, c) => sum + (c.trafficIn || 0) + (c.trafficOut || 0), 0);
     statistics.value[2].value = formatBytes(totalTraffic);
-    const avgLatency = clients.length > 0
-      ? Math.round(clients.reduce((sum, c) => sum + (c.latency || 0), 0) / clients.length)
-      : 0;
-    statistics.value[3].value = avgLatency + 'ms';
+    const totalProxies = clients.reduce((sum, c) => sum + (c.proxyCount || 0), 0);
+    statistics.value[3].value = totalProxies.toString();
     statistics.value[1].value = '11';
   } catch (error) {
     console.error('刷新数据失败:', error);

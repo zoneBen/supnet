@@ -29,6 +29,7 @@ import (
 
 	"supnet/client/proxy"
 	"supnet/pkg/auth"
+	"supnet/pkg/util/machine"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"
 	httppkg "supnet/pkg/util/http"
@@ -244,14 +245,15 @@ func (svr *Service) login() (conn net.Conn, connector Connector, err error) {
 		return
 	}
 	loginMsg := &msg.Login{
-		Arch:      runtime.GOARCH,
-		Os:        runtime.GOOS,
-		PoolCount: svr.common.Transport.PoolCount,
-		User:      svr.common.User,
-		Version:   version.Full(),
-		Timestamp: time.Now().Unix(),
-		RunID:     svr.runID,
-		Metas:     svr.common.Metadatas,
+		Arch:         runtime.GOARCH,
+		Os:           runtime.GOOS,
+		PoolCount:    svr.common.Transport.PoolCount,
+		User:         svr.common.User,
+		Version:      version.Full(),
+		Timestamp:    time.Now().Unix(),
+		RunID:        svr.runID,
+		Metas:        svr.common.Metadatas,
+		MachineCode:  machine.GenerateMachineCode(),
 	}
 	if svr.clientSpec != nil {
 		loginMsg.ClientSpec = *svr.clientSpec

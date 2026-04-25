@@ -11,7 +11,7 @@
           <a-space size="middle">
             <a-input-search
               v-model:value="searchText"
-              placeholder="搜索代理名称或 IP"
+              placeholder="搜索代理名称、类型或用户"
               style="width: 280px"
               @search="handleSearch"
             />
@@ -30,11 +30,11 @@
         <a-card class="stat-small-card">
           <div class="stat-small-content">
             <div class="stat-small-icon" style="background: rgba(16, 185, 129, 0.1)">
-              <GlobalOutlined style="color: #10b981; fontSize: '24px'" />
+              <ApiOutlined style="color: #10b981; fontSize: '24px'" />
             </div>
             <div class="stat-small-info">
               <div class="stat-small-value">{{ stats.active }}</div>
-              <div class="stat-small-title">活跃代理</div>
+              <div class="stat-small-title">运行中代理</div>
             </div>
           </div>
         </a-card>
@@ -43,7 +43,7 @@
         <a-card class="stat-small-card">
           <div class="stat-small-content">
             <div class="stat-small-icon" style="background: rgba(85, 121, 245, 0.1)">
-              <ApiOutlined style="color: #5579f5; fontSize: '24px'" />
+              <GlobalOutlined style="color: #5579f5; fontSize: '24px'" />
             </div>
             <div class="stat-small-info">
               <div class="stat-small-value">{{ stats.total }}</div>
@@ -74,7 +74,7 @@
         :data-source="filteredProxies"
         :pagination="pagination"
         :loading="loading"
-        row-key="id"
+        row-key="name"
         @change="handleTableChange"
       >
         <template #bodyCell="{ column, record }">
@@ -85,14 +85,14 @@
               </div>
               <div class="name-info">
                 <div class="name-text">{{ record.name }}</div>
-                <div class="name-sub">{{ record.ip }}</div>
+                <div class="name-sub">{{ record.user || '默认用户' }}</div>
               </div>
             </div>
           </template>
           <template v-else-if="column.key === 'status'">
             <a-badge
-              :status="record.status === 'active' ? 'success' : record.status === 'warning' ? 'warning' : 'error'"
-              :text="getStatusText(record.status)"
+              :status="record.status === 'online' ? 'success' : 'error'"
+              :text="record.status === 'online' ? '运行中' : '离线'"
             />
           </template>
           <template v-else-if="column.key === 'type'">
@@ -102,26 +102,38 @@
             <div class="traffic-info">
               <div class="traffic-item">
                 <span class="traffic-label">↑ 上行</span>
-                <span class="traffic-value">{{ formatBytes(record.trafficUp || 0) }}</span>
+                <span class="traffic-value">{{ formatBytes(record.todayTrafficIn || 0) }}</span>
               </div>
               <div class="traffic-item">
                 <span class="traffic-label">↓ 下行</span>
-                <span class="traffic-value">{{ formatBytes(record.trafficDown || 0) }}</span>
+                <span class="traffic-value">{{ formatBytes(record.todayTrafficOut || 0) }}</span>
               </div>
             </div>
           </template>
-          <template v-else-if="column.key === 'latency'">
-            <a-tag :color="getLatencyColor(record.latency)">{{ record.latency }}ms</a-tag>
+          <template v-else-if="column.key === 'connections'">
+            <a-tag color="blue">{{ record.curConns || 0 }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'localAddr'">
+            <span style="font-family: monospace;">
+              {{ record.localIP || '127.0.0.1' }}:{{ record.localPort || 'N/A' }}
+            </span>
+          </template>
+          <template v-else-if="column.key === 'remoteAddr'">
+            <span style="font-family: monospace;" v-if="record.remotePort">
+              {{ record.remotePort }}
+            </span>
+            <span v-else>-</span>
+          </template>
+          <template v-else-if="column.key === 'bandwidth'">
+            <span v-if="record.bandwidthLimit">{{ record.bandwidthLimit }}</span>
+            <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space size="small">
               <a-button type="link" size="small" @click="viewDetail(record)">
                 详情
               </a-button>
-              <a-button type="link" size="small" @click="toggleProxy(record)" v-if="record.status !== 'error'">
-                {{ record.status === 'active' ? '停止' : '启动' }}
-              </a-button>
-              <a-button type="link" size="small" danger @click="deleteProxy(record)" v-if="record.status !== 'active'">
+              <a-button type="link" size="small" danger @click="deleteProxy(record)" v-if="record.status === 'offline'">
                 删除
               </a-button>
             </a-space>
@@ -134,7 +146,7 @@
     <a-drawer
       v-model:open="detailDrawerVisible"
       title="代理详情"
-      width="520"
+      width="720"
       :footer-style="{ textAlign: 'right' }"
     >
       <div class="proxy-detail" v-if="selectedProxy">
@@ -142,43 +154,46 @@
           <a-descriptions-item label="代理名称">
             {{ selectedProxy.name }}
           </a-descriptions-item>
-          <a-descriptions-item label="IP 地址">
-            {{ selectedProxy.ip }}
+          <a-descriptions-item label="用户">
+            {{ selectedProxy.user || '默认用户' }}
           </a-descriptions-item>
           <a-descriptions-item label="状态">
             <a-badge
-              :status="selectedProxy.status === 'active' ? 'success' : selectedProxy.status === 'warning' ? 'warning' : 'error'"
-              :text="getStatusText(selectedProxy.status)"
+              :status="selectedProxy.status === 'online' ? 'success' : 'error'"
+              :text="selectedProxy.status === 'online' ? '运行中' : '离线'"
             />
           </a-descriptions-item>
           <a-descriptions-item label="类型">
             <a-tag :color="getTypeColor(selectedProxy.type)">{{ getTypeText(selectedProxy.type) }}</a-tag>
           </a-descriptions-item>
-          <a-descriptions-item label="延迟">
-            <a-tag :color="getLatencyColor(selectedProxy.latency)">
-              {{ selectedProxy.latency }}ms
-            </a-tag>
+          <a-descriptions-item label="本地地址">
+            <span style="font-family: monospace;">
+              {{ selectedProxy.localIP || '127.0.0.1' }}:{{ selectedProxy.localPort || 'N/A' }}
+            </span>
           </a-descriptions-item>
-          <a-descriptions-item label="端口">
-            {{ selectedProxy.port }}
+          <a-descriptions-item label="远程端口">
+            <span style="font-family: monospace;">{{ selectedProxy.remotePort || 'N/A' }}</span>
           </a-descriptions-item>
-          <a-descriptions-item label="协议">
-            {{ selectedProxy.protocol || '-' }}
+          <a-descriptions-item label="当前连接数">
+            {{ selectedProxy.curConns || 0 }}
           </a-descriptions-item>
-          <a-descriptions-item label="连接数">
-            {{ selectedProxy.connections || 0 }}
+          <a-descriptions-item label="今日上行流量">
+            {{ formatBytes(selectedProxy.todayTrafficIn || 0) }}
           </a-descriptions-item>
-          <a-descriptions-item label="上行流量">
-            {{ formatBytes(selectedProxy.trafficUp || 0) }}
+          <a-descriptions-item label="今日下行流量">
+            {{ formatBytes(selectedProxy.todayTrafficOut || 0) }}
           </a-descriptions-item>
-          <a-descriptions-item label="下行流量">
-            {{ formatBytes(selectedProxy.trafficDown || 0) }}
+          <a-descriptions-item label="客户端版本">
+            {{ selectedProxy.clientVersion || '-' }}
           </a-descriptions-item>
-          <a-descriptions-item label="创建时间">
-            {{ selectedProxy.createTime || '-' }}
+          <a-descriptions-item label="最后启动时间">
+            {{ selectedProxy.lastStartTime || '-' }}
           </a-descriptions-item>
-          <a-descriptions-item label="更新时间">
-            {{ selectedProxy.updateTime || '-' }}
+          <a-descriptions-item label="最后关闭时间">
+            {{ selectedProxy.lastCloseTime || '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="配置">
+            <a-pre>{{ formatConf(selectedProxy.conf) }}</a-pre>
           </a-descriptions-item>
         </a-descriptions>
       </div>
@@ -195,6 +210,9 @@ import {
   CloudServerOutlined,
   ApiOutlined
 } from '@ant-design/icons-vue';
+
+// API 导入
+import { clientApi } from '@/api/client';
 
 // 搜索文本
 const searchText = ref('');
@@ -244,25 +262,29 @@ const columns = [
     width: 120
   },
   {
+    title: '本地地址',
+    key: 'localAddr',
+    width: 150
+  },
+  {
+    title: '远程端口',
+    key: 'remoteAddr',
+    width: 120
+  },
+  {
     title: '流量',
     key: 'traffic',
     width: 200
   },
   {
-    title: '延迟',
-    key: 'latency',
-    width: 100
-  },
-  {
     title: '连接数',
-    dataIndex: 'connections',
     key: 'connections',
     width: 100
   },
   {
     title: '操作',
     key: 'action',
-    width: 180,
+    width: 120,
     fixed: 'right'
   }
 ];
@@ -274,7 +296,9 @@ const filteredProxies = computed(() => {
   }
   const search = searchText.value.toLowerCase();
   return proxies.value.filter(
-    p => p.name?.toLowerCase().includes(search) || p.ip?.toLowerCase().includes(search)
+    p => p.name?.toLowerCase().includes(search) ||
+         getTypeText(p.type).toLowerCase().includes(search) ||
+         p.user?.toLowerCase().includes(search)
   );
 });
 
@@ -287,25 +311,16 @@ const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-// 获取状态文本
-const getStatusText = (status) => {
-  const texts = {
-    active: '运行中',
-    warning: '警告',
-    error: '错误',
-    inactive: '已停止'
-  };
-  return texts[status] || '未知';
-};
-
 // 获取类型文本
 const getTypeText = (type) => {
   const texts = {
+    tcp: 'TCP',
+    udp: 'UDP',
     http: 'HTTP',
     https: 'HTTPS',
-    socks5: 'SOCKS5',
-    trojan: 'Trojan',
-    vmess: 'VMess'
+    tcpmux: 'TCPMux',
+    stcp: 'STCP',
+    xtcp: 'XTCP'
   };
   return texts[type] || type;
 };
@@ -313,117 +328,157 @@ const getTypeText = (type) => {
 // 获取类型颜色
 const getTypeColor = (type) => {
   const colors = {
-    http: 'blue',
-    https: 'green',
-    socks5: 'orange',
-    trojan: 'purple',
-    vmess: 'cyan'
+    tcp: 'blue',
+    udp: 'orange',
+    http: 'green',
+    https: 'cyan',
+    tcpmux: 'purple',
+    stcp: 'red',
+    xtcp: 'gold'
   };
   return colors[type] || 'default';
 };
 
-// 获取延迟颜色
-const getLatencyColor = (latency) => {
-  if (latency === undefined || latency === null) return 'default';
-  if (latency < 50) return 'success';
-  if (latency < 100) return 'warning';
-  return 'error';
+// 格式化配置
+const formatConf = (conf) => {
+  if (!conf) return '{}';
+  try {
+    return JSON.stringify(conf, null, 2);
+  } catch {
+    return '{}';
+  }
 };
 
 // 刷新数据
 const refreshData = async () => {
   loading.value = true;
   try {
-    // 模拟数据，实际应调用 API
-    const mockData = await new Promise((resolve) => {
-      setTimeout(() => {
-        resolve([
-          {
-            id: '1',
-            name: 'US-California',
-            ip: '192.168.1.101',
-            status: 'active',
-            type: 'http',
-            port: 8080,
-            protocol: 'HTTP/2',
-            latency: 85,
-            connections: 25,
-            trafficUp: 1024 * 1024 * 100, // 100MB
-            trafficDown: 1024 * 1024 * 500, // 500MB
-            createTime: '2024-04-24 10:00:00',
-            updateTime: '2024-04-24 14:30:00'
-          },
-          {
-            id: '2',
-            name: 'Japan-Tokyo',
-            ip: '192.168.1.102',
-            status: 'warning',
-            type: 'https',
-            port: 443,
-            protocol: 'HTTP/2',
-            latency: 120,
-            connections: 18,
-            trafficUp: 1024 * 1024 * 80, // 80MB
-            trafficDown: 1024 * 1024 * 400, // 400MB
-            createTime: '2024-04-23 09:30:00',
-            updateTime: '2024-04-24 14:25:00'
-          },
-          {
-            id: '3',
-            name: 'Singapore',
-            ip: '192.168.1.103',
-            status: 'active',
-            type: 'socks5',
-            port: 1080,
-            protocol: 'SOCKS5',
-            latency: 150,
-            connections: 32,
-            trafficUp: 1024 * 1024 * 120, // 120MB
-            trafficDown: 1024 * 1024 * 600, // 600MB
-            createTime: '2024-04-22 14:15:00',
-            updateTime: '2024-04-24 14:28:00'
-          },
-          {
-            id: '4',
-            name: 'Germany-Frankfurt',
-            ip: '192.168.1.104',
-            status: 'inactive',
-            type: 'trojan',
-            port: 443,
-            protocol: 'TLS',
-            latency: 0,
-            connections: 0,
-            trafficUp: 0,
-            trafficDown: 0,
-            createTime: '2024-04-21 11:00:00',
-            updateTime: '2024-04-24 14:00:00'
-          },
-          {
-            id: '5',
-            name: 'HongKong',
-            ip: '192.168.1.105',
-            status: 'active',
-            type: 'vmess',
-            port: 8080,
-            protocol: 'VMess',
-            latency: 65,
-            connections: 15,
-            trafficUp: 1024 * 1024 * 50, // 50MB
-            trafficDown: 1024 * 1024 * 250, // 250MB
-            createTime: '2024-04-20 08:45:00',
-            updateTime: '2024-04-24 14:32:00'
-          }
-        ]);
-      }, 500);
-    });
+    // 调用 API 获取代理列表
+    const response = await fetch('/api/proxies');
+    if (response.ok) {
+      const result = await response.json();
+      proxies.value = result.proxies || [];
+    } else {
+      // 模拟数据，实际应调用 API
+      const mockData = await new Promise((resolve) => {
+        setTimeout(() => {
+          resolve([
+            {
+              name: 'ssh',
+              user: 'your_name',
+              type: 'tcp',
+              status: 'online',
+              localIP: '127.0.0.1',
+              localPort: 22,
+              remotePort: 6001,
+              curConns: 5,
+              todayTrafficIn: 1024 * 1024 * 100, // 100MB
+              todayTrafficOut: 1024 * 1024 * 200, // 200MB
+              clientVersion: 'v1.0.0',
+              lastStartTime: '2024-04-24 10:00:00',
+              lastCloseTime: '-',
+              conf: {
+                localIP: '127.0.0.1',
+                localPort: 22,
+                remotePort: 6001,
+                bandwidthLimit: '1MB'
+              }
+            },
+            {
+              name: 'web01',
+              user: 'your_name',
+              type: 'http',
+              status: 'online',
+              localIP: '127.0.0.1',
+              localPort: 80,
+              remotePort: 0,
+              curConns: 12,
+              todayTrafficIn: 1024 * 1024 * 500, // 500MB
+              todayTrafficOut: 1024 * 1024 * 2000, // 2GB
+              clientVersion: 'v1.0.0',
+              lastStartTime: '2024-04-24 09:30:00',
+              lastCloseTime: '-',
+              conf: {
+                localIP: '127.0.0.1',
+                localPort: 80,
+                subdomain: 'web01',
+                customDomains: ['web01.yourdomain.com'],
+                locations: ['/', '/pic']
+              }
+            },
+            {
+              name: 'dns',
+              user: 'your_name',
+              type: 'udp',
+              status: 'online',
+              localIP: '114.114.114.114',
+              localPort: 53,
+              remotePort: 6002,
+              curConns: 8,
+              todayTrafficIn: 1024 * 1024 * 50, // 50MB
+              todayTrafficOut: 1024 * 1024 * 100, // 100MB
+              clientVersion: 'v1.0.0',
+              lastStartTime: '2024-04-24 11:00:00',
+              lastCloseTime: '-',
+              conf: {
+                localIP: '114.114.114.114',
+                localPort: 53,
+                remotePort: 6002
+              }
+            },
+            {
+              name: 'secret_tcp',
+              user: 'your_name',
+              type: 'stcp',
+              status: 'online',
+              localIP: '127.0.0.1',
+              localPort: 22,
+              remotePort: 0,
+              curConns: 2,
+              todayTrafficIn: 1024 * 1024 * 20, // 20MB
+              todayTrafficOut: 1024 * 1024 * 50, // 50MB
+              clientVersion: 'v1.0.0',
+              lastStartTime: '2024-04-24 08:45:00',
+              lastCloseTime: '-',
+              conf: {
+                localIP: '127.0.0.1',
+                localPort: 22,
+                secretKey: 'abcdefg'
+              }
+            },
+            {
+              name: 'p2p_tcp',
+              user: 'your_name',
+              type: 'xtcp',
+              status: 'offline',
+              localIP: '127.0.0.1',
+              localPort: 22,
+              remotePort: 0,
+              curConns: 0,
+              todayTrafficIn: 0,
+              todayTrafficOut: 0,
+              clientVersion: '-',
+              lastStartTime: '-',
+              lastCloseTime: '2024-04-24 10:30:00',
+              conf: {
+                localIP: '127.0.0.1',
+                localPort: 22,
+                secretKey: 'abcdefg'
+              }
+            }
+          ]);
+        }, 500);
+      });
 
-    proxies.value = mockData;
-    pagination.value.total = mockData.length;
+      proxies.value = mockData;
+    }
+
+    pagination.value.total = proxies.value.length;
 
     // 更新统计
-    stats.value.active = mockData.filter(p => p.status === 'active').length;
-    stats.value.total = mockData.length;
-    stats.value.totalTraffic = mockData.reduce((sum, p) => sum + (p.trafficUp || 0) + (p.trafficDown || 0), 0);
+    stats.value.active = proxies.value.filter(p => p.status === 'online').length;
+    stats.value.total = proxies.value.length;
+    stats.value.totalTraffic = proxies.value.reduce((sum, p) => sum + (p.todayTrafficIn || 0) + (p.todayTrafficOut || 0), 0);
   } catch (error) {
     message.error('加载数据失败');
     console.error(error);
@@ -449,34 +504,6 @@ const viewDetail = (record) => {
   detailDrawerVisible.value = true;
 };
 
-// 启动/停止代理
-const toggleProxy = (record) => {
-  const action = record.status === 'active' ? '停止' : '启动';
-  Modal.confirm({
-    title: `${action}代理`,
-    content: `确定要${action}代理 "${record.name}" 吗？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk: async () => {
-      try {
-        // 模拟 API 调用
-        await new Promise((resolve) => {
-          setTimeout(() => {
-            record.status = record.status === 'active' ? 'inactive' : 'active';
-            resolve();
-          }, 1000);
-        });
-        message.success(`${action}成功`);
-        // 更新统计
-        stats.value.active = proxies.value.filter(p => p.status === 'active').length;
-      } catch (error) {
-        message.error('操作失败');
-        console.error(error);
-      }
-    }
-  });
-};
-
 // 删除代理
 const deleteProxy = (record) => {
   Modal.confirm({
@@ -490,7 +517,7 @@ const deleteProxy = (record) => {
         // 模拟 API 调用
         await new Promise((resolve) => {
           setTimeout(() => {
-            const index = proxies.value.findIndex(p => p.id === record.id);
+            const index = proxies.value.findIndex(p => p.name === record.name);
             if (index > -1) {
               proxies.value.splice(index, 1);
               pagination.value.total = proxies.value.length;
@@ -501,8 +528,8 @@ const deleteProxy = (record) => {
         message.success('删除成功');
         // 更新统计
         stats.value.total = proxies.value.length;
-        stats.value.active = proxies.value.filter(p => p.status === 'active').length;
-        stats.value.totalTraffic = proxies.value.reduce((sum, p) => sum + (p.trafficUp || 0) + (p.trafficDown || 0), 0);
+        stats.value.active = proxies.value.filter(p => p.status === 'online').length;
+        stats.value.totalTraffic = proxies.value.reduce((sum, p) => sum + (p.todayTrafficIn || 0) + (p.todayTrafficOut || 0), 0);
       } catch (error) {
         message.error('操作失败');
         console.error(error);

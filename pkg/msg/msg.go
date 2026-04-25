@@ -93,6 +93,7 @@ type Login struct {
 	Metas        map[string]string `json:"QvqJw,omitempty"`
 	ClientSpec   ClientSpec        `json:"tPiCzwnTSxT,omitempty"`
 	PoolCount    int               `json:"qvmxFiCMFG,omitempty"`
+	MachineCode  string            `json:"machineCode,omitempty"`
 }
 
 type LoginResp struct {
@@ -177,6 +178,7 @@ type Ping struct {
 	Os           string            `json:"eF,omitempty"`
 	Arch         string            `json:"bBJk,omitempty"`
 	Metas        map[string]string `json:"QvqJw,omitempty"`
+	MachineCode  string            `json:"machineCode,omitempty"`
 }
 
 type ProxyConfigSync struct {

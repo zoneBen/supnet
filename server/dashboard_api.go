@@ -74,6 +74,7 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 
 	// apis
 	subRouter.HandleFunc("/api/serverinfo", svr.apiServerInfo).Methods("GET")
+	subRouter.HandleFunc("/api/proxies", svr.apiAllProxies).Methods("GET")
 	subRouter.HandleFunc("/api/proxy/{type}", svr.apiProxyByType).Methods("GET")
 	subRouter.HandleFunc("/api/proxy/{type}/{name}", svr.apiProxyByTypeAndName).Methods("GET")
 	subRouter.HandleFunc("/api/traffic/{name}", svr.apiProxyTraffic).Methods("GET")
@@ -458,22 +459,23 @@ func (svr *Service) apiProxyTraffic(w http.ResponseWriter, r *http.Request) {
 
 // ClientInfo 包含详细的客户端信息
 type ClientInfo struct {
-	ID            string `json:"id"`
-	Name          string `json:"name"`
-	User          string `json:"user"`
-	IP            string `json:"ip"`
-	Version       string `json:"version"`
-	Hostname      string `json:"hostname"`
-	OS            string `json:"os"`
-	Arch          string `json:"arch"`
-	Status        string `json:"status"`
-	TrafficIn     int64  `json:"trafficIn"`
-	TrafficOut    int64  `json:"trafficOut"`
-	Latency       int64  `json:"latency"`
-	ConnectTime   string `json:"connectTime"`
-	LastActive    string `json:"lastActive"`
-	ProxyCount    int    `json:"proxyCount"`
+	ID              string `json:"id"`
+	Name            string `json:"name"`
+	User            string `json:"user"`
+	IP              string `json:"ip"`
+	Version         string `json:"version"`
+	Hostname        string `json:"hostname"`
+	OS              string `json:"os"`
+	Arch            string `json:"arch"`
+	Status          string `json:"status"`
+	TrafficIn       int64  `json:"trafficIn"`
+	TrafficOut      int64  `json:"trafficOut"`
+	LastHeartbeatMs int64  `json:"lastHeartbeatMs"`
+	ConnectTime     string `json:"connectTime"`
+	LastActive      string `json:"lastActive"`
+	ProxyCount      int    `json:"proxyCount"`
 	ConnectionCount int    `json:"connectionCount"`
+	MachineCode     string `json:"machineCode"`
 }
 
 // Clients 获取客户端列表
@@ -490,6 +492,11 @@ func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 		clientInfo := ctlToClientInfo(ctl)
 		clients = append(clients, clientInfo)
 	}
+
+	// 按照连接时间降序排序（最新连接的排在最上面）
+	slices.SortFunc(clients, func(a, b ClientInfo) int {
+		return cmp.Compare(b.ConnectTime, a.ConnectTime)
+	})
 
 	// 返回客户端信息
 	content, err := json.Marshal(clients)
@@ -544,14 +551,12 @@ func ctlToClientInfo(ctl *Control) ClientInfo {
 		}
 	}
 
-	// 计算延迟模拟
-	var latency int64
+	// 计算距离上次心跳的时间（毫秒）
+	var lastHeartbeatMs int64
 	if lastPing, ok := ctl.lastPing.Load().(time.Time); ok {
-		latency = int64(time.Since(lastPing).Milliseconds())
-		if latency < 0 {
-			latency = 0
-		} else if latency > 5000 {
-			latency = 5000
+		lastHeartbeatMs = int64(time.Since(lastPing).Milliseconds())
+		if lastHeartbeatMs < 0 {
+			lastHeartbeatMs = 0
 		}
 	}
 
@@ -581,11 +586,12 @@ func ctlToClientInfo(ctl *Control) ClientInfo {
 		Status:          "online",
 		TrafficIn:       trafficIn,
 		TrafficOut:      trafficOut,
-		Latency:         latency,
+		LastHeartbeatMs: lastHeartbeatMs,
 		ConnectTime:     ctl.connectTime.Format(time.RFC3339),
 		LastActive:      lastActive.Format(time.RFC3339),
 		ProxyCount:      proxyCount,
 		ConnectionCount: int(connCount),
+		MachineCode:     loginMsg.MachineCode,
 	}
 }
 
@@ -669,6 +675,43 @@ func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
 }
 
 // DELETE /api/proxies?status=offline
+func (svr *Service) apiAllProxies(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+	log.Infof("Http request: [%s]", r.URL.Path)
+
+	allProxyInfos := []*ProxyStatsInfo{}
+	for _, proxyType := range []string{"tcp", "udp", "http", "https", "tcpmux", "stcp", "xtcp"} {
+		proxyInfos := svr.getProxyStatsByType(proxyType)
+		allProxyInfos = append(allProxyInfos, proxyInfos...)
+	}
+
+	// 排序
+	slices.SortFunc(allProxyInfos, func(a, b *ProxyStatsInfo) int {
+		if a.Status == b.Status {
+			return cmp.Compare(a.Name, b.Name)
+		}
+		if a.Status == "online" {
+			return -1
+		}
+		return 1
+	})
+
+	type Response struct {
+		Proxies []*ProxyStatsInfo `json:"proxies"`
+	}
+	buf, _ := json.Marshal(&Response{
+		Proxies: allProxyInfos,
+	})
+	res.Msg = string(buf)
+}
+
 func (svr *Service) deleteProxies(w http.ResponseWriter, r *http.Request) {
 	res := GeneralResponse{Code: 200}
 
