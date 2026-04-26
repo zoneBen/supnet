@@ -34,6 +34,18 @@
           <component :is="SettingOutlined" />
           <span>代理管理</span>
         </a-menu-item>
+        <a-menu-item key="/users" path="/users">
+          <component :is="TeamOutlined" />
+          <span>用户管理</span>
+        </a-menu-item>
+        <a-menu-item key="/roles" path="/roles">
+          <component :is="SafetyCertificateOutlined" />
+          <span>角色管理</span>
+        </a-menu-item>
+        <a-menu-item key="/machine-aliases" path="/machine-aliases">
+          <component :is="TagsOutlined" />
+          <span>机器码别名</span>
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
@@ -93,7 +105,10 @@ import {
   DashboardOutlined,
   UserOutlined,
   SettingOutlined,
-  BellOutlined
+  BellOutlined,
+  TeamOutlined,
+  SafetyCertificateOutlined,
+  TagsOutlined
 } from '@ant-design/icons-vue';
 
 const router = useRouter();

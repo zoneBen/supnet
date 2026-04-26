@@ -41,6 +41,12 @@ const (
 	TypeCmdGeterReq        = '7'
 	TypeCmdGeterRsp        = '8'
 	TypeProxyConfigSync    = '9'
+	TypeShellExecReq       = 'a'
+	TypeShellExecResp      = 'b'
+	TypeShellOutput        = 'd'
+	TypeShellClose         = 'e'
+	TypeShellInput         = 'f'
+	TypeShellResize        = 'g'
 )
 
 var msgTypeMap = map[byte]interface{}{
@@ -64,6 +70,12 @@ var msgTypeMap = map[byte]interface{}{
 	TypeNatHoleReport:      NatHoleReport{},
 	TypeCmdGeterReq:        CmdGeterReq{},
 	TypeProxyConfigSync:    ProxyConfigSync{},
+	TypeShellExecReq:       ShellExecReq{},
+	TypeShellExecResp:      ShellExecResp{},
+	TypeShellOutput:        ShellOutput{},
+	TypeShellClose:         ShellClose{},
+	TypeShellInput:         ShellInput{},
+	TypeShellResize:        ShellResize{},
 }
 
 var TypeNameNatHoleResp = reflect.TypeOf(&NatHoleResp{}).Elem().Name()
@@ -185,6 +197,47 @@ type ProxyConfigSync struct {
 	Operation string `json:"operation,omitempty"`
 	Proxies []NewProxy `json:"proxies,omitempty"`
 	DeleteNames []string `json:"deleteNames,omitempty"`
+}
+
+// ShellExecReq 请求在客户端执行shell命令
+type ShellExecReq struct {
+	RunID     string   `json:"runID,omitempty"`
+	SessionID string   `json:"sessionID,omitempty"`
+	Command   string   `json:"command,omitempty"`
+	Args      []string `json:"args,omitempty"`
+}
+
+// ShellExecResp 客户端执行shell命令的响应
+type ShellExecResp struct {
+	Success bool `json:"success,omitempty"`
+	Error string `json:"error,omitempty"`
+	SessionID string `json:"sessionID,omitempty"`
+}
+
+// ShellOutput 命令输出
+type ShellOutput struct {
+	SessionID string `json:"sessionID,omitempty"`
+	Content string `json:"content,omitempty"`
+	IsError bool `json:"isError,omitempty"`
+}
+
+// ShellClose 命令执行完成
+type ShellClose struct {
+	SessionID string `json:"sessionID,omitempty"`
+	ExitCode int `json:"exitCode,omitempty"`
+}
+
+// ShellInput 用户输入（包括命令和按键）
+type ShellInput struct {
+	SessionID string `json:"sessionID,omitempty"`
+	Content string `json:"content,omitempty"`
+}
+
+// ShellResize 终端窗口大小调整
+type ShellResize struct {
+	SessionID string `json:"sessionID,omitempty"`
+	Rows int `json:"rows,omitempty"`
+	Cols int `json:"cols,omitempty"`
 }
 
 type Pong struct {

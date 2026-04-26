@@ -16,9 +16,20 @@ package client
 
 import (
 	"context"
+	"fmt"
+	"io"
 	"net"
+	"os"
+	"os/exec"
+	"runtime"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/creack/pty"
+	"golang.org/x/text/encoding/simplifiedchinese"
+	"golang.org/x/text/transform"
 
 	"supnet/client/proxy"
 	"supnet/client/visitor"
@@ -41,6 +52,19 @@ type SessionContext struct {
 	Connector      Connector
 }
 
+type ShellSession struct {
+	sessionID string
+	cmd       *exec.Cmd
+	ptmx      *os.File
+	ptmxLock  sync.Mutex
+
+	// Windows 特定的字段
+	stdin  io.WriteCloser
+	stdout io.ReadCloser
+	stderr io.ReadCloser
+	isPTY  bool // 是否使用PTY（Unix）或管道（Windows）
+}
+
 type Control struct {
 	ctx             context.Context
 	xl              *xlog.Logger
@@ -51,6 +75,7 @@ type Control struct {
 	lastPong        atomic.Value
 	msgTransporter  transport.MessageTransporter
 	msgDispatcher   *msg.Dispatcher
+	shellSessions   sync.Map // map[string]*ShellSession
 }
 
 func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, error) {
@@ -186,11 +211,353 @@ func (ctl *Control) connectServer() (net.Conn, error) {
 	return ctl.sessionCtx.Connector.Connect()
 }
 
+func (ctl *Control) handleShellExecReq(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellExecReq)
+	xl.Infof("收到 Shell 执行请求: command=%s, args=%v, sessionID=%s", inMsg.Command, inMsg.Args, inMsg.SessionID)
+
+	// 使用服务器发送的sessionID
+	sessionID := inMsg.SessionID
+	if sessionID == "" {
+		sessionID = fmt.Sprintf("%s_%d", ctl.sessionCtx.RunID, time.Now().UnixNano())
+	}
+
+	go func() {
+		var cmd *exec.Cmd
+		var ptmx *os.File
+		var err error
+		var shellSession *ShellSession
+
+		// 检测操作系统，为Windows提供特殊处理
+		if isWindows() {
+			// 处理Windows命令
+			if inMsg.Command == "bash" || inMsg.Command == "sh" {
+				xl.Warnf("Windows 平台不支持 %s，将使用 cmd.exe", inMsg.Command)
+				cmd = exec.Command("cmd.exe")
+			} else if inMsg.Command == "powershell" || inMsg.Command == "pwsh" {
+				cmd = exec.Command(inMsg.Command, inMsg.Args...)
+			} else {
+				cmd = exec.Command("cmd.exe", "/c", fmt.Sprintf("%s %s", inMsg.Command, strings.Join(inMsg.Args, " ")))
+			}
+
+			// 设置UTF-8编码
+			if cmd.Env == nil {
+				cmd.Env = os.Environ()
+			}
+			cmd.Env = append(cmd.Env, "PYTHONIOENCODING=utf-8")
+			cmd.Env = append(cmd.Env, "LC_ALL=C.UTF-8")
+			cmd.Env = append(cmd.Env, "LANG=C.UTF-8")
+
+			// 创建管道用于输入输出
+			stdin, err := cmd.StdinPipe()
+			if err != nil {
+				xl.Errorf("创建标准输入管道失败: %v", err)
+				resp := &msg.ShellExecResp{
+					Success:   false,
+					Error:     err.Error(),
+					SessionID: sessionID,
+				}
+				_ = ctl.msgDispatcher.Send(resp)
+				return
+			}
+			stdout, err := cmd.StdoutPipe()
+			if err != nil {
+				xl.Errorf("创建标准输出管道失败: %v", err)
+				_ = ctl.msgDispatcher.Send(&msg.ShellExecResp{
+					Success:   false,
+					Error:     err.Error(),
+					SessionID: sessionID,
+				})
+				return
+			}
+			stderr, err := cmd.StderrPipe()
+			if err != nil {
+				xl.Errorf("创建标准错误管道失败: %v", err)
+				_ = ctl.msgDispatcher.Send(&msg.ShellExecResp{
+					Success:   false,
+					Error:     err.Error(),
+					SessionID: sessionID,
+				})
+				return
+			}
+
+			// 开始执行命令
+			if err := cmd.Start(); err != nil {
+				xl.Errorf("命令启动失败: %v", err)
+				_ = ctl.msgDispatcher.Send(&msg.ShellExecResp{
+					Success:   false,
+					Error:     err.Error(),
+					SessionID: sessionID,
+				})
+				return
+			}
+
+			// 创建会话对象
+			shellSession = &ShellSession{
+				sessionID: sessionID,
+				cmd:       cmd,
+				stdin:     stdin,
+				stdout:    stdout,
+				stderr:    stderr,
+				isPTY:     false,
+			}
+
+			// 保存会话
+			ctl.shellSessions.Store(sessionID, shellSession)
+			defer func() {
+				ctl.shellSessions.Delete(sessionID)
+				if shellSession != nil {
+					if shellSession.stdin != nil {
+						shellSession.stdin.Close()
+					}
+					if shellSession.stdout != nil {
+						shellSession.stdout.Close()
+					}
+					if shellSession.stderr != nil {
+						shellSession.stderr.Close()
+					}
+				}
+			}()
+
+			// 发送成功响应
+			_ = ctl.msgDispatcher.Send(&msg.ShellExecResp{
+				Success:   true,
+				SessionID: sessionID,
+			})
+
+			// 启动读取输出的协程
+			go func() {
+				buf := make([]byte, 1024)
+				for {
+					n, err := stdout.Read(buf)
+					if err != nil {
+						xl.Debugf("从标准输出读取失败: %v", err)
+						break
+					}
+					if n > 0 {
+						content := buf[:n]
+
+						// 转换编码 GBK -> UTF-8
+						utf8Data, _, errConv := transform.Bytes(simplifiedchinese.GB18030.NewDecoder(), content)
+						if errConv != nil {
+							outStr := string(content) // 如果转换失败，直接使用原始字节
+							_ = ctl.msgDispatcher.Send(&msg.ShellOutput{
+								SessionID: sessionID,
+								Content:   outStr,
+								IsError:   false,
+							})
+						} else {
+							outStr := string(utf8Data)
+							_ = ctl.msgDispatcher.Send(&msg.ShellOutput{
+								SessionID: sessionID,
+								Content:   outStr,
+								IsError:   false,
+							})
+						}
+					}
+				}
+			}()
+
+			// 启动读取标准错误的协程
+			go func() {
+				buf := make([]byte, 1024)
+				for {
+					n, err := stderr.Read(buf)
+					if err != nil {
+						xl.Debugf("从标准错误读取失败: %v", err)
+						break
+					}
+					if n > 0 {
+						content := buf[:n]
+
+						// 转换编码 GBK -> UTF-8
+						utf8Data, _, errConv := transform.Bytes(simplifiedchinese.GB18030.NewDecoder(), content)
+						if errConv != nil {
+							errStr := string(content) // 如果转换失败，直接使用原始字节
+							_ = ctl.msgDispatcher.Send(&msg.ShellOutput{
+								SessionID: sessionID,
+								Content:   errStr,
+								IsError:   true,
+							})
+						} else {
+							errStr := string(utf8Data)
+							_ = ctl.msgDispatcher.Send(&msg.ShellOutput{
+								SessionID: sessionID,
+								Content:   errStr,
+								IsError:   true,
+							})
+						}
+					}
+				}
+			}()
+
+			// 等待命令完成
+			err = cmd.Wait()
+			xl.Debugf("Windows 命令执行完成，exitCode: %d, 错误: %v", cmd.ProcessState.ExitCode(), err)
+
+			_ = ctl.msgDispatcher.Send(&msg.ShellClose{
+				SessionID: sessionID,
+				ExitCode:  cmd.ProcessState.ExitCode(),
+			})
+
+		} else {
+			// Unix 系统使用 PTY
+			cmd = exec.Command(inMsg.Command, inMsg.Args...)
+			ptmx, err = pty.Start(cmd)
+			if err != nil {
+				xl.Errorf("创建伪终端失败: %v", err)
+				resp := &msg.ShellExecResp{
+					Success:   false,
+					Error:     err.Error(),
+					SessionID: sessionID,
+				}
+				_ = ctl.msgDispatcher.Send(resp)
+				return
+			}
+
+			// 设置终端大小
+			cols, rows := 80, 24
+			if err := pty.Setsize(ptmx, &pty.Winsize{Cols: uint16(cols), Rows: uint16(rows)}); err != nil {
+				xl.Warnf("设置终端大小失败: %v", err)
+			}
+
+			// 创建会话对象
+			shellSession = &ShellSession{
+				sessionID: sessionID,
+				cmd:       cmd,
+				ptmx:      ptmx,
+				isPTY:     true,
+			}
+
+			// 保存会话
+			ctl.shellSessions.Store(sessionID, shellSession)
+			defer func() {
+				ctl.shellSessions.Delete(sessionID)
+				ptmx.Close()
+			}()
+
+			// 发送成功响应
+			_ = ctl.msgDispatcher.Send(&msg.ShellExecResp{
+				Success:   true,
+				SessionID: sessionID,
+			})
+
+			// 读取输出
+			go func() {
+				buf := make([]byte, 1024)
+				for {
+					n, err := ptmx.Read(buf)
+					if err != nil {
+						xl.Debugf("读取终端输出失败: %v", err)
+						break
+					}
+					if n > 0 {
+						_ = ctl.msgDispatcher.Send(&msg.ShellOutput{
+							SessionID: sessionID,
+							Content:   string(buf[:n]),
+							IsError:   false,
+						})
+					}
+				}
+			}()
+
+			// 等待命令完成
+			err = cmd.Wait()
+			xl.Infof("命令执行完成: %v, exitCode: %d", err, cmd.ProcessState.ExitCode())
+
+			_ = ctl.msgDispatcher.Send(&msg.ShellClose{
+				SessionID: sessionID,
+				ExitCode:  cmd.ProcessState.ExitCode(),
+			})
+		}
+	}()
+}
+
+// 检测是否为Windows平台
+func isWindows() bool {
+	return runtime.GOOS == "windows"
+}
+
+// 处理ShellInput消息
+func (ctl *Control) handleShellInput(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellInput)
+	xl.Debugf("收到 Shell 输入: sessionID=%s, content=%q", inMsg.SessionID, inMsg.Content)
+
+	// 查找会话
+	value, ok := ctl.shellSessions.Load(inMsg.SessionID)
+	if !ok {
+		xl.Warnf("会话不存在: %s", inMsg.SessionID)
+		return
+	}
+
+	session := value.(*ShellSession)
+
+	if session.isPTY {
+		// Unix PTY 输入
+		session.ptmxLock.Lock()
+		defer session.ptmxLock.Unlock()
+
+		// 写入输入
+		if _, err := session.ptmx.Write([]byte(inMsg.Content)); err != nil {
+			xl.Errorf("写入终端输入失败: %v", err)
+		}
+	} else {
+		// Windows 管道输入
+		session.ptmxLock.Lock()
+		defer session.ptmxLock.Unlock()
+
+		if session.stdin != nil {
+			if _, err := session.stdin.Write([]byte(inMsg.Content)); err != nil {
+				xl.Errorf("写入Windows输入失败: %v", err)
+			}
+		} else {
+			xl.Warnf("Windows 会话没有有效的标准输入通道")
+		}
+	}
+}
+
+// 处理ShellResize消息
+func (ctl *Control) handleShellResize(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellResize)
+	xl.Debugf("收到 Shell 调整大小: sessionID=%s, rows=%d, cols=%d", inMsg.SessionID, inMsg.Rows, inMsg.Cols)
+
+	if isWindows() {
+		xl.Debugf("Windows 平台不支持终端大小调整，忽略该操作")
+		return
+	}
+
+	// 查找会话
+	value, ok := ctl.shellSessions.Load(inMsg.SessionID)
+	if !ok {
+		xl.Warnf("会话不存在: %s", inMsg.SessionID)
+		return
+	}
+
+	session := value.(*ShellSession)
+	session.ptmxLock.Lock()
+	defer session.ptmxLock.Unlock()
+
+	if session.isPTY && session.ptmx != nil {
+		// 调整终端大小
+		if err := pty.Setsize(session.ptmx, &pty.Winsize{
+			Cols: uint16(inMsg.Cols),
+			Rows: uint16(inMsg.Rows),
+		}); err != nil {
+			xl.Errorf("调整终端大小失败: %v", err)
+		}
+	}
+}
+
 func (ctl *Control) registerMsgHandlers() {
 	ctl.msgDispatcher.RegisterHandler(&msg.ReqWorkConn{}, msg.AsyncHandler(ctl.handleReqWorkConn))
 	ctl.msgDispatcher.RegisterHandler(&msg.NewProxyResp{}, ctl.handleNewProxyResp)
 	ctl.msgDispatcher.RegisterHandler(&msg.NatHoleResp{}, ctl.handleNatHoleResp)
 	ctl.msgDispatcher.RegisterHandler(&msg.Pong{}, ctl.handlePong)
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellExecReq{}, msg.AsyncHandler(ctl.handleShellExecReq))
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellInput{}, msg.AsyncHandler(ctl.handleShellInput))
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellResize{}, msg.AsyncHandler(ctl.handleShellResize))
 }
 
 func (ctl *Control) heartbeatWorker() {

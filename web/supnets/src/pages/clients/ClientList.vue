@@ -121,6 +121,11 @@
               </span>
             </a-tooltip>
           </template>
+          <template v-else-if="column.key === 'machineAlias'">
+            <a-tooltip :title="record.machineAlias || ''">
+              {{ record.machineAlias || '-' }}
+            </a-tooltip>
+          </template>
           <template v-else-if="column.key === 'lastHeartbeat'">
             <a-tag :color="getHeartbeatColor(record.lastHeartbeatMs)">
               {{ formatHeartbeatTime(record.lastHeartbeatMs) }}
@@ -134,6 +139,12 @@
               <a-button type="link" size="small" @click="viewDetail(record)">
                 详情
               </a-button>
+              <a-button type="link" size="small" @click="editMachineAlias(record)" v-if="record.machineCode">
+                编辑别名
+              </a-button>
+              <a-button type="link" size="small" @click="openShell(record)" v-if="record.status === 'online'">
+                Shell
+              </a-button>
               <a-button type="link" size="small" danger @click="handleDisconnect(record)" v-if="record.status === 'online'">
                 断开
               </a-button>
@@ -142,6 +153,90 @@
         </template>
       </a-table>
     </a-card>
+
+    <!-- 机器码别名编辑模态框 -->
+    <a-modal
+      v-model:open="aliasModalVisible"
+      title="编辑机器码别名"
+      ok-text="保存"
+      cancel-text="取消"
+      @ok="saveMachineAlias"
+      width="500px"
+    >
+      <a-form
+        ref="aliasFormRef"
+        :model="aliasForm"
+        layout="vertical"
+      >
+        <a-form-item label="机器码" name="machineCode">
+          <a-input :value="aliasForm.machineCode" disabled />
+        </a-form-item>
+        <a-form-item label="别名" name="alias">
+          <a-input
+            v-model:value="aliasForm.alias"
+            placeholder="请输入别名"
+            maxlength="50"
+            show-count
+          />
+        </a-form-item>
+        <a-form-item label="描述" name="description">
+          <a-textarea
+            v-model:value="aliasForm.description"
+            placeholder="请输入描述"
+            maxlength="200"
+            show-count
+            :rows="3"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- Shell 终端模态框 -->
+    <a-modal
+      v-model:open="shellModalVisible"
+      :title="`Shell - ${shellClient?.name || '客户端'}`"
+      width="900px"
+      :footer="null"
+      @cancel="closeShell"
+      class="shell-modal"
+    >
+      <div class="shell-container">
+        <!-- 会话选择栏 -->
+        <div class="shell-toolbar">
+          <a-space>
+            <a-select
+              v-model:value="selectedShellSession"
+              style="width: 400px"
+              placeholder="选择会话"
+              @change="loadShellSession"
+              allow-clear
+            >
+              <a-select-option
+                v-for="session in shellSessions"
+                :key="session.sessionID"
+                :value="session.sessionID"
+              >
+                <span class="session-item">
+                  <span class="session-cmd">{{ session.command }}</span>
+                  <a-tag :color="session.isRunning ? 'green' : 'default'" size="small">
+                    {{ session.isRunning ? '运行中' : `退出: ${session.exitCode}` }}
+                  </a-tag>
+                </span>
+              </a-select-option>
+            </a-select>
+            <a-button type="primary" size="small" @click="startNewShell">
+              <template #icon><PlusOutlined /></template>
+              新终端
+            </a-button>
+          </a-space>
+        </div>
+
+        <!-- 终端区域 -->
+        <div class="terminal-wrapper">
+          <div ref="terminalRef" class="terminal-container"></div>
+        </div>
+      </div>
+    </a-modal>
 
     <!-- 详情抽屉 -->
     <a-drawer
@@ -197,6 +292,9 @@
               </span>
             </a-tooltip>
           </a-descriptions-item>
+          <a-descriptions-item label="别名">
+            {{ selectedClient.machineAlias || '-' }}
+          </a-descriptions-item>
         </a-descriptions>
       </div>
     </a-drawer>
@@ -204,16 +302,21 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import {
   ReloadOutlined,
   UserOutlined,
   GlobalOutlined,
   CloudServerOutlined,
-  ApiOutlined
+  ApiOutlined,
+  PlusOutlined
 } from '@ant-design/icons-vue';
+import { Terminal } from '@xterm/xterm';
+import { FitAddon } from '@xterm/addon-fit';
+import '@xterm/xterm/css/xterm.css';
 import { clientApi } from '@/api/client';
+import { machineAliasApi } from '@/api/machineAlias';
 
 // 搜索文本
 const searchText = ref('');
@@ -224,6 +327,32 @@ const loading = ref(false);
 // 抽屉状态
 const detailDrawerVisible = ref(false);
 const selectedClient = ref(null);
+
+// 机器码别名模态框状态
+const aliasModalVisible = ref(false);
+const aliasFormRef = ref(null);
+const aliasForm = ref({
+  id: '',
+  machineCode: '',
+  alias: '',
+  description: '',
+});
+const machineAliases = ref([]);
+
+// Shell 功能状态
+const shellModalVisible = ref(false);
+const shellClient = ref(null);
+const shellSessions = ref([]);
+const selectedShellSession = ref('');
+const terminalRef = ref(null);
+
+// 终端相关
+let terminal = null;
+let fitAddon = null;
+let shellPollingInterval = null;
+let currentSessionID = null;
+let isTerminalReady = false;
+let inputBuffer = '';
 
 // 分页
 const pagination = ref({
@@ -278,6 +407,12 @@ const columns = [
   {
     title: '机器码',
     key: 'machineCode',
+    width: 200,
+    ellipsis: true
+  },
+  {
+    title: '别名',
+    key: 'machineAlias',
     width: 200,
     ellipsis: true
   },
@@ -348,8 +483,17 @@ const refreshData = async () => {
   loading.value = true;
   try {
     const data = await clientApi.getList();
-    console.log('API response data:', data); // 调试信息
-    clients.value = data;
+
+    // 合并别名数据
+    const clientsWithAlias = data.map(client => {
+      const alias = findAliasByMachineCode(client.machineCode);
+      return {
+        ...client,
+        machineAlias: alias?.alias || client.machineAlias || '',
+      };
+    });
+
+    clients.value = clientsWithAlias;
     pagination.value.total = data.length;
 
     // 更新统计
@@ -402,23 +546,400 @@ const handleDisconnect = (record) => {
   });
 };
 
-let refreshTimer = null;
+// 加载机器码别名列表
+const loadMachineAliases = async () => {
+  try {
+    const aliases = await machineAliasApi.getList();
+    machineAliases.value = aliases;
+  } catch (error) {
+    console.error('加载机器码别名失败:', error);
+  }
+};
 
-onMounted(() => {
-  refreshData();
+// 根据机器码查找别名
+const findAliasByMachineCode = (machineCode) => {
+  if (!machineCode) return null;
+  return machineAliases.value.find(a => a.machineCode === machineCode);
+};
 
-  // 每30秒自动刷新
-  refreshTimer = setInterval(refreshData, 30000);
+// 编辑机器码别名
+const editMachineAlias = (record) => {
+  const existingAlias = findAliasByMachineCode(record.machineCode);
+  aliasForm.value = {
+    id: existingAlias?.id || '',
+    machineCode: record.machineCode,
+    alias: existingAlias?.alias || '',
+    description: existingAlias?.description || '',
+  };
+  aliasModalVisible.value = true;
+};
 
-  onUnmounted(() => {
-    if (refreshTimer) {
-      clearInterval(refreshTimer);
+// 保存机器码别名
+const saveMachineAlias = async () => {
+  try {
+    if (!aliasForm.value.alias.trim()) {
+      message.warning('请输入别名');
+      return;
+    }
+
+    if (aliasForm.value.id) {
+      // 更新现有别名
+      await machineAliasApi.update(aliasForm.value.id, {
+        alias: aliasForm.value.alias,
+        description: aliasForm.value.description,
+      });
+      message.success('别名更新成功');
+    } else {
+      // 创建新别名
+      await machineAliasApi.create({
+        machineCode: aliasForm.value.machineCode,
+        alias: aliasForm.value.alias,
+        description: aliasForm.value.description,
+      });
+      message.success('别名创建成功');
+    }
+
+    aliasModalVisible.value = false;
+    // 重新加载数据
+    await Promise.all([refreshData(), loadMachineAliases()]);
+  } catch (error) {
+    message.error(error.message || '保存失败');
+    console.error(error);
+  }
+};
+
+// 初始化终端
+const initTerminal = async () => {
+  await nextTick();
+
+  if (!terminalRef.value) return;
+
+  // 创建终端实例
+  terminal = new Terminal({
+    cursorBlink: true,
+    fontSize: 14,
+    fontFamily: 'Menlo, Monaco, "Courier New", monospace',
+    theme: {
+      background: '#1e1e1e',
+      foreground: '#d4d4d4',
+      cursor: '#ffffff',
+      cursorAccent: '#000000',
+      selectionBackground: '#264f78',
+      black: '#000000',
+      red: '#cd3131',
+      green: '#0dbc79',
+      yellow: '#e5e510',
+      blue: '#2472c8',
+      magenta: '#bc3fbc',
+      cyan: '#11a8cd',
+      white: '#e5e5e5',
+      brightBlack: '#666666',
+      brightRed: '#f14c4c',
+      brightGreen: '#23d18b',
+      brightYellow: '#f5f543',
+      brightBlue: '#3b8eea',
+      brightMagenta: '#d670d6',
+      brightCyan: '#29b8db',
+      brightWhite: '#e5e5e5',
+    },
+    scrollback: 10000,
+    convertEol: true,
+  });
+
+  // 加载 fit 插件
+  fitAddon = new FitAddon();
+  terminal.loadAddon(fitAddon);
+
+  // 打开终端
+  terminal.open(terminalRef.value);
+
+  // 调整大小
+  fitAddon.fit();
+
+  // 处理用户输入
+  terminal.onData(async (data) => {
+    if (!currentSessionID || !shellClient.value) return;
+
+    inputBuffer += data;
+
+    // 发送输入到服务器
+    try {
+      await clientApi.sendShellInput(shellClient.value.id, currentSessionID, data);
+    } catch (error) {
+      console.error('发送输入失败:', error);
     }
   });
+
+  // 处理大小变化
+  terminal.onResize(async (size) => {
+    if (!currentSessionID || !shellClient.value) return;
+
+    try {
+      await clientApi.resizeShell(shellClient.value.id, currentSessionID, size.rows, size.cols);
+    } catch (error) {
+      console.error('调整终端大小失败:', error);
+    }
+  });
+
+  isTerminalReady = true;
+
+  // 显示欢迎信息
+  terminal.write('\x1b[1;32mWelcome to SupNet Shell\x1b[0m\r\n');
+  terminal.write('\x1b[33mType commands below, or click "New Terminal" to start a new session\x1b[0m\r\n');
+  terminal.write('\x1b[2m---\x1b[0m\r\n\r\n');
+};
+
+// 开始新的 shell 会话
+const startNewShell = async () => {
+  if (!shellClient.value) return;
+
+  // 停止之前的轮询
+  if (shellPollingInterval) {
+    clearInterval(shellPollingInterval);
+  }
+
+  try {
+    // 确定要执行的 shell 命令
+    let shellCmd = 'bash';
+    let shellArgs = [];
+
+    // 检测操作系统类型
+    if (shellClient.value.os) {
+      const os = shellClient.value.os.toLowerCase();
+      if (os.includes('win')) {
+        shellCmd = 'powershell.exe';
+        shellArgs = ['-NoExit', '-NoProfile', '-NonInteractive'];
+      }
+    }
+
+    terminal.write('\x1b[2mStarting shell session...\x1b[0m\r\n');
+
+    const res = await clientApi.execShellCmd(shellClient.value.id, shellCmd, shellArgs);
+    currentSessionID = res.sessionID;
+    selectedShellSession.value = res.sessionID;
+
+    // 开始轮询获取输出
+    startShellOutputPolling(res.sessionID);
+
+    // 更新会话列表
+    await loadShellSessions();
+
+  } catch (error) {
+    console.error('启动 shell 失败:', error);
+    terminal.write(`\x1b[31mError: Failed to start shell: ${error.message}\x1b[0m\r\n`);
+    message.error('启动 shell 失败');
+  }
+};
+
+// 打开 shell
+const openShell = async (record) => {
+  shellClient.value = record;
+  selectedShellSession.value = '';
+  currentSessionID = null;
+  shellModalVisible.value = true;
+
+  // 等待 DOM 更新
+  await nextTick();
+
+  // 初始化终端
+  if (!isTerminalReady) {
+    await initTerminal();
+  } else {
+    // 清空终端
+    terminal.clear();
+    terminal.write('\x1b[1;32mWelcome to SupNet Shell\x1b[0m\r\n');
+    terminal.write('\x1b[33mClick "New Terminal" to start a new session\x1b[0m\r\n');
+    terminal.write('\x1b[2m---\x1b[0m\r\n\r\n');
+  }
+
+  // 加载历史会话
+  await loadShellSessions();
+};
+
+// 关闭 shell
+const closeShell = () => {
+  shellModalVisible.value = false;
+  shellClient.value = null;
+  currentSessionID = null;
+  selectedShellSession.value = '';
+
+  if (shellPollingInterval) {
+    clearInterval(shellPollingInterval);
+    shellPollingInterval = null;
+  }
+};
+
+// 加载 shell 会话列表
+const loadShellSessions = async () => {
+  if (!shellClient.value) return;
+
+  try {
+    const res = await clientApi.getShellSessions(shellClient.value.id);
+    shellSessions.value = res.sessions || [];
+  } catch (error) {
+    console.error('加载历史会话失败:', error);
+  }
+};
+
+// 加载 shell 会话
+const loadShellSession = async (sessionID) => {
+  if (!shellClient.value || !sessionID) {
+    return;
+  }
+
+  // 停止之前的轮询
+  if (shellPollingInterval) {
+    clearInterval(shellPollingInterval);
+  }
+
+  currentSessionID = sessionID;
+
+  // 清空终端
+  terminal.clear();
+
+  try {
+    const res = await clientApi.getShellOutput(shellClient.value.id, sessionID);
+    if (res.output && Array.isArray(res.output)) {
+      const output = res.output.join('');
+      terminal.write(output);
+    }
+
+    // 如果会话还在运行，继续轮询
+    if (res.isRunning) {
+      startShellOutputPolling(sessionID);
+    }
+  } catch (error) {
+    console.error('加载会话失败:', error);
+    terminal.write(`\x1b[31mError: Failed to load session: ${error.message}\x1b[0m\r\n`);
+  }
+};
+
+// 开始轮询获取输出
+const startShellOutputPolling = async (sessionID) => {
+  if (shellPollingInterval) {
+    clearInterval(shellPollingInterval);
+  }
+
+  let lastOutputLength = 0;
+
+  const fetchOutput = async () => {
+    if (!shellClient.value || currentSessionID !== sessionID) {
+      clearInterval(shellPollingInterval);
+      shellPollingInterval = null;
+      return;
+    }
+
+    try {
+      const res = await clientApi.getShellOutput(shellClient.value.id, sessionID);
+
+      if (res.output && Array.isArray(res.output)) {
+        const output = res.output.join('');
+
+        // 只写入新的输出
+        if (output.length > lastOutputLength) {
+          const newOutput = output.substring(lastOutputLength);
+          terminal.write(newOutput);
+          lastOutputLength = output.length;
+        }
+      }
+
+      // 如果命令执行完成，停止轮询
+      if (!res.isRunning) {
+        clearInterval(shellPollingInterval);
+        shellPollingInterval = null;
+        terminal.write(`\r\n\x1b[2m[Process completed with exit code ${res.exitCode}]\x1b[0m\r\n`);
+
+        // 更新会话列表
+        await loadShellSessions();
+      }
+    } catch (error) {
+      console.error('获取输出失败:', error);
+    }
+  };
+
+  // 立即获取一次
+  await fetchOutput();
+
+  // 每100ms轮询一次
+  shellPollingInterval = setInterval(fetchOutput, 100);
+};
+
+// 页面卸载时清理
+onUnmounted(() => {
+  if (shellPollingInterval) {
+    clearInterval(shellPollingInterval);
+  }
+  if (refreshTimer) {
+    clearInterval(refreshTimer);
+  }
+  if (terminal) {
+    terminal.dispose();
+    terminal = null;
+  }
+});
+
+let refreshTimer = null;
+
+onMounted(async () => {
+  // 先加载机器码别名数据
+  await loadMachineAliases();
+  // 再加载客户端数据
+  await refreshData();
+
+  // 每30秒自动刷新
+  refreshTimer = setInterval(async () => {
+    await Promise.all([refreshData(), loadMachineAliases()]);
+  }, 30000);
 });
 </script>
 
+<style>
+/* xterm.js 样式覆盖 */
+.shell-modal {
+  .ant-modal-body {
+    padding: 0;
+  }
+}
+</style>
+
 <style scoped>
+.shell-container {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+}
+
+.shell-toolbar {
+  padding: 12px 16px;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.session-cmd {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-wrapper {
+  flex: 1;
+  overflow: hidden;
+  background: #1e1e1e;
+}
+
+.terminal-container {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+}
+
 .client-list-page {
   width: 100%;
 }

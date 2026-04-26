@@ -113,6 +113,18 @@
           <template v-else-if="column.key === 'connections'">
             <a-tag color="blue">{{ record.curConns || 0 }}</a-tag>
           </template>
+          <template v-else-if="column.key === 'machineCode'">
+            <a-tooltip :title="record.machineCode || '-'">
+              <span style="font-family: monospace; font-size: 12px;">
+                {{ record.machineCode ? (record.machineCode.length > 16 ? record.machineCode.substring(0, 16) + '...' : record.machineCode) : '-' }}
+              </span>
+            </a-tooltip>
+          </template>
+          <template v-else-if="column.key === 'machineAlias'">
+            <a-tooltip :title="record.machineAlias || ''">
+              {{ record.machineAlias || '-' }}
+            </a-tooltip>
+          </template>
           <template v-else-if="column.key === 'localAddr'">
             <span style="font-family: monospace;">
               {{ record.localIP || '127.0.0.1' }}:{{ record.localPort || 'N/A' }}
@@ -182,6 +194,16 @@
           </a-descriptions-item>
           <a-descriptions-item label="今日下行流量">
             {{ formatBytes(selectedProxy.todayTrafficOut || 0) }}
+          </a-descriptions-item>
+          <a-descriptions-item label="机器码">
+            <a-tooltip :title="selectedProxy.machineCode || '-'">
+              <span style="font-family: monospace;">
+                {{ selectedProxy.machineCode || '-' }}
+              </span>
+            </a-tooltip>
+          </a-descriptions-item>
+          <a-descriptions-item label="别名">
+            {{ selectedProxy.machineAlias || '-' }}
           </a-descriptions-item>
           <a-descriptions-item label="客户端版本">
             {{ selectedProxy.clientVersion || '-' }}
@@ -280,6 +302,18 @@ const columns = [
     title: '连接数',
     key: 'connections',
     width: 100
+  },
+  {
+    title: '机器码',
+    key: 'machineCode',
+    width: 200,
+    ellipsis: true
+  },
+  {
+    title: '别名',
+    key: 'machineAlias',
+    width: 200,
+    ellipsis: true
   },
   {
     title: '操作',

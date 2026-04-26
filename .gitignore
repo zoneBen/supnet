@@ -18,5 +18,8 @@ web/supnets/dist/
 web/supnets/node_modules/
 bin/
 supnets
+supnetc
+supnetc.exe
 .docker-tmp/
 *.log
+*.db

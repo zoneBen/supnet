@@ -15,6 +15,7 @@
 package server
 
 import (
+	"sync"
 	"bytes"
 	"context"
 	"crypto/tls"
@@ -48,12 +49,17 @@ import (
 	"supnet/pkg/util/version"
 	"supnet/pkg/util/vhost"
 	"supnet/pkg/util/xlog"
+	"supnet/pkg/database"
+	"supnet/pkg/services"
 	"supnet/server/controller"
 	"supnet/server/group"
 	"supnet/server/metrics"
 	"supnet/server/ports"
 	"supnet/server/proxy"
 	"supnet/server/visitor"
+
+	"gorm.io/driver/sqlite"
+	"gorm.io/gorm"
 )
 
 const (
@@ -112,6 +118,15 @@ type Service struct {
 	// web server for dashboard UI and apis
 	webServer *httppkg.Server
 
+	// 数据库连接
+	db *gorm.DB
+
+	// 用户服务
+	userService *services.UserService
+
+	// 用户 API 服务
+	userAPIService *UserAPIService
+
 	sshTunnelGateway *ssh.Gateway
 
 	// Verifies authentication based on selected method
@@ -125,6 +140,9 @@ type Service struct {
 	ctx context.Context
 	// call cancel to stop service
 	cancel context.CancelFunc
+
+	// Shell 会话管理
+	shellSessions sync.Map // key: clientID+sessionID, value: *ShellSession
 }
 
 func NewService(cfg *v1.ServerConfig) (*Service, error) {
@@ -150,6 +168,23 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		}
 	}
 
+	// 初始化数据库
+	db, err := gorm.Open(sqlite.Open("supnet.db"), &gorm.Config{})
+	if err != nil {
+		return nil, err
+	}
+
+	// 初始化数据库表和默认数据
+	if err := database.InitDatabase(db); err != nil {
+		return nil, err
+	}
+
+	// 创建用户服务
+	userService := services.NewUserService(db)
+
+	// 创建用户 API 服务
+	userAPIService := NewUserAPIService(db, userService)
+
 	svr := &Service{
 		ctlManager:    NewControlManager(),
 		pxyManager:    proxy.NewManager(),
@@ -166,6 +201,9 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		tlsConfig:         tlsConfig,
 		cfg:               cfg,
 		ctx:               context.Background(),
+		db:                db,
+		userService:       userService,
+		userAPIService:    userAPIService,
 	}
 	if webServer != nil {
 		webServer.RouteRegister(svr.registerRouteHandlers)
@@ -605,7 +643,7 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, inter
 	}
 
 	// TODO(fatedier): use SessionContext
-	ctl, err := NewControl(ctx, svr.rc, svr.pxyManager, svr.pluginManager, authVerifier, ctlConn, !internal, loginMsg, svr.cfg)
+	ctl, err := NewControl(ctx, svr.rc, svr.pxyManager, svr.pluginManager, authVerifier, ctlConn, !internal, loginMsg, svr.cfg, svr)
 	if err != nil {
 		xl.Warnf("create new controller error: %v", err)
 		// don't return detailed errors to client

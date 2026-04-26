@@ -137,6 +137,10 @@ type Control struct {
 	xl               *xlog.Logger
 	ctx              context.Context
 	doneCh           chan struct{}
+	// Shell会话管理
+	shellSessions    sync.Map  // key: sessionID, value: chan struct{} (用于取消会话)
+	// Service 引用，用于访问全局状态
+	service          *Service
 }
 
 // TODO(fatedier): Referencing the implementation of supnetc, encapsulate the input parameters as SessionContext.
@@ -150,6 +154,7 @@ func NewControl(
 	ctlConnEncrypted bool,
 	loginMsg *msg.Login,
 	serverCfg *v1.ServerConfig,
+	service *Service,
 ) (*Control, error) {
 	poolCount := loginMsg.PoolCount
 	if poolCount > int(serverCfg.Transport.MaxPoolCount) {
@@ -173,6 +178,7 @@ func NewControl(
 		xl:            xlog.FromContextSafe(ctx),
 		ctx:           ctx,
 		doneCh:        make(chan struct{}),
+		service:       service,
 	}
 	ctl.lastPing.Store(time.Now())
 
@@ -357,6 +363,11 @@ func (ctl *Control) registerMsgHandlers() {
 	ctl.msgDispatcher.RegisterHandler(&msg.NatHoleClient{}, msg.AsyncHandler(ctl.handleNatHoleClient))
 	ctl.msgDispatcher.RegisterHandler(&msg.NatHoleReport{}, msg.AsyncHandler(ctl.handleNatHoleReport))
 	ctl.msgDispatcher.RegisterHandler(&msg.CloseProxy{}, ctl.handleCloseProxy)
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellExecResp{}, ctl.handleShellExecResp)
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellOutput{}, ctl.handleShellOutput)
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellClose{}, ctl.handleShellClose)
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellInput{}, ctl.handleShellInput)
+	ctl.msgDispatcher.RegisterHandler(&msg.ShellResize{}, ctl.handleShellResize)
 }
 
 func (ctl *Control) handleNewProxy(m msg.Message) {
@@ -441,6 +452,48 @@ func (ctl *Control) handleNatHoleVisitor(m msg.Message) {
 func (ctl *Control) handleNatHoleClient(m msg.Message) {
 	inMsg := m.(*msg.NatHoleClient)
 	ctl.rc.NatHoleController.HandleClient(inMsg, ctl.msgTransporter)
+}
+
+func (ctl *Control) handleShellExecResp(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellExecResp)
+	xl.Infof("收到 Shell 执行响应: sessionID=%s, success=%v, error=%s", inMsg.SessionID, inMsg.Success, inMsg.Error)
+
+	if !inMsg.Success {
+		xl.Errorf("Shell 执行失败: %s", inMsg.Error)
+	}
+}
+
+func (ctl *Control) handleShellOutput(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellOutput)
+	xl.Debugf("收到 Shell 输出: sessionID=%s, isError=%v", inMsg.SessionID, inMsg.IsError)
+
+	// 查找会话
+	if ctl.service != nil {
+		value, ok := ctl.service.shellSessions.Load(inMsg.SessionID)
+		if ok {
+			session := value.(*ShellSession)
+			session.Output = append(session.Output, inMsg.Content)
+		}
+	}
+}
+
+func (ctl *Control) handleShellClose(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellClose)
+	xl.Infof("收到 Shell 会话关闭: sessionID=%s, exitCode=%d", inMsg.SessionID, inMsg.ExitCode)
+
+	// 更新会话状态
+	if ctl.service != nil {
+		value, ok := ctl.service.shellSessions.Load(inMsg.SessionID)
+		if ok {
+			session := value.(*ShellSession)
+			session.IsRunning = false
+			session.EndTime = time.Now().Unix()
+			session.ExitCode = inMsg.ExitCode
+		}
+	}
 }
 
 func (ctl *Control) handleNatHoleReport(m msg.Message) {
@@ -566,4 +619,16 @@ func (ctl *Control) CloseProxy(closeMsg *msg.CloseProxy) (err error) {
 		_ = ctl.pluginManager.CloseProxy(notifyContent)
 	}()
 	return
+}
+
+func (ctl *Control) handleShellInput(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellInput)
+	xl.Debugf("收到 Shell 输入: sessionID=%s, content=%s", inMsg.SessionID, inMsg.Content)
+}
+
+func (ctl *Control) handleShellResize(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ShellResize)
+	xl.Debugf("收到 Shell 调整大小: sessionID=%s, rows=%d, cols=%d", inMsg.SessionID, inMsg.Rows, inMsg.Cols)
 }

@@ -17,6 +17,7 @@ package server
 import (
 	"cmp"
 	"encoding/json"
+	"fmt"
 	"net"
 	"net/http"
 	"strings"
@@ -29,6 +30,7 @@ import (
 	"supnet/pkg/config/types"
 	v1 "supnet/pkg/config/v1"
 	pkgmetrics "supnet/pkg/metrics/mem"
+	"supnet/pkg/msg"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	"supnet/pkg/util/version"
@@ -82,6 +84,14 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/api/clients", svr.Clients).Methods("GET")
 	subRouter.HandleFunc("/api/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
 	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
+
+	// Shell 执行接口
+	subRouter.HandleFunc("/api/clients/{id}/shell/exec", svr.ExecShellCmd).Methods("POST")
+	subRouter.HandleFunc("/api/clients/{id}/shell/output", svr.GetShellOutput).Methods("GET")
+	subRouter.HandleFunc("/api/clients/{id}/shell/sessions", svr.GetShellSessions).Methods("GET")
+	subRouter.HandleFunc("/api/clients/{id}/shell/input", svr.SendShellInput).Methods("POST")
+	subRouter.HandleFunc("/api/clients/{id}/shell/resize", svr.ResizeShell).Methods("POST")
+
 	// view
 	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS))
 
@@ -732,4 +742,359 @@ func (svr *Service) deleteProxies(w http.ResponseWriter, r *http.Request) {
 	}
 	cleared, total := pkgmetrics.StatsCollector.ClearOfflineProxies()
 	log.Infof("cleared [%d] offline proxies, total [%d] proxies", cleared, total)
+}
+
+// ShellSession represents a shell session
+type ShellSession struct {
+	SessionID string `json:"sessionID"`
+	ClientID  string `json:"clientID"`
+	Command   string `json:"command"`
+	Args      []string `json:"args"`
+	StartTime int64 `json:"startTime"`
+	EndTime   int64 `json:"endTime"`
+	ExitCode  int `json:"exitCode"`
+	IsRunning bool `json:"isRunning"`
+	Output    []string `json:"output"`
+	Error     string `json:"error"`
+}
+
+// ExecShellCmd executes a shell command on the client
+func (svr *Service) ExecShellCmd(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	log.Infof("Http request: [%s] - clientID: %s", r.URL.Path, clientID)
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+
+	// 解析请求
+	var req struct {
+		Command string   `json:"command"`
+		Args    []string `json:"args"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		res.Code = 400
+		res.Msg = "无效的请求参数"
+		return
+	}
+	defer r.Body.Close()
+
+	// 验证参数
+	if req.Command == "" {
+		res.Code = 400
+		res.Msg = "命令不能为空"
+		return
+	}
+
+	// 查找客户端
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		res.Code = 404
+		res.Msg = "客户端未找到"
+		return
+	}
+
+	// 创建会话记录
+	sessionID := fmt.Sprintf("%s_%d", clientID, time.Now().UnixNano())
+	session := &ShellSession{
+		SessionID: sessionID,
+		ClientID:  clientID,
+		Command:   req.Command,
+		Args:      req.Args,
+		StartTime: time.Now().Unix(),
+		IsRunning: true,
+		Output:    []string{},
+	}
+
+	// 保存会话
+	svr.shellSessions.Store(sessionID, session)
+
+	// 发送执行请求
+	shellReq := &msg.ShellExecReq{
+		RunID:     clientID,
+		Command:   req.Command,
+		Args:      req.Args,
+		SessionID: sessionID,
+	}
+
+	if err := ctl.msgDispatcher.Send(shellReq); err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("发送命令失败: %v", err)
+		svr.shellSessions.Delete(sessionID)
+		return
+	}
+
+	// 保存会话
+	svr.shellSessions.Store(sessionID, session)
+
+	// 返回响应
+	type Response struct {
+		SessionID string `json:"sessionID"`
+	}
+
+	resp := Response{SessionID: sessionID}
+	buf, err := json.Marshal(resp)
+	if err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("响应格式化失败: %v", err)
+		return
+	}
+	res.Msg = string(buf)
+}
+
+// GetShellOutput gets the output of a shell command
+func (svr *Service) GetShellOutput(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	params := mux.Vars(r)
+	clientID := params["id"]
+	sessionID := r.URL.Query().Get("sessionID")
+
+	log.Infof("Http request: [%s] - clientID: %s, sessionID: %s", r.URL.Path, clientID, sessionID)
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+
+	if sessionID == "" {
+		res.Code = 400
+		res.Msg = "sessionID 不能为空"
+		return
+	}
+
+	// 查找会话
+	value, ok := svr.shellSessions.Load(sessionID)
+	if !ok {
+		res.Code = 404
+		res.Msg = "会话未找到"
+		return
+	}
+
+	session := value.(*ShellSession)
+
+	// 返回输出
+	type Response struct {
+		SessionID string   `json:"sessionID"`
+		Output    []string `json:"output"`
+		IsRunning bool     `json:"isRunning"`
+		ExitCode  int      `json:"exitCode"`
+		Error     string   `json:"error"`
+	}
+
+	resp := Response{
+		SessionID: sessionID,
+		Output:    session.Output,
+		IsRunning: session.IsRunning,
+		ExitCode:  session.ExitCode,
+		Error:     session.Error,
+	}
+
+	buf, err := json.Marshal(resp)
+	if err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("响应格式化失败: %v", err)
+		return
+	}
+	res.Msg = string(buf)
+}
+
+// SendShellInput sends input to a shell session
+func (svr *Service) SendShellInput(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	log.Infof("Http request: [%s] - clientID: %s", r.URL.Path, clientID)
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+
+	// 解析请求
+	var req struct {
+		SessionID string `json:"sessionID"`
+		Input     string `json:"input"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		res.Code = 400
+		res.Msg = "无效的请求参数"
+		return
+	}
+	defer r.Body.Close()
+
+	// 验证参数
+	if req.SessionID == "" {
+		res.Code = 400
+		res.Msg = "sessionID 不能为空"
+		return
+	}
+
+	// 查找客户端
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		res.Code = 404
+		res.Msg = "客户端未找到"
+		return
+	}
+
+	// 发送输入
+	shellInput := &msg.ShellInput{
+		SessionID: req.SessionID,
+		Content:   req.Input,
+	}
+
+	if err := ctl.msgDispatcher.Send(shellInput); err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("发送输入失败: %v", err)
+		return
+	}
+
+	// 返回响应
+	type Response struct {
+		Success bool `json:"success"`
+	}
+
+	resp := Response{Success: true}
+	buf, err := json.Marshal(resp)
+	if err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("响应格式化失败: %v", err)
+		return
+	}
+	res.Msg = string(buf)
+}
+
+// ResizeShell resizes the terminal window
+func (svr *Service) ResizeShell(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	log.Infof("Http request: [%s] - clientID: %s", r.URL.Path, clientID)
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+
+	// 解析请求
+	var req struct {
+		SessionID string `json:"sessionID"`
+		Rows      int    `json:"rows"`
+		Cols      int    `json:"cols"`
+	}
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		res.Code = 400
+		res.Msg = "无效的请求参数"
+		return
+	}
+	defer r.Body.Close()
+
+	// 验证参数
+	if req.SessionID == "" {
+		res.Code = 400
+		res.Msg = "sessionID 不能为空"
+		return
+	}
+
+	// 查找客户端
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		res.Code = 404
+		res.Msg = "客户端未找到"
+		return
+	}
+
+	// 发送调整大小请求
+	shellResize := &msg.ShellResize{
+		SessionID: req.SessionID,
+		Rows:      req.Rows,
+		Cols:      req.Cols,
+	}
+
+	if err := ctl.msgDispatcher.Send(shellResize); err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("发送调整大小失败: %v", err)
+		return
+	}
+
+	// 返回响应
+	type Response struct {
+		Success bool `json:"success"`
+	}
+
+	resp := Response{Success: true}
+	buf, err := json.Marshal(resp)
+	if err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("响应格式化失败: %v", err)
+		return
+	}
+	res.Msg = string(buf)
+}
+
+// GetShellSessions gets all active shell sessions for a client
+func (svr *Service) GetShellSessions(w http.ResponseWriter, r *http.Request) {
+	res := GeneralResponse{Code: 200}
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	log.Infof("Http request: [%s] - clientID: %s", r.URL.Path, clientID)
+	defer func() {
+		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(res.Code)
+		if len(res.Msg) > 0 {
+			_, _ = w.Write([]byte(res.Msg))
+		}
+	}()
+
+	// 收集客户端的所有会话
+	var sessions []*ShellSession
+	svr.shellSessions.Range(func(key, value interface{}) bool {
+		session := value.(*ShellSession)
+		if session.ClientID == clientID {
+			sessions = append(sessions, session)
+		}
+		return true
+	})
+
+	// 按时间倒序排序
+	slices.SortFunc(sessions, func(a, b *ShellSession) int {
+		return cmp.Compare(b.StartTime, a.StartTime)
+	})
+
+	// 格式化响应
+	type Response struct {
+		Sessions []*ShellSession `json:"sessions"`
+	}
+
+	resp := Response{Sessions: sessions}
+	buf, err := json.Marshal(resp)
+	if err != nil {
+		res.Code = 500
+		res.Msg = fmt.Sprintf("响应格式化失败: %v", err)
+		return
+	}
+	res.Msg = string(buf)
 }

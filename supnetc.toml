@@ -15,8 +15,10 @@ localIP = "10.10.140.216"
 localPort = 80
 remotePort = 62604
 [[proxies]]
-name = "test-tcp2"
+name = "test-82"
 type = "tcp"
-localIP = "10.10.140.217"
-localPort = 80
-remotePort = 62605
+localIP = "192.168.0.82"
+localPort = 22
+remotePort = 62608
+
+

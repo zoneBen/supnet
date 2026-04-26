@@ -21,6 +21,21 @@ const routes = [
         path: 'proxies',
         name: 'Proxies',
         component: () => import('@/pages/proxies/ProxyList.vue')
+      },
+      {
+        path: 'users',
+        name: 'Users',
+        component: () => import('@/pages/users/UserList.vue')
+      },
+      {
+        path: 'roles',
+        name: 'Roles',
+        component: () => import('@/pages/roles/RoleList.vue')
+      },
+      {
+        path: 'machine-aliases',
+        name: 'MachineAliases',
+        component: () => import('@/pages/machine-aliases/MachineAliasList.vue')
       }
     ]
   },

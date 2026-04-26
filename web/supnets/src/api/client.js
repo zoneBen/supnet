@@ -18,6 +18,7 @@ export class ClientInfo {
     this.proxyCount = data.proxyCount || data.ProxyCount || 0;
     this.connectionCount = data.connectionCount || data.ConnectionCount || 0;
     this.machineCode = data.machineCode || data.MachineCode || '';
+    this.machineAlias = data.machineAlias || data.MachineAlias || '';
   }
 }
 
@@ -39,7 +40,46 @@ async function fetchAPI(path, options = {}) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
 
-  return response.json();
+  // 首先读取响应文本
+  const text = await response.text();
+
+  try {
+    // 尝试解析为 JSON
+    const data = JSON.parse(text);
+
+    // 检查是否是 GeneralResponse 包装的响应
+    // GeneralResponse 结构通常包含 Code 和 Msg 字段
+    if (data && typeof data.Code === 'number' && data.Msg !== undefined) {
+      // 如果 Msg 是字符串，尝试再解析为 JSON
+      if (typeof data.Msg === 'string') {
+        try {
+          return JSON.parse(data.Msg);
+        } catch {
+          // 如果解析失败，返回原始的 Msg
+          return data.Msg;
+        }
+      }
+      // 否则直接返回 Msg
+      return data.Msg;
+    }
+
+    // 不是 GeneralResponse 包装，直接返回数据
+    return data;
+  } catch (error) {
+    // 如果解析失败，返回原始文本或创建一个错误响应
+    console.error('JSON parse error:', error);
+    console.error('Response text:', text);
+
+    // 如果响应不是 JSON，可能是纯文本（如 "success"）
+    if (typeof text === 'string' && text.trim()) {
+      return {
+        rawText: text,
+        parsed: false
+      };
+    }
+
+    return {};
+  }
 }
 
 // 获取客户端列表
@@ -82,6 +122,31 @@ export const clientApi = {
   getProxyByType: () => Promise.resolve([]),
   getProxyInfo,
   getServerInfo,
+  // Shell 功能接口
+  execShellCmd: async (clientId, command, args = []) => {
+    return await fetchAPI(`/clients/${clientId}/shell/exec`, {
+      method: 'POST',
+      body: JSON.stringify({ command, args }),
+    });
+  },
+  getShellOutput: async (clientId, sessionId) => {
+    return await fetchAPI(`/clients/${clientId}/shell/output?sessionID=${sessionId}`);
+  },
+  getShellSessions: async (clientId) => {
+    return await fetchAPI(`/clients/${clientId}/shell/sessions`);
+  },
+  sendShellInput: async (clientId, sessionId, input) => {
+    return await fetchAPI(`/clients/${clientId}/shell/input`, {
+      method: 'POST',
+      body: JSON.stringify({ sessionID: sessionId, input: input }),
+    });
+  },
+  resizeShell: async (clientId, sessionId, rows, cols) => {
+    return await fetchAPI(`/clients/${clientId}/shell/resize`, {
+      method: 'POST',
+      body: JSON.stringify({ sessionID: sessionId, rows: rows, cols: cols }),
+    });
+  },
 };
 
 export default clientApi;
