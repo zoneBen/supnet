@@ -58,7 +58,6 @@ import (
 	"supnet/server/proxy"
 	"supnet/server/visitor"
 
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )
 
@@ -169,7 +168,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	}
 
 	// 初始化数据库
-	db, err := gorm.Open(sqlite.Open("supnet.db"), &gorm.Config{})
+	db, err := database.OpenSQLite("supnet.db")
 	if err != nil {
 		return nil, err
 	}

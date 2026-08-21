@@ -2,12 +2,10 @@ package main
 
 import (
 	"fmt"
-	"gorm.io/driver/sqlite"
-	"gorm.io/gorm"
 	"log"
-	_ "modernc.org/sqlite"
 	"os"
 	"os/signal"
+	"supnet/pkg/database"
 	"supnet/plugins/server/global"
 	"supnet/plugins/server/web"
 	"syscall"
@@ -16,7 +14,7 @@ import (
 
 func main() {
 	var err error
-	global.DB, err = gorm.Open(sqlite.Open("gorm.db"), &gorm.Config{})
+	global.DB, err = database.OpenSQLite("gorm.db")
 	if err != nil {
 		log.Fatal(err)
 	}
