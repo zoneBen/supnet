@@ -27,8 +27,94 @@ func InitDatabase(db *gorm.DB) error {
 		return err
 	}
 
+	if err := backfillMissingIDs(db); err != nil {
+		return err
+	}
+
 	if err := initDefaultData(db); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+// backfillMissingIDs 为历史数据中缺少主键 ID 的记录补全 UUID，并同步修复关联表中的外键引用。
+// 早期版本的 seed 逻辑未为默认 admin 用户生成 ID，导致其 user_roles 关联记录同样缺失 user_id。
+func backfillMissingIDs(db *gorm.DB) error {
+	// 逐行补全指定表中空 ID 的主记录，返回新分配的 UUID 列表
+	backfillTable := func(table string) ([]string, error) {
+		type row struct {
+			RowID int64 `gorm:"column:rowid"`
+			ID    string
+		}
+		var rows []row
+		if err := db.Raw("SELECT rowid, id FROM " + table + " WHERE id = '' OR id IS NULL").Scan(&rows).Error; err != nil {
+			return nil, err
+		}
+		var assigned []string
+		for _, r := range rows {
+			newID := uuid.New().String()
+			assigned = append(assigned, newID)
+			log.Printf("补全 %s 缺失 ID (rowid=%d): %s", table, r.RowID, newID)
+			if err := db.Exec("UPDATE "+table+" SET id = ? WHERE rowid = ?", newID, r.RowID).Error; err != nil {
+				return nil, err
+			}
+		}
+		return assigned, nil
+	}
+
+	// 主表补全
+	userIDs, err := backfillTable("users")
+	if err != nil {
+		return err
+	}
+	roleIDs, err := backfillTable("roles")
+	if err != nil {
+		return err
+	}
+	if _, err := backfillTable("permissions"); err != nil {
+		return err
+	}
+
+	// 关联表外键引用修复：空 user_id 归属到补全后的用户
+	if len(userIDs) > 0 {
+		var links []struct {
+			RowID  int64 `gorm:"column:rowid"`
+			UserID string
+		}
+		if err := db.Raw("SELECT rowid, user_id FROM user_roles WHERE user_id = '' OR user_id IS NULL").Scan(&links).Error; err != nil {
+			return err
+		}
+		for _, l := range links {
+			if err := db.Exec("UPDATE user_roles SET user_id = ? WHERE rowid = ?", userIDs[0], l.RowID).Error; err != nil {
+				return err
+			}
+		}
+	}
+
+	// 关联表外键引用修复：空 role_id 归属到补全后的角色
+	if len(roleIDs) > 0 {
+		fixRoleLinks := func(table string) error {
+			var links []struct {
+				RowID  int64 `gorm:"column:rowid"`
+				RoleID string
+			}
+			if err := db.Raw("SELECT rowid, role_id FROM " + table + " WHERE role_id = '' OR role_id IS NULL").Scan(&links).Error; err != nil {
+				return err
+			}
+			for _, l := range links {
+				if err := db.Exec("UPDATE "+table+" SET role_id = ? WHERE rowid = ?", roleIDs[0], l.RowID).Error; err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		if err := fixRoleLinks("user_roles"); err != nil {
+			return err
+		}
+		if err := fixRoleLinks("role_permissions"); err != nil {
+			return err
+		}
 	}
 
 	return nil

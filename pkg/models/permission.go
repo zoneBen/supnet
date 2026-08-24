@@ -3,6 +3,7 @@ package models
 import (
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 )
 
@@ -31,6 +32,9 @@ func (RolePermission) TableName() string {
 }
 
 func (p *Permission) BeforeCreate(tx *gorm.DB) error {
+	if p.ID == "" {
+		p.ID = uuid.New().String()
+	}
 	now := time.Now().Unix()
 	if p.CreatedAt == 0 {
 		p.CreatedAt = now
