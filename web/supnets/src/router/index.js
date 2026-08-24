@@ -61,6 +61,12 @@ const routes = [
         name: 'MachineAliases',
         component: () => import('@/pages/machine-aliases/MachineAliasList.vue'),
         meta: { requiresAuth: true, permissions: ['machine-aliases:view'] }
+      },
+      {
+        path: 'port-ranges',
+        name: 'PortRanges',
+        component: () => import('@/pages/port-ranges/PortRangeList.vue'),
+        meta: { requiresAuth: true, permissions: ['port-ranges:view'] }
       }
     ]
   },

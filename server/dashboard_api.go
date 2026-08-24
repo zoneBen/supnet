@@ -79,6 +79,9 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	// 用户/角色管理接口
 	svr.userAPIService.RegisterRoutes(subRouter)
 
+	// 端口段管理接口
+	svr.portRangeAPIService.RegisterRoutes(subRouter)
+
 	// 机器码别名接口
 	subRouter.HandleFunc("/machine-aliases", svr.ListMachineAliases).Methods("GET")
 	subRouter.HandleFunc("/machine-aliases", svr.CreateMachineAlias).Methods("POST")
@@ -101,6 +104,7 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/clients", svr.Clients).Methods("GET")
 	subRouter.HandleFunc("/clients/{id}", svr.ClientDetail).Methods("GET")
 	subRouter.HandleFunc("/clients/{id}/proxies", svr.ClientProxies).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}/proxies/next-port", svr.GetNextAvailablePort).Methods("GET")
 	subRouter.HandleFunc("/clients/{id}/proxies", svr.AddClientProxy).Methods("POST")
 	subRouter.HandleFunc("/clients/{id}/proxies/{name}", svr.DeleteClientProxy).Methods("DELETE")
 	subRouter.HandleFunc("/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
@@ -637,6 +641,67 @@ func (svr *Service) ClientDetail(w http.ResponseWriter, r *http.Request) {
 		"code": 200,
 		"msg":  "success",
 		"data": clientInfo,
+	})
+}
+
+// GetNextAvailablePort 获取下一个可用的远程端口
+func (svr *Service) GetNextAvailablePort(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "proxies:manage") {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	startPort := 0
+	if sp, err := strconv.Atoi(r.URL.Query().Get("start")); err == nil && sp > 0 && sp < 65535 {
+		startPort = sp
+	}
+
+	// 收集所有已使用的端口
+	usedPorts := make(map[int]struct{})
+	for _, pxy := range svr.pxyManager.GetPxys() {
+		rp := pxy.GetRemotePort()
+		if rp > 0 {
+			usedPorts[rp] = struct{}{}
+		}
+	}
+
+	// 使用端口段服务查找可用端口
+	var port int
+	var err error
+	if svr.portRangeService != nil {
+		port, err = svr.portRangeService.GetNextAvailablePort(usedPorts, startPort)
+	} else {
+		// 没有端口段服务时，从 startPort 开始找
+		start := startPort
+		if start == 0 {
+			start = 6000
+		}
+		for p := start; p <= 65535; p++ {
+			if _, used := usedPorts[p]; !used {
+				port = p
+				break
+			}
+		}
+		if port == 0 {
+			err = fmt.Errorf("没有可用端口")
+		}
+	}
+
+	if err != nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 500,
+			"msg":  err.Error(),
+		})
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"code": 200,
+		"msg":  "success",
+		"data": map[string]interface{}{
+			"port":      port,
+			"startPort": startPort,
+		},
 	})
 }
 

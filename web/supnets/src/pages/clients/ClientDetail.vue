@@ -189,6 +189,7 @@ import { message } from 'ant-design-vue';
 import { ConsoleSqlOutlined, PlusOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import clientApi from '@/api/client';
+import portRangeApi from '@/api/portRange';
 
 const route = useRoute();
 const router = useRouter();
@@ -203,7 +204,7 @@ const proxyPageSize = ref(20);
 const proxyTotal = ref(0);
 const showAddProxyModal = ref(false);
 const addProxyLoading = ref(false);
-const lastRemotePort = ref(6000);
+const fetchingRemotePort = ref(false);
 const proxyForm = ref({
   type: 'tcp',
   name: '',
@@ -244,38 +245,28 @@ const generateProxyName = () => {
   return `${hash}_${paddedIP}_${localPort}`;
 };
 
-// 获取已使用的远程端口集合
-const getUsedRemotePorts = () => {
-  const ports = new Set();
-  for (const pxy of proxyList.value) {
-    if (pxy.remotePort) {
-      ports.add(pxy.remotePort);
-    }
-  }
-  return ports;
-};
-
-// 自动分配远程端口
-const autoAssignRemotePort = () => {
-  const usedPorts = getUsedRemotePorts();
-  let port = lastRemotePort.value + 1;
-  while (usedPorts.has(port) && port < 65535) {
-    port++;
-  }
-  return port <= 65535 ? port : lastRemotePort.value + 1;
-};
-
 // 打开添加代理弹窗
-const openAddProxyModal = () => {
+const openAddProxyModal = async () => {
   proxyForm.value = {
     type: 'tcp',
     name: '',
     localIP: '127.0.0.1',
     localPort: null,
-    remotePort: autoAssignRemotePort(),
+    remotePort: null,
     customDomains: []
   };
   showAddProxyModal.value = true;
+  fetchingRemotePort.value = true;
+  try {
+    const res = await portRangeApi.getNextAvailablePort(clientId.value);
+    if (res.code === 200 && res.data && res.data.port) {
+      proxyForm.value.remotePort = res.data.port;
+    }
+  } catch (err) {
+    proxyForm.value.remotePort = 6000;
+  } finally {
+    fetchingRemotePort.value = false;
+  }
 };
 
 const hasShellPermission = computed(() => userStore.hasPermission('clients:shell'));
@@ -369,9 +360,6 @@ const handleAddProxy = async () => {
     addProxyLoading.value = true;
     await clientApi.addClientProxy(clientId.value, proxyForm.value);
     message.success('代理添加成功');
-    if (proxyForm.value.remotePort) {
-      lastRemotePort.value = proxyForm.value.remotePort;
-    }
     showAddProxyModal.value = false;
     fetchProxies();
   } catch (err) {

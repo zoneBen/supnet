@@ -20,6 +20,7 @@ func InitDatabase(db *gorm.DB) error {
 		&models.MachineAlias{},
 		&models.Permission{},
 		&models.RolePermission{},
+		&models.PortRange{},
 	); err != nil {
 		return err
 	}
@@ -45,6 +46,10 @@ func initDefaultData(db *gorm.DB) error {
 	}
 
 	if err := seedDefaultAdminUser(db); err != nil {
+		return err
+	}
+
+	if err := seedDefaultPortRanges(db); err != nil {
 		return err
 	}
 
@@ -78,6 +83,8 @@ func seedPermissions(db *gorm.DB) error {
 		{"roles:delete", "删除角色", "operation", "roles", "删除角色"},
 		{"machine-aliases:view", "查看机器码别名", "menu", "machine-aliases", "查看机器码别名列表"},
 		{"machine-aliases:manage", "管理机器码别名", "operation", "machine-aliases", "增删改机器码别名"},
+		{"port-ranges:view", "查看端口段配置", "menu", "port-ranges", "查看端口段配置列表"},
+		{"port-ranges:manage", "管理端口段配置", "operation", "port-ranges", "增删改端口段配置"},
 	}
 
 	for _, p := range permissions {
@@ -158,6 +165,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"users:view", "users:create", "users:update", "users:delete",
 			"roles:view", "roles:create", "roles:update", "roles:delete",
 			"machine-aliases:view", "machine-aliases:manage",
+			"port-ranges:view", "port-ranges:manage",
 		},
 		"support": {
 			"dashboard:view",
@@ -251,5 +259,47 @@ func seedDefaultAdminUser(db *gorm.DB) error {
 	}
 
 	log.Println("默认用户创建成功: admin / admin123")
+	return nil
+}
+
+func seedDefaultPortRanges(db *gorm.DB) error {
+	var count int64
+	db.Model(&models.PortRange{}).Count(&count)
+	if count > 0 {
+		return nil
+	}
+
+	now := time.Now().Unix()
+	defaultRanges := []models.PortRange{
+		{
+			ID:        uuid.New().String(),
+			Name:      "常用端口段",
+			StartPort: 6000,
+			EndPort:   6999,
+			Protocol:  "all",
+			Enabled:   true,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+		{
+			ID:        uuid.New().String(),
+			Name:      "高端口段",
+			StartPort: 20000,
+			EndPort:   30000,
+			Protocol:  "all",
+			Enabled:   true,
+			CreatedAt: now,
+			UpdatedAt: now,
+		},
+	}
+
+	for _, pr := range defaultRanges {
+		if err := db.Create(&pr).Error; err != nil {
+			log.Printf("创建默认端口段失败 [%s]: %v", pr.Name, err)
+			return err
+		}
+	}
+
+	log.Println("默认端口段配置初始化完成")
 	return nil
 }

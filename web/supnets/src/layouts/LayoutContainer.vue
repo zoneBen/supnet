@@ -46,6 +46,10 @@
           <component :is="TagsOutlined" />
           <span>机器码别名</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('port-ranges:view')" key="/port-ranges" path="/port-ranges">
+          <component :is="ApartmentOutlined" />
+          <span>端口段配置</span>
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
@@ -187,6 +191,7 @@ import {
   TeamOutlined,
   SafetyCertificateOutlined,
   TagsOutlined,
+  ApartmentOutlined,
   ThunderboltOutlined,
   FundOutlined,
   DatabaseOutlined,
