@@ -74,7 +74,7 @@
         <a-button
           type="primary"
           v-if="hasManageProxyPermission"
-          @click="showAddProxyModal = true"
+          @click="openAddProxyModal"
         >
           <template #icon><component :is="PlusOutlined" /></template>
           添加代理
@@ -183,7 +183,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
 import { ConsoleSqlOutlined, PlusOutlined } from '@ant-design/icons-vue';
@@ -203,6 +203,7 @@ const proxyPageSize = ref(20);
 const proxyTotal = ref(0);
 const showAddProxyModal = ref(false);
 const addProxyLoading = ref(false);
+const lastRemotePort = ref(6000);
 const proxyForm = ref({
   type: 'tcp',
   name: '',
@@ -211,6 +212,71 @@ const proxyForm = ref({
   remotePort: null,
   customDomains: []
 });
+
+// 简单的字符串 hash 函数（djb2）
+const simpleHash = (str) => {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+    hash = hash & hash;
+  }
+  // 转为 16 进制并取后 8 位
+  return Math.abs(hash).toString(16).padStart(8, '0').slice(-8);
+};
+
+// IP 地址补零（127.0.0.1 → 127000000001）
+const padIP = (ip) => {
+  if (!ip) return '';
+  return ip.split('.').map(seg => seg.padStart(3, '0')).join('');
+};
+
+// 生成默认代理名称
+const generateProxyName = () => {
+  const machineCode = clientInfo.value.machineCode || clientInfo.value.runId || clientId.value;
+  const type = proxyForm.value.type || 'tcp';
+  const localIP = proxyForm.value.localIP || '127.0.0.1';
+  const localPort = proxyForm.value.localPort;
+
+  if (!localPort) return '';
+
+  const hash = simpleHash(`${machineCode}${localIP}${type}`);
+  const paddedIP = padIP(localIP);
+  return `${hash}_${paddedIP}_${localPort}`;
+};
+
+// 获取已使用的远程端口集合
+const getUsedRemotePorts = () => {
+  const ports = new Set();
+  for (const pxy of proxyList.value) {
+    if (pxy.remotePort) {
+      ports.add(pxy.remotePort);
+    }
+  }
+  return ports;
+};
+
+// 自动分配远程端口
+const autoAssignRemotePort = () => {
+  const usedPorts = getUsedRemotePorts();
+  let port = lastRemotePort.value + 1;
+  while (usedPorts.has(port) && port < 65535) {
+    port++;
+  }
+  return port <= 65535 ? port : lastRemotePort.value + 1;
+};
+
+// 打开添加代理弹窗
+const openAddProxyModal = () => {
+  proxyForm.value = {
+    type: 'tcp',
+    name: '',
+    localIP: '127.0.0.1',
+    localPort: null,
+    remotePort: autoAssignRemotePort(),
+    customDomains: []
+  };
+  showAddProxyModal.value = true;
+};
 
 const hasShellPermission = computed(() => userStore.hasPermission('clients:shell'));
 const hasDisconnectPermission = computed(() => userStore.hasPermission('clients:disconnect'));
@@ -303,6 +369,9 @@ const handleAddProxy = async () => {
     addProxyLoading.value = true;
     await clientApi.addClientProxy(clientId.value, proxyForm.value);
     message.success('代理添加成功');
+    if (proxyForm.value.remotePort) {
+      lastRemotePort.value = proxyForm.value.remotePort;
+    }
     showAddProxyModal.value = false;
     fetchProxies();
   } catch (err) {
@@ -311,6 +380,16 @@ const handleAddProxy = async () => {
     addProxyLoading.value = false;
   }
 };
+
+// 监听表单变化，自动生成代理名称
+watch(
+  () => [proxyForm.value.type, proxyForm.value.localIP, proxyForm.value.localPort, showAddProxyModal.value],
+  () => {
+    if (showAddProxyModal.value && proxyForm.value.localPort) {
+      proxyForm.value.name = generateProxyName();
+    }
+  }
+);
 
 const handleDeleteProxy = async (name) => {
   try {
