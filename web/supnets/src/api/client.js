@@ -29,13 +29,28 @@ async function fetchAPI(path, options = {}) {
   const baseURL = '/api';
   const url = `${baseURL}${path}`;
 
+  const token = localStorage.getItem('supnet_token');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const response = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers,
     ...options,
   });
+
+  if (response.status === 401) {
+    localStorage.removeItem('supnet_token');
+    localStorage.removeItem('supnet_user');
+    if (window.location.pathname !== '/static/login') {
+      window.location.href = '/static/login';
+    }
+    throw new Error('未授权，请重新登录');
+  }
 
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
@@ -66,12 +81,7 @@ async function fetchAPI(path, options = {}) {
 
     // 不是 GeneralResponse 包装，直接返回数据
     return data;
-  } catch (error) {
-    // 如果解析失败，返回原始文本或创建一个错误响应
-    console.error('JSON parse error:', error);
-    console.error('Response text:', text);
-
-    // 如果响应不是 JSON，可能是纯文本（如 "success"）
+  } catch {
     if (typeof text === 'string' && text.trim()) {
       return {
         rawText: text,

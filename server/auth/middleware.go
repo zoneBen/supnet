@@ -13,6 +13,9 @@ const userContextKey contextKey = "user"
 
 func Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
+		w.Header().Set("Pragma", "no-cache")
+
 		authHeader := r.Header.Get("Authorization")
 		if authHeader == "" {
 			writeUnauthorized(w, "未提供认证令牌")
