@@ -10,7 +10,7 @@ import (
 	"gorm.io/gorm"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
-	httppkg "supnet/pkg/util/http"
+	serverauth "supnet/server/auth"
 	"supnet/pkg/util/log"
 )
 
@@ -25,28 +25,29 @@ func NewUserAPIService(db *gorm.DB, service *services.UserService) *UserAPIServi
 	return &UserAPIService{db: db, service: service}
 }
 
-// RegisterRoutes 注册用户管理相关路由
-func (s *UserAPIService) RegisterRoutes(helper *httppkg.RouterRegisterHelper) {
-	// 直接使用传入的 helper，将路由添加到主路由上
-	apiRouter := helper.Router.NewRoute().Subrouter()
-	apiRouter.Use(helper.AuthMiddleware.Middleware)
-
+// RegisterRoutes 注册用户管理相关路由（在已鉴权的 router 上注册）
+func (s *UserAPIService) RegisterRoutes(r *mux.Router) {
 	// 用户管理接口
-	apiRouter.HandleFunc("/api/users", s.ListUsers).Methods("GET")
-	apiRouter.HandleFunc("/api/users", s.CreateUser).Methods("POST")
-	apiRouter.HandleFunc("/api/users/{id}", s.GetUser).Methods("GET")
-	apiRouter.HandleFunc("/api/users/{id}", s.UpdateUser).Methods("PUT")
-	apiRouter.HandleFunc("/api/users/{id}", s.DeleteUser).Methods("DELETE")
-	apiRouter.HandleFunc("/api/users/{id}/status", s.SetUserStatus).Methods("PUT")
-	apiRouter.HandleFunc("/api/users/{id}/roles", s.GetUserRoles).Methods("GET")
-	apiRouter.HandleFunc("/api/users/{id}/roles", s.AssignRoles).Methods("PUT")
+	r.HandleFunc("/api/users", s.ListUsers).Methods("GET")
+	r.HandleFunc("/api/users", s.CreateUser).Methods("POST")
+	r.HandleFunc("/api/users/{id}", s.GetUser).Methods("GET")
+	r.HandleFunc("/api/users/{id}", s.UpdateUser).Methods("PUT")
+	r.HandleFunc("/api/users/{id}", s.DeleteUser).Methods("DELETE")
+	r.HandleFunc("/api/users/{id}/status", s.SetUserStatus).Methods("PUT")
+	r.HandleFunc("/api/users/{id}/roles", s.GetUserRoles).Methods("GET")
+	r.HandleFunc("/api/users/{id}/roles", s.AssignRoles).Methods("PUT")
 
 	// 角色管理接口
-	apiRouter.HandleFunc("/api/roles", s.ListRoles).Methods("GET")
-	apiRouter.HandleFunc("/api/roles", s.CreateRole).Methods("POST")
-	apiRouter.HandleFunc("/api/roles/{id}", s.GetRole).Methods("GET")
-	apiRouter.HandleFunc("/api/roles/{id}", s.UpdateRole).Methods("PUT")
-	apiRouter.HandleFunc("/api/roles/{id}", s.DeleteRole).Methods("DELETE")
+	r.HandleFunc("/api/roles", s.ListRoles).Methods("GET")
+	r.HandleFunc("/api/roles", s.CreateRole).Methods("POST")
+	r.HandleFunc("/api/roles/{id}", s.GetRole).Methods("GET")
+	r.HandleFunc("/api/roles/{id}", s.UpdateRole).Methods("PUT")
+	r.HandleFunc("/api/roles/{id}", s.DeleteRole).Methods("DELETE")
+
+	// 权限管理接口
+	r.HandleFunc("/api/permissions", s.ListPermissions).Methods("GET")
+	r.HandleFunc("/api/roles/{id}/permissions", s.GetRolePermissions).Methods("GET")
+	r.HandleFunc("/api/roles/{id}/permissions", s.AssignRolePermissions).Methods("PUT")
 }
 
 // ListUsers 获取用户列表
@@ -452,6 +453,10 @@ func (s *UserAPIService) UpdateRole(w http.ResponseWriter, r *http.Request) {
 func (s *UserAPIService) DeleteRole(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "roles:delete") {
+		return
+	}
+
 	id := mux.Vars(r)["id"]
 	if err := s.service.DeleteRole(id); err != nil {
 		http.Error(w, `{"code":500,"msg":"`+err.Error()+`"}`, http.StatusInternalServerError)
@@ -461,6 +466,102 @@ func (s *UserAPIService) DeleteRole(w http.ResponseWriter, r *http.Request) {
 	resp := map[string]interface{}{
 		"code": 200,
 		"msg":  "删除成功",
+	}
+	json.NewEncoder(w).Encode(resp)
+}
+
+// ListPermissions 列出所有权限点
+func (s *UserAPIService) ListPermissions(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "roles:view") {
+		return
+	}
+
+	permissions, err := s.service.ListAllPermissions()
+	if err != nil {
+		http.Error(w, `{"code":500,"msg":"`+err.Error()+`"}`, http.StatusInternalServerError)
+		return
+	}
+
+	// 按模块分组返回
+	grouped := make(map[string]map[string][]map[string]interface{})
+	for _, p := range permissions {
+		if grouped[p.Module] == nil {
+			grouped[p.Module] = make(map[string][]map[string]interface{})
+		}
+		item := map[string]interface{}{
+			"id":          p.ID,
+			"code":        p.Code,
+			"name":        p.Name,
+			"type":        p.Type,
+			"description": p.Description,
+		}
+		grouped[p.Module][p.Type] = append(grouped[p.Module][p.Type], item)
+	}
+
+	resp := map[string]interface{}{
+		"code": 200,
+		"msg":  "success",
+		"data": permissions,
+	}
+	json.NewEncoder(w).Encode(resp)
+}
+
+// GetRolePermissions 获取角色权限
+func (s *UserAPIService) GetRolePermissions(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "roles:view") {
+		return
+	}
+
+	id := mux.Vars(r)["id"]
+	permissions, err := s.service.GetRolePermissions(id)
+	if err != nil {
+		http.Error(w, `{"code":500,"msg":"`+err.Error()+`"}`, http.StatusInternalServerError)
+		return
+	}
+
+	ids := make([]string, 0, len(permissions))
+	for _, p := range permissions {
+		ids = append(ids, p.ID)
+	}
+
+	resp := map[string]interface{}{
+		"code":            200,
+		"msg":             "success",
+		"data":            permissions,
+		"permissionIds":   ids,
+	}
+	json.NewEncoder(w).Encode(resp)
+}
+
+// AssignRolePermissions 分配角色权限
+func (s *UserAPIService) AssignRolePermissions(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "roles:update") {
+		return
+	}
+
+	id := mux.Vars(r)["id"]
+	var req struct {
+		PermissionIDs []string `json:"permissionIds"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, `{"code":400,"msg":"参数错误"}`, http.StatusBadRequest)
+		return
+	}
+
+	if err := s.service.AssignRolePermissions(id, req.PermissionIDs); err != nil {
+		http.Error(w, `{"code":500,"msg":"`+err.Error()+`"}`, http.StatusInternalServerError)
+		return
+	}
+
+	resp := map[string]interface{}{
+		"code": 200,
+		"msg":  "分配成功",
 	}
 	json.NewEncoder(w).Encode(resp)
 }

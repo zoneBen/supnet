@@ -8,11 +8,15 @@ import (
 	"github.com/gorilla/mux"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
+	serverauth "supnet/server/auth"
 	"supnet/pkg/util/log"
 )
 
 // ListMachineAliases 获取机器码别名列表
 func (svr *Service) ListMachineAliases(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "machine-aliases:view") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
 
@@ -53,6 +57,9 @@ func (svr *Service) ListMachineAliases(w http.ResponseWriter, r *http.Request) {
 
 // CreateMachineAlias 创建机器码别名
 func (svr *Service) CreateMachineAlias(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "machine-aliases:manage") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
 
@@ -102,6 +109,9 @@ func (svr *Service) CreateMachineAlias(w http.ResponseWriter, r *http.Request) {
 
 // UpdateMachineAlias 更新机器码别名
 func (svr *Service) UpdateMachineAlias(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "machine-aliases:manage") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
 
@@ -159,6 +169,9 @@ func (svr *Service) UpdateMachineAlias(w http.ResponseWriter, r *http.Request) {
 
 // DeleteMachineAlias 删除机器码别名
 func (svr *Service) DeleteMachineAlias(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "machine-aliases:manage") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
 

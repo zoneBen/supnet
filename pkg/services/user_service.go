@@ -161,6 +161,77 @@ func (s *UserService) DeleteRole(id string) error {
 	return s.db.Delete(&models.Role{}, "id = ?", id).Error
 }
 
+// ListAllPermissions 列出所有权限点
+func (s *UserService) ListAllPermissions() ([]*models.Permission, error) {
+	var permissions []*models.Permission
+	err := s.db.Order("module, type, code").Find(&permissions).Error
+	if err != nil {
+		return nil, err
+	}
+	return permissions, nil
+}
+
+// GetRolePermissions 获取角色的权限列表
+func (s *UserService) GetRolePermissions(roleID string) ([]*models.Permission, error) {
+	var permissions []*models.Permission
+	err := s.db.Table("permissions").
+		Select("permissions.*").
+		Joins("JOIN role_permissions ON role_permissions.permission_id = permissions.id").
+		Where("role_permissions.role_id = ?", roleID).
+		Order("permissions.module, permissions.type, permissions.code").
+		Find(&permissions).Error
+	if err != nil {
+		return nil, err
+	}
+	return permissions, nil
+}
+
+// AssignRolePermissions 为角色分配权限
+func (s *UserService) AssignRolePermissions(roleID string, permissionIDs []string) error {
+	return s.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("role_id = ?", roleID).Delete(&models.RolePermission{}).Error; err != nil {
+			return err
+		}
+		for _, permID := range permissionIDs {
+			if err := tx.Create(&models.RolePermission{
+				RoleID:       roleID,
+				PermissionID: permID,
+			}).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// GetUserPermissions 获取用户所有权限 code（通过角色关联）
+func (s *UserService) GetUserPermissions(userID string) ([]string, error) {
+	var codes []string
+	err := s.db.Table("permissions").
+		Select("DISTINCT permissions.code").
+		Joins("JOIN role_permissions ON role_permissions.permission_id = permissions.id").
+		Joins("JOIN user_roles ON user_roles.role_id = role_permissions.role_id").
+		Where("user_roles.user_id = ?", userID).
+		Pluck("code", &codes).Error
+	if err != nil {
+		return nil, err
+	}
+	return codes, nil
+}
+
+// GetUserByLoginNameWithPermissions 获取用户及所有权限 code
+func (s *UserService) GetUserByLoginNameWithPermissions(loginName string) (*models.User, []string, error) {
+	user, err := s.GetUserByLoginName(loginName)
+	if err != nil {
+		return nil, nil, err
+	}
+	perms, err := s.GetUserPermissions(user.ID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return user, perms, nil
+}
+
 // HashPassword 密码加密
 func HashPassword(password string) (string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)

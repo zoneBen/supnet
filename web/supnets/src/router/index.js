@@ -1,7 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import MainLayout from '@/layouts/MainLayout.vue';
+import { useUserStore } from '@/stores/user';
 
 const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/pages/login/Login.vue'),
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/403',
+    name: 'Forbidden',
+    component: () => import('@/pages/error/403.vue'),
+    meta: { requiresAuth: false }
+  },
   {
     path: '/',
     component: MainLayout,
@@ -10,32 +23,44 @@ const routes = [
       {
         path: 'dashboard',
         name: 'Dashboard',
-        component: () => import('@/pages/Dashboard.vue')
+        component: () => import('@/pages/Dashboard.vue'),
+        meta: { requiresAuth: true, permissions: ['dashboard:view'] }
       },
       {
         path: 'clients',
         name: 'Clients',
-        component: () => import('@/pages/clients/ClientList.vue')
+        component: () => import('@/pages/clients/ClientList.vue'),
+        meta: { requiresAuth: true, permissions: ['clients:view'] }
+      },
+      {
+        path: 'clients/:id',
+        name: 'ClientDetail',
+        component: () => import('@/pages/clients/ClientDetail.vue'),
+        meta: { requiresAuth: true, permissions: ['clients:detail'] }
       },
       {
         path: 'proxies',
         name: 'Proxies',
-        component: () => import('@/pages/proxies/ProxyList.vue')
+        component: () => import('@/pages/proxies/ProxyList.vue'),
+        meta: { requiresAuth: true, permissions: ['proxies:view'] }
       },
       {
         path: 'users',
         name: 'Users',
-        component: () => import('@/pages/users/UserList.vue')
+        component: () => import('@/pages/users/UserList.vue'),
+        meta: { requiresAuth: true, permissions: ['users:view'] }
       },
       {
         path: 'roles',
         name: 'Roles',
-        component: () => import('@/pages/roles/RoleList.vue')
+        component: () => import('@/pages/roles/RoleList.vue'),
+        meta: { requiresAuth: true, permissions: ['roles:view'] }
       },
       {
         path: 'machine-aliases',
         name: 'MachineAliases',
-        component: () => import('@/pages/machine-aliases/MachineAliasList.vue')
+        component: () => import('@/pages/machine-aliases/MachineAliasList.vue'),
+        meta: { requiresAuth: true, permissions: ['machine-aliases:view'] }
       }
     ]
   },
@@ -53,6 +78,46 @@ const routes = [
 const router = createRouter({
   history: createWebHistory('/static/'),
   routes
+});
+
+let userInfoFetched = false;
+
+router.beforeEach(async (to, from, next) => {
+  const userStore = useUserStore();
+  const token = userStore.token || localStorage.getItem('supnet_token');
+
+  if (!to.meta.requiresAuth) {
+    next();
+    return;
+  }
+
+  if (!token) {
+    next({ path: '/login', query: { redirect: to.fullPath } });
+    return;
+  }
+
+  userStore.restoreFromStorage();
+
+  if (!userStore.userInfo && !userInfoFetched) {
+    try {
+      await userStore.fetchUserInfo();
+      userInfoFetched = true;
+    } catch (err) {
+      userStore.logout();
+      next({ path: '/login', query: { redirect: to.fullPath } });
+      return;
+    }
+  }
+
+  if (to.meta.permissions && to.meta.permissions.length > 0) {
+    const hasAccess = to.meta.permissions.some(p => userStore.hasPermission(p));
+    if (!hasAccess) {
+      next('/403');
+      return;
+    }
+  }
+
+  next();
 });
 
 export default router;

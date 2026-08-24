@@ -1,3 +1,5 @@
+import request from '@/utils/request';
+
 // ClientInfo 客户端信息
 export class ClientInfo {
   constructor(data = {}) {
@@ -22,8 +24,7 @@ export class ClientInfo {
   }
 }
 
-
-// API 调用
+// 旧 API（GeneralResponse 格式，兼容 dashboard API）
 async function fetchAPI(path, options = {}) {
   const baseURL = '/api';
   const url = `${baseURL}${path}`;
@@ -114,6 +115,39 @@ export async function getServerInfo() {
   return await fetchAPI('/serverinfo');
 }
 
+// 新 API（标准 {code, msg, data} 格式，使用 axios）
+const clientApiV2 = {
+  // 客户端详情
+  getClientDetail: async (id) => {
+    const res = await request.get(`/clients/${id}`);
+    return res.data;
+  },
+
+  // 客户端代理列表（分页）
+  getClientProxiesV2: async (id, params = {}) => {
+    const res = await request.get(`/clients/${id}/proxies`, { params });
+    return res.data;
+  },
+
+  // 添加代理
+  addClientProxy: async (id, data) => {
+    const res = await request.post(`/clients/${id}/proxies`, data);
+    return res.data;
+  },
+
+  // 删除代理
+  deleteClientProxy: async (id, name) => {
+    const res = await request.delete(`/clients/${id}/proxies/${encodeURIComponent(name)}`);
+    return res.data;
+  },
+
+  // 系统指标
+  getSystemMetrics: async () => {
+    const res = await request.get('/system/metrics');
+    return res.data;
+  }
+};
+
 // 导出供页面直接使用的 API 对象
 export const clientApi = {
   getList: getClientList,
@@ -147,6 +181,12 @@ export const clientApi = {
       body: JSON.stringify({ sessionID: sessionId, rows: rows, cols: cols }),
     });
   },
+  // v2 新接口
+  getClientDetail: clientApiV2.getClientDetail,
+  getClientProxiesV2: clientApiV2.getClientProxiesV2,
+  addClientProxy: clientApiV2.addClientProxy,
+  deleteClientProxy: clientApiV2.deleteClientProxy,
+  getSystemMetrics: clientApiV2.getSystemMetrics,
 };
 
 export default clientApi;

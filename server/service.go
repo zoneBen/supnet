@@ -51,6 +51,7 @@ import (
 	"supnet/pkg/util/xlog"
 	"supnet/pkg/database"
 	"supnet/pkg/services"
+	serverauth "supnet/server/auth"
 	"supnet/server/controller"
 	"supnet/server/group"
 	"supnet/server/metrics"
@@ -126,6 +127,9 @@ type Service struct {
 	// 用户 API 服务
 	userAPIService *UserAPIService
 
+	// 认证 API 服务
+	authAPIService *AuthAPIService
+
 	sshTunnelGateway *ssh.Gateway
 
 	// Verifies authentication based on selected method
@@ -184,6 +188,12 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	// 创建用户 API 服务
 	userAPIService := NewUserAPIService(db, userService)
 
+	// 创建认证 API 服务
+	authAPIService := NewAuthAPIService(userService)
+
+	// 初始化 JWT 密钥
+	serverauth.InitJWT(cfg.WebServer.Password)
+
 	svr := &Service{
 		ctlManager:    NewControlManager(),
 		pxyManager:    proxy.NewManager(),
@@ -203,6 +213,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		db:                db,
 		userService:       userService,
 		userAPIService:    userAPIService,
+		authAPIService:    authAPIService,
 	}
 	if webServer != nil {
 		webServer.RouteRegister(svr.registerRouteHandlers)

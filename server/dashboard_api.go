@@ -31,6 +31,7 @@ import (
 	v1 "supnet/pkg/config/v1"
 	pkgmetrics "supnet/pkg/metrics/mem"
 	"supnet/pkg/msg"
+	serverauth "supnet/server/auth"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	"supnet/pkg/util/version"
@@ -65,9 +66,22 @@ type GeneralResponse struct {
 
 func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) {
 	helper.Router.HandleFunc("/healthz", svr.healthz)
+
+	// 认证相关接口（不需要鉴权）
+	svr.authAPIService.RegisterRoutes(helper)
+
 	subRouter := helper.Router.NewRoute().Subrouter()
 
-	subRouter.Use(helper.AuthMiddleware.Middleware)
+	subRouter.Use(serverauth.Middleware)
+
+	// 用户/角色管理接口
+	svr.userAPIService.RegisterRoutes(subRouter)
+
+	// 机器码别名接口
+	subRouter.HandleFunc("/api/machine-aliases", svr.ListMachineAliases).Methods("GET")
+	subRouter.HandleFunc("/api/machine-aliases", svr.CreateMachineAlias).Methods("POST")
+	subRouter.HandleFunc("/api/machine-aliases/{id}", svr.UpdateMachineAlias).Methods("PUT")
+	subRouter.HandleFunc("/api/machine-aliases/{id}", svr.DeleteMachineAlias).Methods("DELETE")
 
 	// metrics
 	if svr.cfg.EnablePrometheus {
@@ -170,6 +184,9 @@ func (svr *Service) healthz(w http.ResponseWriter, _ *http.Request) {
 
 // /api/serverinfo
 func (svr *Service) apiServerInfo(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "dashboard:view") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	defer func() {
 		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
@@ -490,6 +507,9 @@ type ClientInfo struct {
 
 // Clients 获取客户端列表
 func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "clients:view") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
 
@@ -607,6 +627,9 @@ func ctlToClientInfo(ctl *Control) ClientInfo {
 
 // DisconnectClient 断开指定客户端连接
 func (svr *Service) DisconnectClient(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "clients:disconnect") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	log.Infof("Http request: [%s]", r.URL.Path)
 
@@ -686,6 +709,9 @@ func (svr *Service) GetProxsByRunId(w http.ResponseWriter, r *http.Request) {
 
 // DELETE /api/proxies?status=offline
 func (svr *Service) apiAllProxies(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "proxies:view") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	defer func() {
 		log.Infof("Http response [%s]: code [%d]", r.URL.Path, res.Code)
@@ -723,6 +749,9 @@ func (svr *Service) apiAllProxies(w http.ResponseWriter, r *http.Request) {
 }
 
 func (svr *Service) deleteProxies(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "proxies:delete") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 
 	log.Infof("Http request: [%s]", r.URL.Path)
@@ -760,6 +789,9 @@ type ShellSession struct {
 
 // ExecShellCmd executes a shell command on the client
 func (svr *Service) ExecShellCmd(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "clients:shell") {
+		return
+	}
 	res := GeneralResponse{Code: 200}
 	params := mux.Vars(r)
 	clientID := params["id"]

@@ -25,11 +25,13 @@ type User struct {
 
 type Role struct {
 	ID          string `gorm:"primaryKey" json:"id"`
-	Code        string `gorm:"uniqueIndex;not null" json:"code"` // admin, r_d, support
+	Code        string `gorm:"uniqueIndex;not null" json:"code"` // admin, support, on_site
 	Name        string `gorm:"not null" json:"name"`
 	Description string `json:"description"`
 	CreatedAt   int64  `json:"createdAt"`
 	UpdatedAt   int64  `json:"updatedAt"`
+
+	Permissions []Permission `gorm:"many2many:role_permissions" json:"permissions,omitempty"`
 }
 
 // UserRole 用户角色关联表

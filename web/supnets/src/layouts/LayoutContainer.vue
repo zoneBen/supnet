@@ -9,7 +9,7 @@
       :trigger="null"
     >
       <div class="logo">
-        <a href="#" class="logo-link">
+        <a href="#" class="logo-link" @click.prevent="goDashboard">
           <span class="logo-text" v-if="!collapsed">SupNet 管理后台</span>
           <span class="logo-icon" v-else>SN</span>
         </a>
@@ -22,27 +22,27 @@
         class="admin-menu"
         @select="handleSelect"
       >
-        <a-menu-item key="/dashboard" path="/dashboard">
+        <a-menu-item v-if="userStore.hasPermission('dashboard:view')" key="/dashboard" path="/dashboard">
           <component :is="DashboardOutlined" />
           <span>概览</span>
         </a-menu-item>
-        <a-menu-item key="/clients" path="/clients">
+        <a-menu-item v-if="userStore.hasPermission('clients:view')" key="/clients" path="/clients">
           <component :is="UserOutlined" />
           <span>在线客户端</span>
         </a-menu-item>
-        <a-menu-item key="/proxies" path="/proxies">
+        <a-menu-item v-if="userStore.hasPermission('proxies:view')" key="/proxies" path="/proxies">
           <component :is="SettingOutlined" />
           <span>代理管理</span>
         </a-menu-item>
-        <a-menu-item key="/users" path="/users">
+        <a-menu-item v-if="userStore.hasPermission('users:view')" key="/users" path="/users">
           <component :is="TeamOutlined" />
           <span>用户管理</span>
         </a-menu-item>
-        <a-menu-item key="/roles" path="/roles">
+        <a-menu-item v-if="userStore.hasPermission('roles:view')" key="/roles" path="/roles">
           <component :is="SafetyCertificateOutlined" />
           <span>角色管理</span>
         </a-menu-item>
-        <a-menu-item key="/machine-aliases" path="/machine-aliases">
+        <a-menu-item v-if="userStore.hasPermission('machine-aliases:view')" key="/machine-aliases" path="/machine-aliases">
           <component :is="TagsOutlined" />
           <span>机器码别名</span>
         </a-menu-item>
@@ -64,13 +64,60 @@
           </div>
 
           <div class="header-right">
-            <a-badge :count="notifications" :overflow-count="99">
-              <a-button type="text" class="header-icon" :icon="h(BellOutlined)" />
-            </a-badge>
+            <!-- 系统状态指标 -->
+            <div class="system-metrics">
+              <a-tooltip placement="bottom" :title="systemStatusTooltip">
+                <div class="metric-item">
+                  <span class="status-dot running"></span>
+                </div>
+              </a-tooltip>
+              <a-tooltip placement="bottom" :title="`CPU: ${systemMetrics.cpuPercent}%`">
+                <div class="metric-item">
+                  <component :is="CpuOutlined" class="metric-icon cpu" />
+                  <span class="metric-value">{{ systemMetrics.cpuPercent }}%</span>
+                </div>
+              </a-tooltip>
+              <a-tooltip placement="bottom" :title="`内存: ${formatBytes(systemMetrics.memoryUsed)} / ${formatBytes(systemMetrics.memoryTotal)}`">
+                <div class="metric-item">
+                  <component :is="FundOutlined" class="metric-icon memory" />
+                  <span class="metric-value">{{ systemMetrics.memoryPercent }}%</span>
+                </div>
+              </a-tooltip>
+              <a-tooltip placement="bottom" :title="`磁盘: ${formatBytes(systemMetrics.diskUsed)} / ${formatBytes(systemMetrics.diskTotal)}`">
+                <div class="metric-item">
+                  <component :is="DatabaseOutlined" class="metric-icon disk" />
+                  <span class="metric-value">{{ systemMetrics.diskPercent }}%</span>
+                </div>
+              </a-tooltip>
+            </div>
 
-            <span class="status-indicator">
-              <a-badge status="success" text="服务运行中" />
-            </span>
+            <!-- 用户下拉菜单 -->
+            <a-dropdown :trigger="['click']">
+              <div class="user-info">
+                <a-avatar class="user-avatar" :size="32">
+                  {{ avatarText }}
+                </a-avatar>
+                <span class="user-name">{{ userStore.realName }}</span>
+                <component :is="DownOutlined" class="dropdown-icon" />
+              </div>
+              <template #overlay>
+                <a-menu class="user-dropdown-menu">
+                  <a-menu-item key="profile">
+                    <component :is="UserOutlined" />
+                    <span>个人信息</span>
+                  </a-menu-item>
+                  <a-menu-item key="password" @click="showPasswordModal = true">
+                    <component :is="LockOutlined" />
+                    <span>修改密码</span>
+                  </a-menu-item>
+                  <a-menu-divider />
+                  <a-menu-item key="logout" @click="handleLogout">
+                    <component :is="LogoutOutlined" />
+                    <span>退出登录</span>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
           </div>
         </div>
       </a-layout-header>
@@ -93,32 +140,118 @@
         </div>
       </a-layout-footer>
     </a-layout>
+
+    <!-- 修改密码弹窗 -->
+    <a-modal
+      v-model:open="showPasswordModal"
+      title="修改密码"
+      :footer="null"
+      width="420px"
+    >
+      <a-form
+        :model="passwordForm"
+        :rules="passwordRules"
+        layout="vertical"
+        @finish="handleChangePassword"
+        ref="passwordFormRef"
+      >
+        <a-form-item label="旧密码" name="oldPassword">
+          <a-input-password v-model:value="passwordForm.oldPassword" placeholder="请输入旧密码" />
+        </a-form-item>
+        <a-form-item label="新密码" name="newPassword">
+          <a-input-password v-model:value="passwordForm.newPassword" placeholder="请输入新密码（至少6位）" />
+        </a-form-item>
+        <a-form-item label="确认密码" name="confirmPassword">
+          <a-input-password v-model:value="passwordForm.confirmPassword" placeholder="请再次输入新密码" />
+        </a-form-item>
+        <a-form-item>
+          <a-button type="primary" html-type="submit" block :loading="passwordLoading">
+            确认修改
+          </a-button>
+        </a-form-item>
+      </a-form>
+    </a-modal>
   </a-layout>
 </template>
 
 <script setup>
-import { ref, h, onMounted, onUnmounted } from 'vue';
+import { ref, h, onMounted, onUnmounted, computed } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import { message } from 'ant-design-vue';
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   DashboardOutlined,
   UserOutlined,
   SettingOutlined,
-  BellOutlined,
   TeamOutlined,
   SafetyCertificateOutlined,
-  TagsOutlined
+  TagsOutlined,
+  CpuOutlined,
+  FundOutlined,
+  DatabaseOutlined,
+  DownOutlined,
+  LockOutlined,
+  LogoutOutlined
 } from '@ant-design/icons-vue';
+import { useUserStore } from '@/stores/user';
+import request from '@/utils/request';
 
 const router = useRouter();
 const route = useRoute();
+const userStore = useUserStore();
 
 const collapsed = ref(false);
 const selectedKeys = ref([route.path]);
-const notifications = ref(0);
 const lastUpdateTime = ref('');
 const isMobile = ref(false);
+const showPasswordModal = ref(false);
+const passwordLoading = ref(false);
+const passwordFormRef = ref(null);
+
+const systemMetrics = ref({
+  cpuPercent: 0,
+  memoryPercent: 0,
+  memoryUsed: 0,
+  memoryTotal: 0,
+  diskPercent: 0,
+  diskUsed: 0,
+  diskTotal: 0,
+  status: 'running'
+});
+
+const passwordForm = ref({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+});
+
+const passwordRules = {
+  oldPassword: [{ required: true, message: '请输入旧密码', trigger: 'blur' }],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, message: '密码长度至少6位', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认新密码', trigger: 'blur' },
+    {
+      validator: (rule, value) => {
+        if (value !== passwordForm.value.newPassword) {
+          return Promise.reject('两次输入的密码不一致');
+        }
+        return Promise.resolve();
+      },
+      trigger: 'blur'
+    }
+  ]
+};
+
+const avatarText = computed(() => {
+  const name = userStore.realName;
+  return name ? name.charAt(0).toUpperCase() : 'U';
+});
+
+const systemStatusTooltip = computed(() => '系统运行中');
 
 const handleSelect = (info) => {
   selectedKeys.value = [info.key];
@@ -132,14 +265,62 @@ const toggleCollapse = () => {
   collapsed.value = !collapsed.value;
 };
 
+const goDashboard = () => {
+  router.push('/dashboard');
+};
+
 const updateTime = () => {
   const now = new Date();
   lastUpdateTime.value = now.toLocaleString();
 };
 
+const fetchSystemMetrics = async () => {
+  try {
+    const res = await request.get('/system/metrics');
+    systemMetrics.value = res.data;
+  } catch (err) {
+    // silent fail
+  }
+};
+
+const formatBytes = (bytes) => {
+  if (!bytes) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+};
+
+const handleLogout = () => {
+  userStore.logout();
+  router.push('/login');
+};
+
+const handleChangePassword = async () => {
+  try {
+    passwordLoading.value = true;
+    await request.put('/auth/password', {
+      oldPassword: passwordForm.value.oldPassword,
+      newPassword: passwordForm.value.newPassword
+    });
+    message.success('密码修改成功');
+    showPasswordModal.value = false;
+    passwordForm.value = { oldPassword: '', newPassword: '', confirmPassword: '' };
+  } catch (err) {
+    message.error(err.message || '修改失败');
+  } finally {
+    passwordLoading.value = false;
+  }
+};
+
+let metricsInterval = null;
+let timeInterval = null;
+
 onMounted(() => {
   updateTime();
-  const timeInterval = setInterval(updateTime, 60000);
+  fetchSystemMetrics();
+  timeInterval = setInterval(updateTime, 60000);
+  metricsInterval = setInterval(fetchSystemMetrics, 10000);
 
   const handleResize = () => {
     isMobile.value = window.innerWidth < 768;
@@ -151,6 +332,7 @@ onMounted(() => {
 
   onUnmounted(() => {
     clearInterval(timeInterval);
+    clearInterval(metricsInterval);
     window.removeEventListener('resize', handleResize);
   });
 });
@@ -286,6 +468,84 @@ onMounted(() => {
   }
 }
 
+.system-metrics {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  height: 32px;
+}
+
+.metric-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #52c41a;
+  box-shadow: 0 0 6px rgba(82, 196, 26, 0.6);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.metric-icon {
+  font-size: 14px;
+
+  &.cpu { color: #1890ff; }
+  &.memory { color: #52c41a; }
+  &.disk { color: #faad14; }
+}
+
+.metric-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.75);
+  min-width: 32px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.3s;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.user-avatar {
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+}
+
+.user-name {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 500;
+}
+
+.dropdown-icon {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.user-dropdown-menu {
+  min-width: 160px;
+}
+
 .admin-content {
   flex: 1;
   overflow-y: auto;
@@ -341,11 +601,5 @@ onMounted(() => {
     color: #1890ff;
     background: rgba(0, 0, 0, 0.04);
   }
-}
-
-.status-indicator {
-  display: flex;
-  align-items: center;
-  color: rgba(0, 0, 0, 0.65);
 }
 </style>
