@@ -173,3 +173,45 @@ func (pm *Manager) UpdateAll(proxyCfgs []v1.ProxyConfigurer) {
 		xl.Infof("proxy added: %s", addPxyNames)
 	}
 }
+
+func (pm *Manager) AddProxy(cfg v1.ProxyConfigurer) error {
+	xl := xlog.FromContextSafe(pm.ctx)
+	name := cfg.GetBaseConfig().Name
+
+	pm.mu.Lock()
+	defer pm.mu.Unlock()
+
+	if pm.closed {
+		return fmt.Errorf("proxy manager is closed")
+	}
+	if _, ok := pm.proxies[name]; ok {
+		return fmt.Errorf("proxy [%s] already exists", name)
+	}
+
+	pxy := NewWrapper(pm.ctx, cfg, pm.clientCfg, pm.HandleEvent, pm.msgTransporter)
+	if pm.inWorkConnCallback != nil {
+		pxy.SetInWorkConnCallback(pm.inWorkConnCallback)
+	}
+	pm.proxies[name] = pxy
+
+	pxy.Start()
+	xl.Infof("proxy added: %s", name)
+	return nil
+}
+
+func (pm *Manager) RemoveProxy(name string) error {
+	xl := xlog.FromContextSafe(pm.ctx)
+
+	pm.mu.Lock()
+	defer pm.mu.Unlock()
+
+	pxy, ok := pm.proxies[name]
+	if !ok {
+		return fmt.Errorf("proxy [%s] not found", name)
+	}
+
+	pxy.Stop()
+	delete(pm.proxies, name)
+	xl.Infof("proxy removed: %s", name)
+	return nil
+}

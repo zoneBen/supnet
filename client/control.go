@@ -185,6 +185,41 @@ func (ctl *Control) handlePong(m msg.Message) {
 	xl.Debugf("receive heartbeat from server")
 }
 
+func (ctl *Control) handleProxyConfigSync(m msg.Message) {
+	xl := ctl.xl
+	inMsg := m.(*msg.ProxyConfigSync)
+	xl.Infof("receive proxy config sync, operation: %s", inMsg.Operation)
+
+	switch inMsg.Operation {
+	case "add", "update":
+		for _, pxyMsg := range inMsg.Proxies {
+			cfg := v1.NewProxyConfigurerByType(v1.ProxyType(pxyMsg.ProxyType))
+			if cfg == nil {
+				xl.Errorf("unsupported proxy type: %s", pxyMsg.ProxyType)
+				continue
+			}
+			cfg.UnmarshalFromMsg(&pxyMsg)
+
+			// update: remove first if exists
+			if inMsg.Operation == "update" {
+				_ = ctl.pm.RemoveProxy(cfg.GetBaseConfig().Name)
+			}
+
+			if err := ctl.pm.AddProxy(cfg); err != nil {
+				xl.Errorf("failed to add proxy [%s]: %v", cfg.GetBaseConfig().Name, err)
+			}
+		}
+	case "delete":
+		for _, name := range inMsg.DeleteNames {
+			if err := ctl.pm.RemoveProxy(name); err != nil {
+				xl.Errorf("failed to remove proxy [%s]: %v", name, err)
+			}
+		}
+	default:
+		xl.Warnf("unknown proxy config sync operation: %s", inMsg.Operation)
+	}
+}
+
 func (ctl *Control) closeSession() {
 	ctl.sessionCtx.Conn.Close()
 	ctl.sessionCtx.Connector.Close()
@@ -555,6 +590,7 @@ func (ctl *Control) registerMsgHandlers() {
 	ctl.msgDispatcher.RegisterHandler(&msg.NewProxyResp{}, ctl.handleNewProxyResp)
 	ctl.msgDispatcher.RegisterHandler(&msg.NatHoleResp{}, ctl.handleNatHoleResp)
 	ctl.msgDispatcher.RegisterHandler(&msg.Pong{}, ctl.handlePong)
+	ctl.msgDispatcher.RegisterHandler(&msg.ProxyConfigSync{}, ctl.handleProxyConfigSync)
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellExecReq{}, msg.AsyncHandler(ctl.handleShellExecReq))
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellInput{}, msg.AsyncHandler(ctl.handleShellInput))
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellResize{}, msg.AsyncHandler(ctl.handleShellResize))

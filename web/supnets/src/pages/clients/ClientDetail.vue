@@ -269,11 +269,11 @@ const fetchClientDetail = async () => {
 const fetchProxies = async () => {
   proxyLoading.value = true;
   try {
-    const result = await clientApi.getClientProxies(clientId.value, {
+    const result = await clientApi.getClientProxiesV2(clientId.value, {
       page: proxyPage.value,
       pageSize: proxyPageSize.value
     });
-    proxyList.value = result.list || result.data || [];
+    proxyList.value = result.data || [];
     proxyTotal.value = result.total || 0;
   } catch (err) {
     // 部分 API 可能还没实现，静默失败

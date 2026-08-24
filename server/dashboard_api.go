@@ -32,6 +32,7 @@ import (
 	v1 "supnet/pkg/config/v1"
 	pkgmetrics "supnet/pkg/metrics/mem"
 	"supnet/pkg/msg"
+	"supnet/pkg/services"
 	serverauth "supnet/server/auth"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
@@ -98,6 +99,10 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/api/traffic/{name}", svr.apiProxyTraffic).Methods("GET")
 	subRouter.HandleFunc("/api/proxies", svr.deleteProxies).Methods("DELETE")
 	subRouter.HandleFunc("/api/clients", svr.Clients).Methods("GET")
+	subRouter.HandleFunc("/api/clients/{id}", svr.ClientDetail).Methods("GET")
+	subRouter.HandleFunc("/api/clients/{id}/proxies", svr.ClientProxies).Methods("GET")
+	subRouter.HandleFunc("/api/clients/{id}/proxies", svr.AddClientProxy).Methods("POST")
+	subRouter.HandleFunc("/api/clients/{id}/proxies/{name}", svr.DeleteClientProxy).Methods("DELETE")
 	subRouter.HandleFunc("/api/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
 	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
 
@@ -505,6 +510,7 @@ type ClientInfo struct {
 	ProxyCount      int    `json:"proxyCount"`
 	ConnectionCount int    `json:"connectionCount"`
 	MachineCode     string `json:"machineCode"`
+	MachineAlias    string `json:"machineAlias"`
 }
 
 // Clients 获取客户端列表
@@ -583,6 +589,247 @@ func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 			_, _ = w.Write([]byte(res.Msg))
 		}
 	}()
+}
+
+// ClientDetail 获取单个客户端详情
+func (svr *Service) ClientDetail(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "clients:detail") {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 404,
+			"msg":  "客户端不存在",
+		})
+		return
+	}
+
+	clientInfo := ctlToClientInfo(ctl)
+
+	// 查找机器码别名
+	if clientInfo.MachineCode != "" && svr.db != nil {
+		machineAliasService := services.NewMachineAliasService(svr.db)
+		if alias, err := machineAliasService.GetAliasByMachineCode(clientInfo.MachineCode); err == nil && alias != nil {
+			clientInfo.MachineAlias = alias.Alias
+		}
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"code": 200,
+		"msg":  "success",
+		"data": clientInfo,
+	})
+}
+
+// ClientProxies 获取指定客户端的代理列表（分页）
+func (svr *Service) ClientProxies(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "proxies:view") {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 404,
+			"msg":  "客户端不存在",
+		})
+		return
+	}
+
+	// 收集该客户端的所有代理信息
+	ctl.mu.RLock()
+	proxies := make([]ProxyStatsInfo, 0, len(ctl.proxies))
+	for name, pxy := range ctl.proxies {
+		cfg := pxy.GetConfigurer()
+		baseCfg := cfg.GetBaseConfig()
+		ps := pkgmetrics.StatsCollector.GetProxiesByTypeAndName(baseCfg.Type, name)
+
+		proxyInfo := ProxyStatsInfo{
+			Name:       name,
+			User:       ctl.loginMsg.User,
+			RunId:      ctl.loginMsg.RunID,
+			LocalIP:    pxy.GetLocalIP(),
+			LocalPort:  pxy.GetLocalPort(),
+			RemotePort: pxy.GetRemotePort(),
+			Status:     "online",
+		}
+		if ps != nil {
+			proxyInfo.CurConns = ps.CurConns
+			proxyInfo.TodayTrafficIn = ps.TodayTrafficIn
+			proxyInfo.TodayTrafficOut = ps.TodayTrafficOut
+			proxyInfo.LastStartTime = ps.LastStartTime
+			proxyInfo.LastCloseTime = ps.LastCloseTime
+		}
+		proxies = append(proxies, proxyInfo)
+	}
+	ctl.mu.RUnlock()
+
+	total := len(proxies)
+
+	// 分页参数
+	page := 1
+	pageSize := 20
+	if p, err := strconv.Atoi(r.URL.Query().Get("page")); err == nil && p > 0 {
+		page = p
+	}
+	if ps, err := strconv.Atoi(r.URL.Query().Get("pageSize")); err == nil && ps > 0 {
+		pageSize = ps
+	}
+
+	start := (page - 1) * pageSize
+	end := start + pageSize
+	if start > total {
+		start = total
+	}
+	if end > total {
+		end = total
+	}
+	pagedProxies := proxies[start:end]
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"code":     200,
+		"msg":      "success",
+		"data":     pagedProxies,
+		"total":    total,
+		"page":     page,
+		"pageSize": pageSize,
+	})
+}
+
+// AddClientProxyRequest 添加代理请求
+type AddClientProxyRequest struct {
+	Name          string   `json:"name"`
+	Type          string   `json:"type"`
+	LocalIP       string   `json:"localIP"`
+	LocalPort     int      `json:"localPort"`
+	RemotePort    int      `json:"remotePort,omitempty"`
+	CustomDomains []string `json:"customDomains,omitempty"`
+	SubDomain     string   `json:"subDomain,omitempty"`
+	Sk            string   `json:"sk,omitempty"`
+	UseEncryption bool     `json:"useEncryption,omitempty"`
+}
+
+// AddClientProxy 动态添加代理
+func (svr *Service) AddClientProxy(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "proxies:manage") {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	params := mux.Vars(r)
+	clientID := params["id"]
+
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 404,
+			"msg":  "客户端不存在",
+		})
+		return
+	}
+
+	var req AddClientProxyRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 400,
+			"msg":  "请求参数错误: " + err.Error(),
+		})
+		return
+	}
+
+	if req.Name == "" || req.Type == "" || req.LocalPort == 0 {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 400,
+			"msg":  "代理名称、类型、本地端口不能为空",
+		})
+		return
+	}
+
+	newProxy := msg.NewProxy{
+		ProxyName:     req.Name,
+		ProxyType:     req.Type,
+		LocalIP:       req.LocalIP,
+		LocalPort:     req.LocalPort,
+		RemotePort:    req.RemotePort,
+		CustomDomains: req.CustomDomains,
+		SubDomain:     req.SubDomain,
+		Sk:            req.Sk,
+		UseEncryption: req.UseEncryption,
+	}
+
+	syncMsg := &msg.ProxyConfigSync{
+		Operation: "add",
+		Proxies:   []msg.NewProxy{newProxy},
+	}
+
+	if err := ctl.SendProxyConfigToClient(syncMsg); err != nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 500,
+			"msg":  "发送代理配置失败: " + err.Error(),
+		})
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"code": 200,
+		"msg":  "代理添加指令已发送",
+		"data": map[string]interface{}{
+			"name": req.Name,
+			"type": req.Type,
+		},
+	})
+}
+
+// DeleteClientProxy 动态删除代理
+func (svr *Service) DeleteClientProxy(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "proxies:manage") {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	params := mux.Vars(r)
+	clientID := params["id"]
+	proxyName := params["name"]
+
+	ctl, ok := svr.ctlManager.GetByID(clientID)
+	if !ok {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 404,
+			"msg":  "客户端不存在",
+		})
+		return
+	}
+
+	syncMsg := &msg.ProxyConfigSync{
+		Operation:   "delete",
+		DeleteNames: []string{proxyName},
+	}
+
+	if err := ctl.SendProxyConfigToClient(syncMsg); err != nil {
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"code": 500,
+			"msg":  "发送删除指令失败: " + err.Error(),
+		})
+		return
+	}
+
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"code": 200,
+		"msg":  "删除指令已发送",
+		"data": map[string]interface{}{
+			"name": proxyName,
+		},
+	})
 }
 
 // ctlToClientInfo 将 Control 转换为 ClientInfo
