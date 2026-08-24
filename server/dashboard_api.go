@@ -307,6 +307,7 @@ func getConfByType(proxyType string) any {
 // Get proxy info.
 type ProxyStatsInfo struct {
 	Name            string      `json:"name"`
+	Type            string      `json:"type,omitempty"`
 	Conf            interface{} `json:"conf"`
 	ClientVersion   string      `json:"clientVersion,omitempty"`
 	TodayTrafficIn  int64       `json:"todayTrafficIn"`
@@ -380,6 +381,7 @@ func (svr *Service) getProxyStatsByType(proxyType string) (proxyInfos []*ProxySt
 			proxyInfo.Status = "offline"
 		}
 		proxyInfo.Name = ps.Name
+		proxyInfo.Type = ps.Type
 		proxyInfo.TodayTrafficIn = ps.TodayTrafficIn
 		proxyInfo.TodayTrafficOut = ps.TodayTrafficOut
 		proxyInfo.CurConns = ps.CurConns
@@ -667,6 +669,7 @@ func (svr *Service) ClientProxies(w http.ResponseWriter, r *http.Request) {
 
 		proxyInfo := ProxyStatsInfo{
 			Name:       name,
+			Type:       baseCfg.Type,
 			User:       ctl.loginMsg.User,
 			RunId:      ctl.loginMsg.RunID,
 			LocalIP:    pxy.GetLocalIP(),
