@@ -154,6 +154,8 @@ func (c *ProxyBaseConfig) MarshalToMsg(m *msg.NewProxy) {
 func (c *ProxyBaseConfig) UnmarshalFromMsg(m *msg.NewProxy) {
 	c.Name = m.ProxyName
 	c.Type = m.ProxyType
+	c.LocalIP = m.LocalIP
+	c.LocalPort = m.LocalPort
 	c.Transport.UseEncryption = m.UseEncryption
 	c.Transport.UseCompression = m.UseCompression
 	if m.BandwidthLimit != "" {

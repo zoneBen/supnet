@@ -27,7 +27,13 @@ export class ClientInfo {
 // 旧 API（GeneralResponse 格式，兼容 dashboard API）
 async function fetchAPI(path, options = {}) {
   const baseURL = '/api';
-  const url = `${baseURL}${path}`;
+  const method = (options.method || 'GET').toUpperCase();
+  let url = `${baseURL}${path}`;
+
+  if (method === 'GET') {
+    const sep = url.includes('?') ? '&' : '?';
+    url += `${sep}_t=${Date.now()}`;
+  }
 
   const token = localStorage.getItem('supnet_token');
   const headers = {
@@ -153,13 +159,13 @@ const clientApiV2 = {
   // 客户端详情
   getClientDetail: async (id) => {
     const res = await request.get(`/clients/${id}`);
-    return res.data;
+    return res;
   },
 
   // 客户端代理列表（分页）
   getClientProxiesV2: async (id, params = {}) => {
     const res = await request.get(`/clients/${id}/proxies`, { params });
-    return res.data;
+    return res;
   },
 
   // 添加代理
@@ -177,7 +183,7 @@ const clientApiV2 = {
   // 系统指标
   getSystemMetrics: async () => {
     const res = await request.get('/system/metrics');
-    return res.data;
+    return res;
   }
 };
 

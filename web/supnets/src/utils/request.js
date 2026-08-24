@@ -11,6 +11,12 @@ request.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    if (config.method === 'get') {
+      if (!config.params) {
+        config.params = {};
+      }
+      config.params._t = Date.now();
+    }
     return config;
   },
   (error) => {

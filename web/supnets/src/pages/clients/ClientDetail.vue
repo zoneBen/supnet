@@ -259,8 +259,8 @@ const formatLastHeartbeat = (ms) => {
 
 const fetchClientDetail = async () => {
   try {
-    const data = await clientApi.getClientDetail(clientId.value);
-    clientInfo.value = data;
+    const res = await clientApi.getClientDetail(clientId.value);
+    clientInfo.value = res.data || {};
   } catch (err) {
     message.error('获取客户端信息失败');
   }
