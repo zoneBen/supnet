@@ -80,12 +80,12 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'name'">
-            <div class="name-cell">
+            <div class="name-cell" @click="goToDetail(record)" style="cursor: pointer">
               <div class="avatar">
                 {{ record.name?.charAt(0)?.toUpperCase() || '?' }}
               </div>
               <div class="name-info">
-                <div class="name-text">{{ record.name }}</div>
+                <div class="name-text client-name-link">{{ record.name }}</div>
                 <div class="name-sub">{{ record.ip }}</div>
               </div>
             </div>
@@ -136,8 +136,8 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space size="small">
-              <a-button type="link" size="small" @click="viewDetail(record)">
-                详情
+              <a-button type="link" size="small" @click="goToDetail(record)">
+                查看详情
               </a-button>
               <a-button type="link" size="small" @click="editMachineAlias(record)" v-if="record.machineCode">
                 编辑别名
@@ -303,6 +303,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
 import { message, Modal } from 'ant-design-vue';
 import {
   ReloadOutlined,
@@ -317,6 +318,8 @@ import { FitAddon } from '@xterm/addon-fit';
 import '@xterm/xterm/css/xterm.css';
 import { clientApi } from '@/api/client';
 import { machineAliasApi } from '@/api/machineAlias';
+
+const router = useRouter();
 
 // 搜索文本
 const searchText = ref('');
@@ -520,7 +523,12 @@ const handleTableChange = (page) => {
   pagination.value.pageSize = page.pageSize;
 };
 
-// 查看详情
+// 查看详情（跳转到详情页）
+const goToDetail = (record) => {
+  router.push(`/clients/${record.id}`);
+};
+
+// 快速预览（抽屉）
 const viewDetail = (record) => {
   selectedClient.value = record;
   detailDrawerVisible.value = true;
@@ -1089,6 +1097,15 @@ onMounted(async () => {
 .name-text {
   font-weight: 500;
   color: var(--text-primary);
+}
+
+.client-name-link {
+  color: var(--primary-500);
+
+  &:hover {
+    color: var(--primary-600);
+    text-decoration: underline;
+  }
 }
 
 .name-sub {
