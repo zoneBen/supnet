@@ -84,10 +84,33 @@ async function fetchAPI(path, options = {}) {
 }
 
 // 获取客户端列表
-export async function getClientList() {
-  const data = await fetchAPI('/clients');
+export async function getClientList(params = {}) {
+  let url = '/clients';
+  const queryParams = new URLSearchParams();
+  if (params.page) queryParams.set('page', params.page);
+  if (params.pageSize) queryParams.set('pageSize', params.pageSize);
+  const qs = queryParams.toString();
+  if (qs) url += '?' + qs;
+
+  const data = await fetchAPI(url);
+
+  // 分页响应格式: { data: [], total: N, page: N, pageSize: N }
+  if (data && !Array.isArray(data) && data.data && Array.isArray(data.data)) {
+    return {
+      data: data.data.map(item => new ClientInfo(item)),
+      total: data.total || 0,
+      page: data.page || 1,
+      pageSize: data.pageSize || 20
+    };
+  }
+
+  // 兼容旧的数组格式
   if (Array.isArray(data)) {
-    return data.map(item => new ClientInfo(item));
+    const list = data.map(item => new ClientInfo(item));
+    if (params.page && params.pageSize) {
+      return { data: list, total: list.length, page: 1, pageSize: list.length };
+    }
+    return list;
   }
   return [];
 }

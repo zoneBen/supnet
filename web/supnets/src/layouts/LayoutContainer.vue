@@ -73,7 +73,7 @@
               </a-tooltip>
               <a-tooltip placement="bottom" :title="`CPU: ${systemMetrics.cpuPercent}%`">
                 <div class="metric-item">
-                  <component :is="CpuOutlined" class="metric-icon cpu" />
+                  <component :is="ThunderboltOutlined" class="metric-icon cpu" />
                   <span class="metric-value">{{ systemMetrics.cpuPercent }}%</span>
                 </div>
               </a-tooltip>
@@ -187,7 +187,7 @@ import {
   TeamOutlined,
   SafetyCertificateOutlined,
   TagsOutlined,
-  CpuOutlined,
+  ThunderboltOutlined,
   FundOutlined,
   DatabaseOutlined,
   DownOutlined,

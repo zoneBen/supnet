@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 	"slices"
@@ -90,6 +91,7 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 
 	// apis
 	subRouter.HandleFunc("/api/serverinfo", svr.apiServerInfo).Methods("GET")
+	subRouter.HandleFunc("/api/system/metrics", svr.apiSystemMetrics).Methods("GET")
 	subRouter.HandleFunc("/api/proxies", svr.apiAllProxies).Methods("GET")
 	subRouter.HandleFunc("/api/proxy/{type}", svr.apiProxyByType).Methods("GET")
 	subRouter.HandleFunc("/api/proxy/{type}/{name}", svr.apiProxyByTypeAndName).Methods("GET")
@@ -528,13 +530,50 @@ func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 		return cmp.Compare(b.ConnectTime, a.ConnectTime)
 	})
 
-	// 返回客户端信息
-	content, err := json.Marshal(clients)
-	if err != nil {
-		log.Errorf("marshal clients error: %v", err)
-		res.Msg = "[]"
+	// 分页参数
+	pageStr := r.URL.Query().Get("page")
+	pageSizeStr := r.URL.Query().Get("pageSize")
+
+	if pageStr != "" && pageSizeStr != "" {
+		page := 1
+		pageSize := 20
+		if p, err := strconv.Atoi(pageStr); err == nil && p > 0 {
+			page = p
+		}
+		if ps, err := strconv.Atoi(pageSizeStr); err == nil && ps > 0 {
+			pageSize = ps
+		}
+		total := len(clients)
+		start := (page - 1) * pageSize
+		end := start + pageSize
+		if start > total {
+			start = total
+		}
+		if end > total {
+			end = total
+		}
+		pagedClients := clients[start:end]
+		paginatedResp := map[string]interface{}{
+			"data":     pagedClients,
+			"total":    total,
+			"page":     page,
+			"pageSize": pageSize,
+		}
+		content, err := json.Marshal(paginatedResp)
+		if err != nil {
+			log.Errorf("marshal clients error: %v", err)
+			res.Msg = "{}"
+		} else {
+			res.Msg = string(content)
+		}
 	} else {
-		res.Msg = string(content)
+		content, err := json.Marshal(clients)
+		if err != nil {
+			log.Errorf("marshal clients error: %v", err)
+			res.Msg = "[]"
+		} else {
+			res.Msg = string(content)
+		}
 	}
 
 	defer func() {

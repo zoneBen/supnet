@@ -1,37 +1,39 @@
 <template>
   <div class="dashboard-page">
-    <!-- 页面标题 -->
+    <!-- 页面头部 -->
     <div class="page-header-section">
       <div class="header-content">
         <div class="header-left">
-          <h1 class="page-title">网络概览</h1>
-          <p class="page-subtitle">实时监控 SupNet 网络状态</p>
+          <h1 class="page-title">概览</h1>
+          <p class="page-subtitle">实时监控连接状态与流量数据</p>
         </div>
         <div class="header-right">
-          <a-space size="large">
-            <a-button type="primary" @click="refreshData" size="large" class="btn-primary">
+          <a-space>
+            <a-tooltip title="自动刷新">
+              <a-switch v-model:checked="autoRefresh" checked-children="开" un-checked-children="关" />
+            </a-tooltip>
+            <a-button @click="refreshData" :loading="loading">
               <template #icon><ReloadOutlined /></template>
-              刷新数据
+              刷新
             </a-button>
-            <a-switch v-model:checked="autoRefresh" checked-children="自动刷新" un-checked-children="关闭刷新" />
           </a-space>
         </div>
       </div>
     </div>
 
-    <!-- KPI 指标卡片 -->
+    <!-- KPI 卡片 -->
     <a-row :gutter="[20, 20]" class="kpi-cards">
-      <a-col :xs="24" :sm="12" :md="6" v-for="stat in statistics" :key="stat.title">
-        <a-card class="stat-card" :class="{ 'stat-card-anomaly': stat.isAnomaly }">
+      <a-col :xs="24" :sm="12" :md="8" v-for="(stat, index) in statistics" :key="index">
+        <a-card class="stat-card" :bordered="false" :class="{ 'stat-card-anomaly': stat.trend < 0 }">
           <div class="stat-content">
-            <div class="stat-icon" :style="{ background: stat.color + '1A' }">
-              <component :is="stat.icon" :style="{ color: stat.color, fontSize: '28px' }" />
+            <div class="stat-icon" :style="{ background: stat.color + '20' }">
+              <component :is="stat.icon" :style="{ color: stat.color, fontSize: '32px' }" />
             </div>
             <div class="stat-info">
               <div class="stat-value">{{ stat.value }}</div>
               <div class="stat-title">{{ stat.title }}</div>
-              <div class="stat-trend" :class="stat.trend > 0 ? 'trend-up' : 'trend-down'" v-if="stat.trend !== undefined">
-                <ArrowUpOutlined v-if="stat.trend > 0" />
+              <div v-if="stat.trend !== undefined" class="stat-trend" :class="stat.trend >= 0 ? 'trend-up' : 'trend-down'">
+                <ArrowUpOutlined v-if="stat.trend >= 0" />
                 <ArrowDownOutlined v-else />
                 <span>{{ Math.abs(stat.trend) }}%</span>
                 <span class="trend-label">较昨日</span>
@@ -46,112 +48,52 @@
     <a-row :gutter="[20, 20]" class="clients-section">
       <a-col :xs="24">
         <a-card class="clients-card" title="在线客户端" :bordered="false">
-          <template #extra>
-            <a-button type="link" @click="goToClients">查看全部</a-button>
-          </template>
           <a-table
             :columns="clientColumns"
-            :data-source="recentClients"
-            :pagination="false"
+            :data-source="clientList"
             :loading="loading"
+            :pagination="{
+              current: clientPage,
+              pageSize: clientPageSize,
+              total: clientTotal,
+              showSizeChanger: true,
+              showQuickJumper: true,
+              showTotal: (total) => `共 ${total} 个客户端`,
+              pageSizeOptions: ['10', '20', '50', '100']
+            }"
+            @change="handleClientPageChange"
             row-key="id"
-            size="middle"
           >
             <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'status'">
-                <a-badge :status="record.status === 'online' ? 'success' : 'default'" :text="record.status === 'online' ? '在线' : '离线'" />
+              <template v-if="column.key === 'name'">
+                <a class="client-name-link" @click="goToClientDetail(record.id)">{{ record.name }}</a>
+              </template>
+              <template v-else-if="column.key === 'ip'">
+                {{ record.ip }}
+              </template>
+              <template v-else-if="column.key === 'status'">
+                <a-badge status="success" text="在线" />
               </template>
               <template v-else-if="column.key === 'traffic'">
                 <div class="traffic-info">
-                  <span class="traffic-up">↑ {{ formatBytes(record.trafficIn) }}</span>
-                  <span class="traffic-down">↓ {{ formatBytes(record.trafficOut) }}</span>
+                  <span class="traffic-up">↑ {{ formatBytes(record.trafficOut || 0) }}</span>
+                  <span class="traffic-down">↓ {{ formatBytes(record.trafficIn || 0) }}</span>
                 </div>
               </template>
               <template v-else-if="column.key === 'connections'">
-                <a-tag color="blue">{{ record.connectionCount || 0 }}</a-tag>
+                {{ record.connectionCount || 0 }}
               </template>
               <template v-else-if="column.key === 'proxyCount'">
-                <a-tag color="cyan">{{ record.proxyCount || 0 }}</a-tag>
+                {{ record.proxyCount || 0 }}
               </template>
               <template v-else-if="column.key === 'machineCode'">
-                <a-tooltip :title="record.machineCode || '-'">
-                  <span style="font-family: monospace; font-size: 12px;">
-                    {{ record.machineCode ? (record.machineCode.length > 16 ? record.machineCode.substring(0, 16) + '...' : record.machineCode) : '-' }}
-                  </span>
-                </a-tooltip>
+                <a-ellipsis :length="16" :tooltip="record.machineCode">{{ record.machineCode }}</a-ellipsis>
               </template>
               <template v-else-if="column.key === 'lastHeartbeat'">
-                <a-tag :color="getHeartbeatColor(record.lastHeartbeatMs)">{{ formatHeartbeatTime(record.lastHeartbeatMs) }}</a-tag>
+                <a-badge :status="getHeartbeatColor(record.lastHeartbeatMs)" :text="formatHeartbeatTime(record.lastHeartbeatMs)" />
               </template>
             </template>
           </a-table>
-          <a-empty v-if="recentClients.length === 0 && !loading" description="暂无在线客户端" />
-        </a-card>
-      </a-col>
-    </a-row>
-
-    <!-- 网络流量图表 -->
-    <a-row :gutter="[20, 20]" class="chart-section">
-      <a-col :xs="24" :lg="16">
-        <a-card class="chart-card" title="流量趋势" :bordered="false">
-          <template #extra>
-            <a-radio-group v-model:value="trendPeriod" size="small">
-              <a-radio-button value="1h">1小时</a-radio-button>
-              <a-radio-button value="6h">6小时</a-radio-button>
-              <a-radio-button value="24h">24小时</a-radio-button>
-            </a-radio-group>
-          </template>
-          <div ref="trendChartRef" class="chart-container"></div>
-        </a-card>
-      </a-col>
-
-      <a-col :xs="24" :lg="8">
-        <a-card class="chart-card" title="节点分布" :bordered="false">
-          <div ref="pieChartRef" class="chart-container"></div>
-        </a-card>
-      </a-col>
-    </a-row>
-
-    <!-- 快捷入口 -->
-    <a-row :gutter="[20, 20]" class="quick-actions">
-      <a-col :xs="24">
-        <a-card class="quick-card" title="快捷操作" :bordered="false">
-          <a-row :gutter="[16, 16]">
-            <a-col :xs="12" :sm="8" :md="4" v-for="action in quickActions" :key="action.title">
-              <div class="quick-action-item" @click="handleQuickAction(action)">
-                <div class="action-icon" :style="{ background: action.color + '1A' }">
-                  <component :is="action.icon" :style="{ color: action.color, fontSize: '32px' }" />
-                </div>
-                <div class="action-title">{{ action.title }}</div>
-              </div>
-            </a-col>
-          </a-row>
-        </a-card>
-      </a-col>
-    </a-row>
-
-    <!-- 系统状态 -->
-    <a-row :gutter="[20, 20]" class="status-section">
-      <a-col :xs="24">
-        <a-card class="status-card" title="系统状态" :bordered="false">
-          <a-space direction="vertical" :size="16" style="width: 100%">
-            <div class="status-item">
-              <span class="status-label">服务器状态</span>
-              <a-tag color="success">运行正常</a-tag>
-            </div>
-            <div class="status-item">
-              <span class="status-label">CPU 使用率</span>
-              <a-progress :percent="systemStatus.cpu" :stroke-color="getStatusColor(systemStatus.cpu)" size="small" style="width: 200px" />
-            </div>
-            <div class="status-item">
-              <span class="status-label">内存使用率</span>
-              <a-progress :percent="systemStatus.memory" :stroke-color="getStatusColor(systemStatus.memory)" size="small" style="width: 200px" />
-            </div>
-            <div class="status-item">
-              <span class="status-label">磁盘使用率</span>
-              <a-progress :percent="systemStatus.disk" :stroke-color="getStatusColor(systemStatus.disk)" size="small" style="width: 200px" />
-            </div>
-          </a-space>
         </a-card>
       </a-col>
     </a-row>
@@ -159,36 +101,22 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   ReloadOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
   UserOutlined,
-  GlobalOutlined,
-  SettingOutlined,
-  ApiOutlined,
-  SafetyOutlined,
-  CloudServerOutlined
+  CloudServerOutlined,
+  ApiOutlined
 } from '@ant-design/icons-vue';
-import * as echarts from 'echarts';
 import { clientApi } from '@/api/client';
 
 const router = useRouter();
 
-// 自动刷新
 const autoRefresh = ref(false);
-const trendPeriod = ref('1h');
 const loading = ref(false);
-
-// 图表 DOM 引用
-const trendChartRef = ref(null);
-const pieChartRef = ref(null);
-
-// 图表实例
-let trendChart = null;
-let pieChart = null;
 
 // KPI 统计数据
 const statistics = ref([
@@ -198,13 +126,6 @@ const statistics = ref([
     trend: 0,
     color: '#10b981',
     icon: UserOutlined
-  },
-  {
-    title: '活跃节点',
-    value: '0',
-    trend: 0,
-    color: '#5579f5',
-    icon: GlobalOutlined
   },
   {
     title: '总流量',
@@ -225,63 +146,51 @@ const statistics = ref([
 const clientColumns = [
   {
     title: '客户端名称',
-    dataIndex: 'name',
-    key: 'name'
+    key: 'name',
+    width: 160
   },
   {
     title: 'IP 地址',
-    dataIndex: 'ip',
-    key: 'ip'
+    key: 'ip',
+    width: 130
   },
   {
     title: '状态',
-    key: 'status'
+    key: 'status',
+    width: 90
   },
   {
     title: '流量',
-    key: 'traffic'
+    key: 'traffic',
+    width: 160
   },
   {
     title: '连接数',
-    key: 'connections'
+    key: 'connections',
+    width: 90
   },
   {
     title: '转发端口数',
-    key: 'proxyCount'
+    key: 'proxyCount',
+    width: 110
   },
   {
     title: '机器码',
     key: 'machineCode',
-    ellipsis: true
+    width: 160
   },
   {
     title: '上次心跳',
-    key: 'lastHeartbeat'
-  },
-  {
-    title: '连接时间',
-    dataIndex: 'connectTime',
-    key: 'connectTime'
+    key: 'lastHeartbeat',
+    width: 140
   }
 ];
 
-// 最近客户端
-const recentClients = ref([]);
-
-// 快捷入口
-const quickActions = ref([
-  { title: '客户端管理', icon: UserOutlined, color: '#5579f5', action: 'clients' },
-  { title: '代理配置', icon: SettingOutlined, color: '#10b981', action: 'proxies' },
-  { title: '网络监控', icon: ApiOutlined, color: '#f59e0b', action: 'monitor' },
-  { title: '安全设置', icon: SafetyOutlined, color: '#ef4444', action: 'security' }
-]);
-
-// 系统状态
-const systemStatus = ref({
-  cpu: 45,
-  memory: 62,
-  disk: 38
-});
+// 客户端列表（分页）
+const clientList = ref([]);
+const clientPage = ref(1);
+const clientPageSize = ref(20);
+const clientTotal = ref(0);
 
 // 字节格式化
 const formatBytes = (bytes) => {
@@ -292,18 +201,17 @@ const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-// 获取心跳时间颜色
+// 获取心跳颜色
 const getHeartbeatColor = (ms) => {
-  if (ms === undefined || ms === null) return 'default';
-  if (ms < 60000) return 'success';  // 1分钟内
-  if (ms < 300000) return 'warning';  // 5分钟内
-  return 'error';  // 超过5分钟
+  if (ms === undefined || ms === null || ms === 0) return 'default';
+  if (ms < 60000) return 'success';
+  if (ms < 300000) return 'warning';
+  return 'error';
 };
 
 // 格式化心跳时间显示
 const formatHeartbeatTime = (ms) => {
-  console.log(ms);
-  if (ms === undefined || ms === null) return '-';
+  if (ms === undefined || ms === null || ms === 0) return '-';
   if (ms < 1000) return ms + 'ms';
   if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
   const minutes = Math.floor(ms / 60000);
@@ -311,185 +219,28 @@ const formatHeartbeatTime = (ms) => {
   return minutes + 'm' + seconds + 's';
 };
 
-// 获取状态颜色
-const getStatusColor = (percent) => {
-  if (percent < 60) return '#10b981';
-  if (percent < 80) return '#f59e0b';
-  return '#ef4444';
-};
-
-// 初始化趋势图
-const initTrendChart = () => {
-  if (!trendChartRef.value) return;
-
-  trendChart = echarts.init(trendChartRef.value);
-
-  const option = {
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      borderColor: '#e5e7eb',
-      textStyle: {
-        color: '#1f2937'
-      }
-    },
-    legend: {
-      data: ['上行流量', '下行流量'],
-      textStyle: {
-        color: '#6b7280'
-      }
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      containLabel: true
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
-      axisLine: {
-        lineStyle: {
-          color: '#e5e7eb'
-        }
-      },
-      axisLabel: {
-        color: '#6b7280'
-      }
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: {
-        show: false
-      },
-      splitLine: {
-        lineStyle: {
-          color: '#f3f4f6'
-        }
-      },
-      axisLabel: {
-        color: '#6b7280'
-      }
-    },
-    series: [
-      {
-        name: '上行流量',
-        type: 'line',
-        smooth: true,
-        data: [120, 132, 101, 134, 90, 230, 210],
-        itemStyle: {
-          color: '#5579f5'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(85, 121, 245, 0.3)' },
-            { offset: 1, color: 'rgba(85, 121, 245, 0.05)' }
-          ])
-        },
-        emphasis: {
-          focus: 'series'
-        }
-      },
-      {
-        name: '下行流量',
-        type: 'line',
-        smooth: true,
-        data: [220, 182, 191, 234, 290, 330, 310],
-        itemStyle: {
-          color: '#10b981'
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(16, 185, 129, 0.3)' },
-            { offset: 1, color: 'rgba(16, 185, 129, 0.05)' }
-          ])
-        },
-        emphasis: {
-          focus: 'series'
-        }
-      }
-    ]
-  };
-
-  trendChart.setOption(option);
-};
-
-// 初始化饼图
-const initPieChart = () => {
-  if (!pieChartRef.value) return;
-
-  pieChart = echarts.init(pieChartRef.value);
-
-  const option = {
-    tooltip: {
-      trigger: 'item',
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      borderColor: '#e5e7eb',
-      textStyle: {
-        color: '#1f2937'
-      }
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left',
-      textStyle: {
-        color: '#6b7280'
-      }
-    },
-    series: [
-      {
-        name: '节点分布',
-        type: 'pie',
-        radius: ['40%', '70%'],
-        avoidLabelOverlap: false,
-        itemStyle: {
-          borderRadius: 10,
-          borderColor: '#fff',
-          borderWidth: 2
-        },
-        label: {
-          show: false,
-          position: 'center'
-        },
-        emphasis: {
-          label: {
-            show: true,
-            fontSize: 20,
-            fontWeight: 'bold',
-            color: '#1f2937'
-          }
-        },
-        labelLine: {
-          show: false
-        },
-        data: [
-          { value: 5, name: '北京', itemStyle: { color: '#5579f5' } },
-          { value: 3, name: '上海', itemStyle: { color: '#10b981' } },
-          { value: 2, name: '广州', itemStyle: { color: '#f59e0b' } },
-          { value: 1, name: '深圳', itemStyle: { color: '#ef4444' } }
-        ]
-      }
-    ]
-  };
-
-  pieChart.setOption(option);
-};
+// 全量客户端数据（用于 KPI 统计 + 客户端分页）
+const allClients = ref([]);
 
 // 刷新数据
 const refreshData = async () => {
   loading.value = true;
   try {
-    const clients = await clientApi.getList();
-    recentClients.value = clients.slice(0, 5);
+    const data = await clientApi.getList();
+    allClients.value = Array.isArray(data) ? data : [];
 
-    // 更新统计数据
-    statistics.value[0].value = clients.length.toString();
-    const totalTraffic = clients.reduce((sum, c) => sum + (c.trafficIn || 0) + (c.trafficOut || 0), 0);
-    statistics.value[2].value = formatBytes(totalTraffic);
-    const totalProxies = clients.reduce((sum, c) => sum + (c.proxyCount || 0), 0);
-    statistics.value[3].value = totalProxies.toString();
-    statistics.value[1].value = '11';
+    // KPI 统计
+    statistics.value[0].value = allClients.value.length.toString();
+    const totalTraffic = allClients.value.reduce((sum, c) => sum + (c.trafficIn || 0) + (c.trafficOut || 0), 0);
+    statistics.value[1].value = formatBytes(totalTraffic);
+    const totalProxies = allClients.value.reduce((sum, c) => sum + (c.proxyCount || 0), 0);
+    statistics.value[2].value = totalProxies.toString();
+
+    // 客户端表格分页（客户端侧分页）
+    clientTotal.value = allClients.value.length;
+    const start = (clientPage.value - 1) * clientPageSize.value;
+    const end = start + clientPageSize.value;
+    clientList.value = allClients.value.slice(start, end);
   } catch (error) {
     console.error('刷新数据失败:', error);
   } finally {
@@ -497,52 +248,30 @@ const refreshData = async () => {
   }
 };
 
-// 跳转到客户端页面
-const goToClients = () => {
-  router.push('/clients');
+const handleClientPageChange = (page, pageSize) => {
+  clientPage.value = page;
+  clientPageSize.value = pageSize;
+  refreshData();
 };
 
-// 处理快捷操作
-const handleQuickAction = (action) => {
-  if (action.action === 'clients') {
-    router.push('/clients');
-  } else if (action.action === 'proxies') {
-    router.push('/proxies');
-  }
+const goToClientDetail = (id) => {
+  router.push(`/clients/${id}`);
 };
 
 let autoRefreshTimer = null;
 
 onMounted(() => {
-  nextTick(() => {
-    initTrendChart();
-    initPieChart();
-  });
-
-  // 加载数据
   refreshData();
 
-  // 监听窗口大小变化，调整图表大小
-  const handleResize = () => {
-    trendChart?.resize();
-    pieChart?.resize();
-  };
-
-  window.addEventListener('resize', handleResize);
-
-  // 自动刷新
   autoRefreshTimer = setInterval(() => {
     if (autoRefresh.value) {
       refreshData();
     }
   }, 30000);
+});
 
-  onUnmounted(() => {
-    window.removeEventListener('resize', handleResize);
-    clearInterval(autoRefreshTimer);
-    trendChart?.dispose();
-    pieChart?.dispose();
-  });
+onUnmounted(() => {
+  clearInterval(autoRefreshTimer);
 });
 </script>
 
@@ -594,18 +323,6 @@ onMounted(() => {
 .header-right {
   display: flex;
   align-items: center;
-}
-
-.btn-primary {
-  background: var(--gradient-primary);
-  border: none;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-
-  &:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-  }
 }
 
 .kpi-cards {
@@ -742,6 +459,17 @@ onMounted(() => {
   }
 }
 
+.client-name-link {
+  color: var(--primary-500);
+  cursor: pointer;
+  font-weight: 500;
+
+  &:hover {
+    color: var(--primary-600);
+    text-decoration: underline;
+  }
+}
+
 .traffic-info {
   display: flex;
   flex-direction: column;
@@ -754,159 +482,6 @@ onMounted(() => {
 
   .traffic-down {
     color: #10b981;
-  }
-}
-
-.chart-section {
-  margin-bottom: 24px;
-}
-
-.chart-card {
-  border-radius: 16px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-  }
-
-  .ant-card-head {
-    border-bottom: 1px solid var(--border-light);
-    padding: 20px 24px;
-
-    .ant-card-head-title {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-  }
-
-  .ant-card-body {
-    padding: 24px;
-  }
-}
-
-.chart-container {
-  width: 100%;
-  height: 320px;
-}
-
-.quick-actions {
-  margin-bottom: 24px;
-}
-
-.quick-card {
-  border-radius: 16px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-  }
-
-  .ant-card-head {
-    border-bottom: 1px solid var(--border-light);
-    padding: 20px 24px;
-
-    .ant-card-head-title {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-  }
-}
-
-.quick-action-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 20px;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  background: var(--bg-primary);
-  border: 1px solid transparent;
-
-  &:hover {
-    background: var(--bg-tertiary);
-    border-color: var(--primary-200);
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-  }
-
-  .action-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 14px;
-    position: relative;
-    overflow: hidden;
-
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
-    }
-  }
-
-  .action-title {
-    font-size: 14px;
-    color: var(--text-primary);
-    font-weight: 500;
-  }
-}
-
-.status-section {
-  margin-bottom: 24px;
-}
-
-.status-card {
-  border-radius: 16px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-  }
-
-  .ant-card-head {
-    border-bottom: 1px solid var(--border-light);
-    padding: 20px 24px;
-
-    .ant-card-head-title {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-  }
-
-  .ant-card-body {
-    padding: 24px;
-  }
-}
-
-.status-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-light);
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  .status-label {
-    font-weight: 500;
-    color: var(--text-secondary);
   }
 }
 
@@ -926,16 +501,6 @@ onMounted(() => {
 
   .stat-value {
     font-size: 20px !important;
-  }
-
-  .chart-container {
-    height: 280px;
-  }
-
-  .status-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
   }
 }
 </style>

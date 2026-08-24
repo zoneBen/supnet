@@ -53,7 +53,7 @@
             @click="openShell"
             :disabled="clientInfo.status !== 'online'"
           >
-            <template #icon><component :is="TerminalOutlined" /></template>
+            <template #icon><component :is="ConsoleSqlOutlined" /></template>
             Shell终端
           </a-button>
           <a-button
@@ -186,7 +186,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
-import { TerminalOutlined, PlusOutlined } from '@ant-design/icons-vue';
+import { ConsoleSqlOutlined, PlusOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import clientApi from '@/api/client';
 
