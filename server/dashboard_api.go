@@ -82,6 +82,9 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	// 端口段管理接口
 	svr.portRangeAPIService.RegisterRoutes(subRouter)
 
+	// 应用管理接口
+	svr.appAPIService.RegisterRoutes(subRouter)
+
 	// 机器码别名接口
 	subRouter.HandleFunc("/machine-aliases", svr.ListMachineAliases).Methods("GET")
 	subRouter.HandleFunc("/machine-aliases", svr.CreateMachineAlias).Methods("POST")

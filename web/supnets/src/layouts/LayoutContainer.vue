@@ -50,6 +50,10 @@
           <component :is="ApartmentOutlined" />
           <span>端口段配置</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('apps:view')" key="/apps" path="/apps">
+          <component :is="AppstoreOutlined" />
+          <span>应用管理</span>
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
@@ -192,6 +196,7 @@ import {
   SafetyCertificateOutlined,
   TagsOutlined,
   ApartmentOutlined,
+  AppstoreOutlined,
   ThunderboltOutlined,
   FundOutlined,
   DatabaseOutlined,

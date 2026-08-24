@@ -21,6 +21,8 @@ func InitDatabase(db *gorm.DB) error {
 		&models.Permission{},
 		&models.RolePermission{},
 		&models.PortRange{},
+		&models.App{},
+		&models.AppPort{},
 	); err != nil {
 		return err
 	}
@@ -85,6 +87,8 @@ func seedPermissions(db *gorm.DB) error {
 		{"machine-aliases:manage", "管理机器码别名", "operation", "machine-aliases", "增删改机器码别名"},
 		{"port-ranges:view", "查看端口段配置", "menu", "port-ranges", "查看端口段配置列表"},
 		{"port-ranges:manage", "管理端口段配置", "operation", "port-ranges", "增删改端口段配置"},
+		{"apps:view", "查看应用管理", "menu", "apps", "查看应用管理列表"},
+		{"apps:manage", "管理应用", "operation", "apps", "增删改应用配置"},
 	}
 
 	for _, p := range permissions {
@@ -166,18 +170,21 @@ func assignRolePermissions(db *gorm.DB) error {
 			"roles:view", "roles:create", "roles:update", "roles:delete",
 			"machine-aliases:view", "machine-aliases:manage",
 			"port-ranges:view", "port-ranges:manage",
+			"apps:view", "apps:manage",
 		},
 		"support": {
 			"dashboard:view",
 			"clients:view", "clients:detail", "clients:shell", "clients:disconnect",
 			"proxies:view", "proxies:manage",
 			"machine-aliases:view", "machine-aliases:manage",
+			"apps:view", "apps:manage",
 		},
 		"on_site": {
 			"dashboard:view",
 			"clients:view", "clients:detail",
 			"proxies:view",
 			"machine-aliases:view",
+			"apps:view",
 		},
 	}
 
@@ -188,26 +195,30 @@ func assignRolePermissions(db *gorm.DB) error {
 			continue
 		}
 
-		var count int64
-		db.Model(&models.RolePermission{}).Where("role_id = ?", role.ID).Count(&count)
-		if count > 0 {
-			continue
-		}
-
+		addedCount := 0
 		for _, permCode := range permCodes {
 			var perm models.Permission
 			if err := db.Where("code = ?", permCode).First(&perm).Error; err != nil {
 				log.Printf("查找权限失败 [%s]: %v", permCode, err)
 				continue
 			}
-			if err := db.Create(&models.RolePermission{
-				RoleID:       role.ID,
-				PermissionID: perm.ID,
-			}).Error; err != nil {
-				log.Printf("分配角色权限失败 [%s -> %s]: %v", roleCode, permCode, err)
+
+			var existing models.RolePermission
+			result := db.Where("role_id = ? AND permission_id = ?", role.ID, perm.ID).First(&existing)
+			if result.Error == gorm.ErrRecordNotFound {
+				if err := db.Create(&models.RolePermission{
+					RoleID:       role.ID,
+					PermissionID: perm.ID,
+				}).Error; err != nil {
+					log.Printf("分配角色权限失败 [%s -> %s]: %v", roleCode, permCode, err)
+				} else {
+					addedCount++
+				}
 			}
 		}
-		log.Printf("分配角色权限完成: %s (%d个权限)", roleCode, len(permCodes))
+		if addedCount > 0 {
+			log.Printf("同步角色权限: %s (新增 %d 个权限)", roleCode, addedCount)
+		}
 	}
 
 	return nil

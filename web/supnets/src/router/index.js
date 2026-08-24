@@ -67,6 +67,12 @@ const routes = [
         name: 'PortRanges',
         component: () => import('@/pages/port-ranges/PortRangeList.vue'),
         meta: { requiresAuth: true, permissions: ['port-ranges:view'] }
+      },
+      {
+        path: 'apps',
+        name: 'Apps',
+        component: () => import('@/pages/apps/AppList.vue'),
+        meta: { requiresAuth: true, permissions: ['apps:view'] }
       }
     ]
   },

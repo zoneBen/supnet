@@ -137,10 +137,10 @@
           <template v-else-if="column.key === 'action'">
             <a-space size="small">
               <a-button type="link" size="small" @click="goToDetail(record)">
-                查看详情
+                详情
               </a-button>
               <a-button type="link" size="small" @click="editMachineAlias(record)" v-if="record.machineCode">
-                编辑别名
+                别名
               </a-button>
               <a-button type="link" size="small" @click="openShell(record)" v-if="record.status === 'online'">
                 Shell

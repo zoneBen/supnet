@@ -71,14 +71,28 @@
     <!-- 代理列表 -->
     <a-card class="proxy-card" title="代理列表">
       <template #extra>
-        <a-button
-          type="primary"
-          v-if="hasManageProxyPermission"
-          @click="openAddProxyModal"
-        >
-          <template #icon><component :is="PlusOutlined" /></template>
-          添加代理
-        </a-button>
+        <a-space size="small">
+          <a-button @click="fetchProxies">
+            <template #icon><component :is="ReloadOutlined" /></template>
+            刷新
+          </a-button>
+          <a-button
+            type="primary"
+            v-if="hasManageAppPermission"
+            @click="openAddAppModal"
+          >
+            <template #icon><component :is="AppstoreOutlined" /></template>
+            添加应用
+          </a-button>
+          <a-button
+            type="primary"
+            v-if="hasManageProxyPermission"
+            @click="openAddProxyModal"
+          >
+            <template #icon><component :is="PlusOutlined" /></template>
+            添加代理
+          </a-button>
+        </a-space>
       </template>
 
       <a-table
@@ -133,6 +147,105 @@
       </a-table>
     </a-card>
 
+    <!-- Shell 终端 -->
+    <ShellTerminal
+      v-model:visible="showShellModal"
+      :client-id="clientId"
+      :title="`Shell - ${clientInfo.name || '客户端'}`"
+      :os="clientInfo.os"
+    />
+
+    <!-- 添加应用弹窗 -->
+    <a-modal
+      v-model:open="showAddAppModal"
+      title="添加应用"
+      :footer="null"
+      width="900px"
+    >
+      <a-form :model="addAppForm" layout="vertical">
+        <a-row :gutter="16">
+          <a-col :span="12">
+            <a-form-item label="选择应用" required>
+              <a-select
+                v-model:value="addAppForm.appId"
+                placeholder="选择要部署的应用"
+                @change="onAppSelect"
+                show-search
+                option-filter-prop="children"
+              >
+                <a-select-option
+                  v-for="app in availableApps"
+                  :key="app.id"
+                  :value="app.id"
+                >
+                  {{ app.name }} ({{ app.code }})
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="本地 IP" required>
+              <a-input v-model:value="addAppForm.localIP" placeholder="本地服务 IP，所有端口共用" />
+            </a-form-item>
+          </a-col>
+        </a-row>
+
+        <a-divider orientation="left">端口配置（可修改）</a-divider>
+
+        <a-table
+          :data-source="addAppForm.ports"
+          :pagination="false"
+          size="small"
+          row-key="id"
+        >
+          <template #bodyCell="{ column, record }">
+            <template v-if="column.key === 'name'">
+              <a-input v-model:value="record.name" size="small" />
+            </template>
+            <template v-else-if="column.key === 'proxyType'">
+              <a-select v-model:value="record.proxyType" size="small" style="width: 100%">
+                <a-select-option value="tcp">TCP</a-select-option>
+                <a-select-option value="udp">UDP</a-select-option>
+                <a-select-option value="http">HTTP</a-select-option>
+                <a-select-option value="https">HTTPS</a-select-option>
+                <a-select-option value="stcp">STCP</a-select-option>
+                <a-select-option value="xtcp">XTCP</a-select-option>
+              </a-select>
+            </template>
+            <template v-else-if="column.key === 'proxyName'">
+              <span class="proxy-name-text">{{ generateAppProxyName(record) }}</span>
+            </template>
+            <template v-else-if="column.key === 'localPort'">
+              <a-input-number v-model:value="record.port" :min="1" :max="65535" size="small" style="width: 100%" />
+            </template>
+            <template v-else-if="column.key === 'remotePort'">
+              <a-input-number v-model:value="record.remotePort" :min="1" :max="65535" size="small" style="width: 100%" />
+            </template>
+            <template v-else-if="column.key === 'description'">
+              <a-input v-model:value="record.description" size="small" />
+            </template>
+          </template>
+          <template #columns>
+            <a-table-column title="端口名称" key="name" width="140" />
+            <a-table-column title="类型" key="proxyType" width="80" />
+            <a-table-column title="代理名称" key="proxyName" width="240" />
+            <a-table-column title="本地端口" key="localPort" width="100" />
+            <a-table-column title="远程端口" key="remotePort" width="100" />
+            <a-table-column title="描述" key="description" />
+          </template>
+        </a-table>
+
+        <a-form-item style="margin-top: 16px">
+          <a-space>
+            <a-button type="primary" @click="handleAddApp" :loading="addAppLoading">
+              确认添加全部
+            </a-button>
+            <a-button @click="showAddAppModal = false">取消</a-button>
+          </a-space>
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
     <!-- 添加代理弹窗 -->
     <a-modal
       v-model:open="showAddProxyModal"
@@ -186,10 +299,12 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
-import { ConsoleSqlOutlined, PlusOutlined } from '@ant-design/icons-vue';
+import { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import clientApi from '@/api/client';
 import portRangeApi from '@/api/portRange';
+import appApi from '@/api/app';
+import ShellTerminal from '@/components/shell/ShellTerminal.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -203,6 +318,15 @@ const proxyPage = ref(1);
 const proxyPageSize = ref(20);
 const proxyTotal = ref(0);
 const showAddProxyModal = ref(false);
+const showShellModal = ref(false);
+const showAddAppModal = ref(false);
+const availableApps = ref([]);
+const addAppLoading = ref(false);
+const addAppForm = ref({
+  appId: '',
+  localIP: '127.0.0.1',
+  ports: []
+});
 const addProxyLoading = ref(false);
 const fetchingRemotePort = ref(false);
 const proxyForm = ref({
@@ -272,6 +396,7 @@ const openAddProxyModal = async () => {
 const hasShellPermission = computed(() => userStore.hasPermission('clients:shell'));
 const hasDisconnectPermission = computed(() => userStore.hasPermission('clients:disconnect'));
 const hasManageProxyPermission = computed(() => userStore.hasPermission('proxies:manage'));
+const hasManageAppPermission = computed(() => userStore.hasPermission('apps:manage') && userStore.hasPermission('proxies:manage'));
 
 const proxyColumns = [
   { title: '代理名称', dataIndex: 'name', key: 'name', width: 180 },
@@ -341,9 +466,9 @@ const fetchProxies = async () => {
   }
 };
 
-const handleProxyPageChange = (page, pageSize) => {
-  proxyPage.value = page;
-  proxyPageSize.value = pageSize;
+const handleProxyPageChange = (pagination) => {
+  proxyPage.value = pagination.current;
+  proxyPageSize.value = pagination.pageSize;
   fetchProxies();
 };
 
@@ -399,9 +524,136 @@ const handleDisconnect = async () => {
   }
 };
 
+// 生成应用代理名称：CODE_hash后8位_补零IP_本地端口
+const generateAppProxyName = (port) => {
+  if (!addAppForm.value.appId || !addAppForm.value.localIP || !port.port) return '-';
+  const selectedApp = availableApps.value.find(a => a.id === addAppForm.value.appId);
+  if (!selectedApp) return '-';
+  const machineCode = clientInfo.value.machineCode || clientInfo.value.runId || clientId.value;
+  const hash = simpleHash(`${machineCode}${addAppForm.value.localIP}${port.proxyType}`);
+  const paddedIP = padIP(addAppForm.value.localIP);
+  return `${selectedApp.code}_${hash}_${paddedIP}_${port.port}`;
+};
+
+const loadAvailableApps = async () => {
+  try {
+    const res = await appApi.listAll();
+    if (res.code === 200) {
+      availableApps.value = res.data || [];
+    }
+  } catch (err) {
+    console.error('加载应用列表失败:', err);
+  }
+};
+
+const openAddAppModal = async () => {
+  addAppForm.value = {
+    appId: '',
+    localIP: '127.0.0.1',
+    ports: []
+  };
+  showAddAppModal.value = true;
+  if (availableApps.value.length === 0) {
+    await loadAvailableApps();
+  }
+};
+
+const onAppSelect = async (appId) => {
+  const app = availableApps.value.find(a => a.id === appId);
+  if (!app) return;
+
+  // 获取完整应用信息（含端口）
+  try {
+    const res = await appApi.get(appId);
+    if (res.code === 200 && res.data) {
+      const appData = res.data;
+      const ports = (appData.ports || []).map((p, idx) => ({
+        id: p.id || `port_${idx}`,
+        name: p.name,
+        description: p.description || '',
+        proxyType: p.proxyType,
+        port: p.port,
+        remotePort: null,
+        sortOrder: p.sortOrder || idx,
+      }));
+      addAppForm.value.ports = ports;
+
+      // 为每个端口自动分配远程端口
+      for (const port of addAppForm.value.ports) {
+        if (['tcp', 'udp'].includes(port.proxyType)) {
+          try {
+            const res = await portRangeApi.getNextAvailablePort(clientId.value);
+            if (res.code === 200 && res.data && res.data.port) {
+              port.remotePort = res.data.port;
+            }
+          } catch (err) {
+            console.error('获取远程端口失败:', err);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    message.error('加载应用详情失败');
+  }
+};
+
+const handleAddApp = async () => {
+  if (!addAppForm.value.appId) {
+    message.error('请选择应用');
+    return;
+  }
+  if (!addAppForm.value.localIP) {
+    message.error('请输入本地 IP');
+    return;
+  }
+  if (addAppForm.value.ports.length === 0) {
+    message.error('没有可添加的端口');
+    return;
+  }
+
+  addAppLoading.value = true;
+  let successCount = 0;
+  let failCount = 0;
+
+  try {
+    for (const port of addAppForm.value.ports) {
+      if (!port.name || !port.port) {
+        failCount++;
+        continue;
+      }
+      try {
+        const proxyData = {
+          name: generateAppProxyName(port),
+          type: port.proxyType,
+          localIP: addAppForm.value.localIP,
+          localPort: port.port,
+          remotePort: port.remotePort,
+          customDomains: [],
+        };
+        await clientApi.addClientProxy(clientId.value, proxyData);
+        successCount++;
+      } catch (err) {
+        failCount++;
+        console.error(`添加端口 ${port.name} 失败:`, err);
+      }
+    }
+
+    if (successCount > 0) {
+      message.success(`成功添加 ${successCount} 个代理${failCount > 0 ? `，失败 ${failCount} 个` : ''}`);
+      showAddAppModal.value = false;
+      fetchProxies();
+    } else {
+      message.error('所有代理添加失败');
+    }
+  } catch (err) {
+    message.error(err.message || '操作失败');
+  } finally {
+    addAppLoading.value = false;
+  }
+};
+
 const openShell = () => {
-  // 复用 ClientList 的 shell 逻辑，这里简化处理
-  message.info('Shell 终端功能开发中');
+  showShellModal.value = true;
 };
 
 const goBack = () => {
@@ -438,5 +690,11 @@ onMounted(() => {
   .ant-card-head {
     min-height: 48px;
   }
+}
+
+.proxy-name-text {
+  font-family: monospace;
+  font-size: 12px;
+  color: #1677ff;
 }
 </style>

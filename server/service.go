@@ -131,6 +131,10 @@ type Service struct {
 	portRangeService   *services.PortRangeService
 	portRangeAPIService *PortRangeAPIService
 
+	// 应用服务
+	appService   *services.AppService
+	appAPIService *AppAPIService
+
 	// 认证 API 服务
 	authAPIService *AuthAPIService
 
@@ -196,6 +200,10 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	portRangeService := services.NewPortRangeService(db)
 	portRangeAPIService := NewPortRangeAPIService(portRangeService)
 
+	// 创建应用服务
+	appService := services.NewAppService(db)
+	appAPIService := NewAppAPIService(appService)
+
 	// 创建认证 API 服务
 	authAPIService := NewAuthAPIService(userService)
 
@@ -223,6 +231,8 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		userAPIService:      userAPIService,
 		portRangeService:    portRangeService,
 		portRangeAPIService: portRangeAPIService,
+		appService:          appService,
+		appAPIService:       appAPIService,
 		authAPIService:      authAPIService,
 	}
 	if webServer != nil {

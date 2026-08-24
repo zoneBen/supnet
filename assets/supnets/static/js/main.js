@@ -1,7 +1,7 @@
 "use strict";
 (self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[792],{
 
-/***/ 9813
+/***/ 2629
 (__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) {
 
 
@@ -27,6 +27,8 @@ var SafetyCertificateOutlined = __webpack_require__(7144);
 var TagsOutlined = __webpack_require__(2403);
 // EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/ApartmentOutlined.js + 1 modules
 var ApartmentOutlined = __webpack_require__(9483);
+// EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/AppstoreOutlined.js + 1 modules
+var AppstoreOutlined = __webpack_require__(6831);
 // EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/MenuUnfoldOutlined.js + 1 modules
 var MenuUnfoldOutlined = __webpack_require__(246);
 // EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/ThunderboltOutlined.js + 1 modules
@@ -397,6 +399,14 @@ var _hoisted_18 = {
                       return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(ApartmentOutlined/* default */.A)))), _cache[12] || (_cache[12] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "端口段配置", -1 /* CACHED */))];
                     }),
                     _: 1 /* STABLE */
+                  })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true), (0,vue_esm_bundler/* unref */.R1)(userStore).hasPermission('apps:view') ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_menu_item, {
+                    key: "/apps",
+                    path: "/apps"
+                  }, {
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                      return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(AppstoreOutlined/* default */.A)))), _cache[13] || (_cache[13] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "应用管理", -1 /* CACHED */))];
+                    }),
+                    _: 1 /* STABLE */
                   })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
                 }),
                 _: 1 /* STABLE */
@@ -421,7 +431,7 @@ var _hoisted_18 = {
                     title: systemStatusTooltip.value
                   }, {
                     "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                      return _toConsumableArray(_cache[13] || (_cache[13] = [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", {
+                      return _toConsumableArray(_cache[14] || (_cache[14] = [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", {
                         "class": "metric-item"
                       }, [(0,vue_esm_bundler/* createElementVNode */.Lk)("span", {
                         "class": "status-dot running"
@@ -470,7 +480,7 @@ var _hoisted_18 = {
                             key: "profile"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(UserOutlined/* default */.A)))), _cache[14] || (_cache[14] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "个人信息", -1 /* CACHED */))];
+                              return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(UserOutlined/* default */.A)))), _cache[15] || (_cache[15] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "个人信息", -1 /* CACHED */))];
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_menu_item, {
@@ -480,7 +490,7 @@ var _hoisted_18 = {
                             })
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(LockOutlined/* default */.A)))), _cache[15] || (_cache[15] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "修改密码", -1 /* CACHED */))];
+                              return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(LockOutlined/* default */.A)))), _cache[16] || (_cache[16] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "修改密码", -1 /* CACHED */))];
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_menu_divider), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_menu_item, {
@@ -488,7 +498,7 @@ var _hoisted_18 = {
                             onClick: handleLogout
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(LogoutOutlined/* default */.A)))), _cache[16] || (_cache[16] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "退出登录", -1 /* CACHED */))];
+                              return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(LogoutOutlined/* default */.A)))), _cache[17] || (_cache[17] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "退出登录", -1 /* CACHED */))];
                             }),
                             _: 1 /* STABLE */
                           })];
@@ -524,11 +534,11 @@ var _hoisted_18 = {
                 "class": "admin-footer"
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_17, [_cache[19] || (_cache[19] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "© 2024 SupNet", -1 /* CACHED */)), (0,vue_esm_bundler/* createElementVNode */.Lk)("span", _hoisted_18, [_cache[18] || (_cache[18] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 系统状态: ", -1 /* CACHED */)), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_tag, {
+                  return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_17, [_cache[20] || (_cache[20] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "© 2024 SupNet", -1 /* CACHED */)), (0,vue_esm_bundler/* createElementVNode */.Lk)("span", _hoisted_18, [_cache[19] || (_cache[19] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 系统状态: ", -1 /* CACHED */)), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_tag, {
                     color: "success"
                   }, {
                     "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                      return _toConsumableArray(_cache[17] || (_cache[17] = [(0,vue_esm_bundler/* createTextVNode */.eW)("运行正常", -1 /* CACHED */)]));
+                      return _toConsumableArray(_cache[18] || (_cache[18] = [(0,vue_esm_bundler/* createTextVNode */.eW)("运行正常", -1 /* CACHED */)]));
                     }),
                     _: 1 /* STABLE */
                   })]), (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "最后更新: " + (0,vue_esm_bundler/* toDisplayString */.v_)(lastUpdateTime.value), 1 /* TEXT */)])];
@@ -607,7 +617,7 @@ var _hoisted_18 = {
                         loading: passwordLoading.value
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[20] || (_cache[20] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认修改 ", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[21] || (_cache[21] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认修改 ", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }, 8 /* PROPS */, ["loading"])];
@@ -646,9 +656,9 @@ var insertStyleElement_default = /*#__PURE__*/__webpack_require__.n(insertStyleE
 // EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleTagTransform.js
 var styleTagTransform = __webpack_require__(1113);
 var styleTagTransform_default = /*#__PURE__*/__webpack_require__.n(styleTagTransform);
-// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/layouts/LayoutContainer.vue?vue&type=style&index=0&id=ee88469a&scoped=true&lang=css
-var LayoutContainervue_type_style_index_0_id_ee88469a_scoped_true_lang_css = __webpack_require__(8334);
-;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/layouts/LayoutContainer.vue?vue&type=style&index=0&id=ee88469a&scoped=true&lang=css
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/layouts/LayoutContainer.vue?vue&type=style&index=0&id=a48a3826&scoped=true&lang=css
+var LayoutContainervue_type_style_index_0_id_a48a3826_scoped_true_lang_css = __webpack_require__(3709);
+;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/layouts/LayoutContainer.vue?vue&type=style&index=0&id=a48a3826&scoped=true&lang=css
 
       
       
@@ -670,14 +680,14 @@ options.setAttributes = (setAttributesWithoutAttributes_default());
 options.domAPI = (styleDomAPI_default());
 options.insertStyleElement = (insertStyleElement_default());
 
-var update = injectStylesIntoStyleTag_default()(LayoutContainervue_type_style_index_0_id_ee88469a_scoped_true_lang_css/* default */.A, options);
+var update = injectStylesIntoStyleTag_default()(LayoutContainervue_type_style_index_0_id_a48a3826_scoped_true_lang_css/* default */.A, options);
 
 
 
 
-       /* harmony default export */ const layouts_LayoutContainervue_type_style_index_0_id_ee88469a_scoped_true_lang_css = (LayoutContainervue_type_style_index_0_id_ee88469a_scoped_true_lang_css/* default */.A && LayoutContainervue_type_style_index_0_id_ee88469a_scoped_true_lang_css/* default */.A.locals ? LayoutContainervue_type_style_index_0_id_ee88469a_scoped_true_lang_css/* default */.A.locals : undefined);
+       /* harmony default export */ const layouts_LayoutContainervue_type_style_index_0_id_a48a3826_scoped_true_lang_css = (LayoutContainervue_type_style_index_0_id_a48a3826_scoped_true_lang_css/* default */.A && LayoutContainervue_type_style_index_0_id_a48a3826_scoped_true_lang_css/* default */.A.locals ? LayoutContainervue_type_style_index_0_id_a48a3826_scoped_true_lang_css/* default */.A.locals : undefined);
 
-;// ./src/layouts/LayoutContainer.vue?vue&type=style&index=0&id=ee88469a&scoped=true&lang=css
+;// ./src/layouts/LayoutContainer.vue?vue&type=style&index=0&id=a48a3826&scoped=true&lang=css
 
 // EXTERNAL MODULE: ./node_modules/vue-loader/dist/exportHelper.js
 var exportHelper = __webpack_require__(6262);
@@ -688,7 +698,7 @@ var exportHelper = __webpack_require__(6262);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(LayoutContainervue_type_script_setup_true_lang_js, [['__scopeId',"data-v-ee88469a"]])
+const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(LayoutContainervue_type_script_setup_true_lang_js, [['__scopeId',"data-v-a48a3826"]])
 
 /* harmony default export */ const LayoutContainer = (__exports__);
 ;// ./node_modules/babel-loader/lib/index.js??clonedRuleSet-1.use!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/layouts/MainLayout.vue?vue&type=script&setup=true&lang=js
@@ -761,7 +771,7 @@ var routes = [{
     path: 'clients',
     name: 'Clients',
     component: function component() {
-      return Promise.all(/* import() */[__webpack_require__.e(580), __webpack_require__.e(615), __webpack_require__.e(637)]).then(__webpack_require__.bind(__webpack_require__, 7637));
+      return Promise.all(/* import() */[__webpack_require__.e(854), __webpack_require__.e(615), __webpack_require__.e(206)]).then(__webpack_require__.bind(__webpack_require__, 5206));
     },
     meta: {
       requiresAuth: true,
@@ -771,7 +781,7 @@ var routes = [{
     path: 'clients/:id',
     name: 'ClientDetail',
     component: function component() {
-      return Promise.all(/* import() */[__webpack_require__.e(615), __webpack_require__.e(212)]).then(__webpack_require__.bind(__webpack_require__, 3212));
+      return Promise.all(/* import() */[__webpack_require__.e(854), __webpack_require__.e(615), __webpack_require__.e(276)]).then(__webpack_require__.bind(__webpack_require__, 3276));
     },
     meta: {
       requiresAuth: true,
@@ -826,6 +836,16 @@ var routes = [{
     meta: {
       requiresAuth: true,
       permissions: ['port-ranges:view']
+    }
+  }, {
+    path: 'apps',
+    name: 'Apps',
+    component: function component() {
+      return __webpack_require__.e(/* import() */ 609).then(__webpack_require__.bind(__webpack_require__, 3609));
+    },
+    meta: {
+      requiresAuth: true,
+      permissions: ['apps:view']
     }
   }]
 }, {
@@ -1270,7 +1290,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 
 /***/ },
 
-/***/ 8334
+/***/ 3709
 (module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -1286,26 +1306,26 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, `
-.admin-layout[data-v-ee88469a] {
+.admin-layout[data-v-a48a3826] {
   height: 100vh;
   width: 100vw;
   display: flex;
   overflow: hidden;
 }
 .admin-sidebar {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   flex: 0 0 auto;
   }
-.ant-layout-sider-children[data-v-ee88469a] {
+.ant-layout-sider-children[data-v-a48a3826] {
     display: flex;
     flex-direction: column;
     height: 100%;
 }
 }
 .logo {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   height: 64px;
   display: flex;
   align-items: center;
@@ -1315,7 +1335,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   padding: 0 20px;
   }
 .logo-link {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
     color: #fff;
     font-size: 18px;
     font-weight: 600;
@@ -1325,13 +1345,13 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
     justify-content: center;
     gap: 12px;
     }
-.logo-text[data-v-ee88469a] {
+.logo-text[data-v-a48a3826] {
       background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
 }
-.logo-icon[data-v-ee88469a] {
+.logo-icon[data-v-a48a3826] {
       font-size: 24px;
       font-weight: 700;
       background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
@@ -1341,25 +1361,25 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 }
 }
 .admin-menu {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   flex: 1;
   border-right: none;
   overflow-y: auto;
   background: transparent;
   }
 .ant-menu-item {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
     margin: 4px 8px;
     border-radius: 8px;
     color: rgba(255, 255, 255, 0.6);
     border: 1px solid transparent;
     }
-&[data-v-ee88469a]:hover {
+&[data-v-a48a3826]:hover {
       color: #fff;
       background: rgba(255, 255, 255, 0.08);
       border-color: rgba(255, 255, 255, 0.1);
 }
-&.ant-menu-item-selected[data-v-ee88469a] {
+&.ant-menu-item-selected[data-v-a48a3826] {
       background: linear-gradient(135deg, rgba(85, 121, 245, 0.2) 0%, rgba(61, 91, 224, 0.1) 100%);
       border-color: #1890ff;
       color: #60a5fa;
@@ -1367,7 +1387,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 }
 }
 }
-.main-layout[data-v-ee88469a] {
+.main-layout[data-v-a48a3826] {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1375,7 +1395,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   height: 100vh;
   overflow: hidden;
 }
-.admin-header[data-v-ee88469a] {
+.admin-header[data-v-a48a3826] {
   background: #fff;
   height: 64px;
   padding: 0 24px;
@@ -1385,32 +1405,32 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   flex-shrink: 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
-.header-content[data-v-ee88469a] {
+.header-content[data-v-a48a3826] {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.header-left[data-v-ee88469a],
-.header-right[data-v-ee88469a] {
+.header-left[data-v-a48a3826],
+.header-right[data-v-a48a3826] {
   display: flex;
   align-items: center;
   gap: 20px;
 }
 .header-icon {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   color: rgba(0, 0, 0, 0.65);
   font-size: 18px;
   border-radius: 8px;
   transition: all 0.3s;
   }
-&[data-v-ee88469a]:hover {
+&[data-v-a48a3826]:hover {
     color: #1890ff;
     background: rgba(0, 0, 0, 0.04);
 }
 }
-.system-metrics[data-v-ee88469a] {
+.system-metrics[data-v-a48a3826] {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1418,45 +1438,45 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   border-right: 1px solid rgba(0, 0, 0, 0.08);
   height: 32px;
 }
-.metric-item[data-v-ee88469a] {
+.metric-item[data-v-a48a3826] {
   display: flex;
   align-items: center;
   gap: 4px;
   cursor: default;
 }
-.status-dot[data-v-ee88469a] {
+.status-dot[data-v-a48a3826] {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: #52c41a;
   box-shadow: 0 0 6px rgba(82, 196, 26, 0.6);
-  animation: pulse-ee88469a 2s infinite;
+  animation: pulse-a48a3826 2s infinite;
 }
-@keyframes pulse-ee88469a {
+@keyframes pulse-a48a3826 {
 0%, 100% { opacity: 1;
 }
 50% { opacity: 0.6;
 }
 }
 .metric-icon {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   font-size: 14px;
   }
-&.cpu[data-v-ee88469a] { color: #1890ff;
+&.cpu[data-v-a48a3826] { color: #1890ff;
 }
-&.memory[data-v-ee88469a] { color: #52c41a;
+&.memory[data-v-a48a3826] { color: #52c41a;
 }
-&.disk[data-v-ee88469a] { color: #faad14;
+&.disk[data-v-a48a3826] { color: #faad14;
 }
 }
-.metric-value[data-v-ee88469a] {
+.metric-value[data-v-a48a3826] {
   font-size: 13px;
   font-weight: 500;
   color: rgba(0, 0, 0, 0.75);
   min-width: 32px;
 }
 .user-info {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1465,38 +1485,38 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   border-radius: 8px;
   transition: all 0.3s;
   }
-&[data-v-ee88469a]:hover {
+&[data-v-a48a3826]:hover {
     background: rgba(0, 0, 0, 0.04);
 }
 }
-.user-avatar[data-v-ee88469a] {
+.user-avatar[data-v-a48a3826] {
   background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
 }
-.user-name[data-v-ee88469a] {
+.user-name[data-v-a48a3826] {
   font-size: 14px;
   color: rgba(0, 0, 0, 0.85);
   font-weight: 500;
 }
-.dropdown-icon[data-v-ee88469a] {
+.dropdown-icon[data-v-a48a3826] {
   font-size: 12px;
   color: rgba(0, 0, 0, 0.45);
 }
-.user-dropdown-menu[data-v-ee88469a] {
+.user-dropdown-menu[data-v-a48a3826] {
   min-width: 160px;
 }
-.admin-content[data-v-ee88469a] {
+.admin-content[data-v-a48a3826] {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   background: #f0f2f5;
   padding: 0;
 }
-.content-wrapper[data-v-ee88469a] {
+.content-wrapper[data-v-a48a3826] {
   width: 100%;
   min-height: 100%;
   padding: 24px;
 }
-.admin-footer[data-v-ee88469a] {
+.admin-footer[data-v-a48a3826] {
   background: #fff;
   height: 48px;
   padding: 0 24px;
@@ -1507,7 +1527,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
 .footer-content {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   width: 100%;
   height: 100%;
   display: flex;
@@ -1516,14 +1536,14 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   font-size: 12px;
   color: rgba(0, 0, 0, 0.45);
   }
-.footer-info[data-v-ee88469a] {
+.footer-info[data-v-a48a3826] {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 }
 .sidebar-trigger {
-&[data-v-ee88469a] {
+&[data-v-a48a3826] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1533,12 +1553,12 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   border-radius: 8px;
   transition: all 0.3s;
   }
-&[data-v-ee88469a]:hover {
+&[data-v-a48a3826]:hover {
     color: #1890ff;
     background: rgba(0, 0, 0, 0.04);
 }
 }
-`, "",{"version":3,"sources":["webpack://./src/layouts/LayoutContainer.vue","<no source>"],"names":[],"mappings":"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","sourcesContent":["<template>\n  <a-layout class=\"admin-layout\">\n    <!-- 侧边栏 -->\n    <a-layout-sider\n      v-model:collapsed=\"collapsed\"\n      :width=\"240\"\n      :breakpoint=\"isMobile ? 'xs' : false\"\n      class=\"admin-sidebar\"\n      :trigger=\"null\"\n    >\n      <div class=\"logo\">\n        <a href=\"#\" class=\"logo-link\" @click.prevent=\"goDashboard\">\n          <span class=\"logo-text\" v-if=\"!collapsed\">SupNet 管理后台</span>\n          <span class=\"logo-icon\" v-else>SN</span>\n        </a>\n      </div>\n\n      <a-menu\n        mode=\"inline\"\n        theme=\"dark\"\n        :selected-keys=\"selectedKeys\"\n        class=\"admin-menu\"\n        @select=\"handleSelect\"\n      >\n        <a-menu-item v-if=\"userStore.hasPermission('dashboard:view')\" key=\"/dashboard\" path=\"/dashboard\">\n          <component :is=\"DashboardOutlined\" />\n          <span>概览</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('clients:view')\" key=\"/clients\" path=\"/clients\">\n          <component :is=\"UserOutlined\" />\n          <span>在线客户端</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('proxies:view')\" key=\"/proxies\" path=\"/proxies\">\n          <component :is=\"SettingOutlined\" />\n          <span>代理管理</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('users:view')\" key=\"/users\" path=\"/users\">\n          <component :is=\"TeamOutlined\" />\n          <span>用户管理</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('roles:view')\" key=\"/roles\" path=\"/roles\">\n          <component :is=\"SafetyCertificateOutlined\" />\n          <span>角色管理</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('machine-aliases:view')\" key=\"/machine-aliases\" path=\"/machine-aliases\">\n          <component :is=\"TagsOutlined\" />\n          <span>机器码别名</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('port-ranges:view')\" key=\"/port-ranges\" path=\"/port-ranges\">\n          <component :is=\"ApartmentOutlined\" />\n          <span>端口段配置</span>\n        </a-menu-item>\n      </a-menu>\n    </a-layout-sider>\n\n    <!-- 主内容区 -->\n    <a-layout class=\"main-layout\">\n      <!-- 顶部导航栏 -->\n      <a-layout-header class=\"admin-header\">\n        <div class=\"header-content\">\n          <div class=\"header-left\">\n            <a-button\n              type=\"text\"\n              @click=\"toggleCollapse\"\n              class=\"sidebar-trigger\"\n              :icon=\"h(MenuUnfoldOutlined)\"\n            />\n          </div>\n\n          <div class=\"header-right\">\n            <!-- 系统状态指标 -->\n            <div class=\"system-metrics\">\n              <a-tooltip placement=\"bottom\" :title=\"systemStatusTooltip\">\n                <div class=\"metric-item\">\n                  <span class=\"status-dot running\"></span>\n                </div>\n              </a-tooltip>\n              <a-tooltip placement=\"bottom\" :title=\"`CPU: ${systemMetrics.cpuPercent}%`\">\n                <div class=\"metric-item\">\n                  <component :is=\"ThunderboltOutlined\" class=\"metric-icon cpu\" />\n                  <span class=\"metric-value\">{{ systemMetrics.cpuPercent }}%</span>\n                </div>\n              </a-tooltip>\n              <a-tooltip placement=\"bottom\" :title=\"`内存: ${formatBytes(systemMetrics.memoryUsed)} / ${formatBytes(systemMetrics.memoryTotal)}`\">\n                <div class=\"metric-item\">\n                  <component :is=\"FundOutlined\" class=\"metric-icon memory\" />\n                  <span class=\"metric-value\">{{ systemMetrics.memoryPercent }}%</span>\n                </div>\n              </a-tooltip>\n              <a-tooltip placement=\"bottom\" :title=\"`磁盘: ${formatBytes(systemMetrics.diskUsed)} / ${formatBytes(systemMetrics.diskTotal)}`\">\n                <div class=\"metric-item\">\n                  <component :is=\"DatabaseOutlined\" class=\"metric-icon disk\" />\n                  <span class=\"metric-value\">{{ systemMetrics.diskPercent }}%</span>\n                </div>\n              </a-tooltip>\n            </div>\n\n            <!-- 用户下拉菜单 -->\n            <a-dropdown :trigger=\"['click']\">\n              <div class=\"user-info\">\n                <a-avatar class=\"user-avatar\" :size=\"32\">\n                  {{ avatarText }}\n                </a-avatar>\n                <span class=\"user-name\">{{ userStore.realName }}</span>\n                <component :is=\"DownOutlined\" class=\"dropdown-icon\" />\n              </div>\n              <template #overlay>\n                <a-menu class=\"user-dropdown-menu\">\n                  <a-menu-item key=\"profile\">\n                    <component :is=\"UserOutlined\" />\n                    <span>个人信息</span>\n                  </a-menu-item>\n                  <a-menu-item key=\"password\" @click=\"showPasswordModal = true\">\n                    <component :is=\"LockOutlined\" />\n                    <span>修改密码</span>\n                  </a-menu-item>\n                  <a-menu-divider />\n                  <a-menu-item key=\"logout\" @click=\"handleLogout\">\n                    <component :is=\"LogoutOutlined\" />\n                    <span>退出登录</span>\n                  </a-menu-item>\n                </a-menu>\n              </template>\n            </a-dropdown>\n          </div>\n        </div>\n      </a-layout-header>\n\n      <!-- 页面内容 -->\n      <a-layout-content class=\"admin-content\">\n        <div class=\"content-wrapper\">\n          <slot></slot>\n        </div>\n      </a-layout-content>\n\n      <!-- 底部状态栏 -->\n      <a-layout-footer class=\"admin-footer\">\n        <div class=\"footer-content\">\n          <span>© 2024 SupNet</span>\n          <span class=\"footer-info\">\n            系统状态: <a-tag color=\"success\">运行正常</a-tag>\n          </span>\n          <span>最后更新: {{ lastUpdateTime }}</span>\n        </div>\n      </a-layout-footer>\n    </a-layout>\n\n    <!-- 修改密码弹窗 -->\n    <a-modal\n      v-model:open=\"showPasswordModal\"\n      title=\"修改密码\"\n      :footer=\"null\"\n      width=\"420px\"\n    >\n      <a-form\n        :model=\"passwordForm\"\n        :rules=\"passwordRules\"\n        layout=\"vertical\"\n        @finish=\"handleChangePassword\"\n        ref=\"passwordFormRef\"\n      >\n        <a-form-item label=\"旧密码\" name=\"oldPassword\">\n          <a-input-password v-model:value=\"passwordForm.oldPassword\" placeholder=\"请输入旧密码\" />\n        </a-form-item>\n        <a-form-item label=\"新密码\" name=\"newPassword\">\n          <a-input-password v-model:value=\"passwordForm.newPassword\" placeholder=\"请输入新密码（至少6位）\" />\n        </a-form-item>\n        <a-form-item label=\"确认密码\" name=\"confirmPassword\">\n          <a-input-password v-model:value=\"passwordForm.confirmPassword\" placeholder=\"请再次输入新密码\" />\n        </a-form-item>\n        <a-form-item>\n          <a-button type=\"primary\" html-type=\"submit\" block :loading=\"passwordLoading\">\n            确认修改\n          </a-button>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n  </a-layout>\n</template>\n\n<script setup>\nimport { ref, h, onMounted, onUnmounted, computed } from 'vue';\nimport { useRouter, useRoute } from 'vue-router';\nimport { message } from 'ant-design-vue';\nimport {\n  MenuFoldOutlined,\n  MenuUnfoldOutlined,\n  DashboardOutlined,\n  UserOutlined,\n  SettingOutlined,\n  TeamOutlined,\n  SafetyCertificateOutlined,\n  TagsOutlined,\n  ApartmentOutlined,\n  ThunderboltOutlined,\n  FundOutlined,\n  DatabaseOutlined,\n  DownOutlined,\n  LockOutlined,\n  LogoutOutlined\n} from '@ant-design/icons-vue';\nimport { useUserStore } from '@/stores/user';\nimport request from '@/utils/request';\n\nconst router = useRouter();\nconst route = useRoute();\nconst userStore = useUserStore();\n\nconst collapsed = ref(false);\nconst selectedKeys = ref([route.path]);\nconst lastUpdateTime = ref('');\nconst isMobile = ref(false);\nconst showPasswordModal = ref(false);\nconst passwordLoading = ref(false);\nconst passwordFormRef = ref(null);\n\nconst systemMetrics = ref({\n  cpuPercent: 0,\n  memoryPercent: 0,\n  memoryUsed: 0,\n  memoryTotal: 0,\n  diskPercent: 0,\n  diskUsed: 0,\n  diskTotal: 0,\n  status: 'running'\n});\n\nconst passwordForm = ref({\n  oldPassword: '',\n  newPassword: '',\n  confirmPassword: ''\n});\n\nconst passwordRules = {\n  oldPassword: [{ required: true, message: '请输入旧密码', trigger: 'blur' }],\n  newPassword: [\n    { required: true, message: '请输入新密码', trigger: 'blur' },\n    { min: 6, message: '密码长度至少6位', trigger: 'blur' }\n  ],\n  confirmPassword: [\n    { required: true, message: '请确认新密码', trigger: 'blur' },\n    {\n      validator: (rule, value) => {\n        if (value !== passwordForm.value.newPassword) {\n          return Promise.reject('两次输入的密码不一致');\n        }\n        return Promise.resolve();\n      },\n      trigger: 'blur'\n    }\n  ]\n};\n\nconst avatarText = computed(() => {\n  const name = userStore.realName;\n  return name ? name.charAt(0).toUpperCase() : 'U';\n});\n\nconst systemStatusTooltip = computed(() => '系统运行中');\n\nconst handleSelect = (info) => {\n  selectedKeys.value = [info.key];\n  const menuPath = info.key;\n  if (menuPath) {\n    router.push(menuPath);\n  }\n};\n\nconst toggleCollapse = () => {\n  collapsed.value = !collapsed.value;\n};\n\nconst goDashboard = () => {\n  router.push('/dashboard');\n};\n\nconst updateTime = () => {\n  const now = new Date();\n  lastUpdateTime.value = now.toLocaleString();\n};\n\nconst fetchSystemMetrics = async () => {\n  try {\n    const res = await request.get('/system/metrics');\n    systemMetrics.value = res.data;\n  } catch (err) {\n    // silent fail\n  }\n};\n\nconst formatBytes = (bytes) => {\n  if (!bytes) return '0 B';\n  const k = 1024;\n  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];\n  const i = Math.floor(Math.log(bytes) / Math.log(k));\n  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];\n};\n\nconst handleLogout = () => {\n  userStore.logout();\n  router.push('/login');\n};\n\nconst handleChangePassword = async () => {\n  try {\n    passwordLoading.value = true;\n    await request.put('/auth/password', {\n      oldPassword: passwordForm.value.oldPassword,\n      newPassword: passwordForm.value.newPassword\n    });\n    message.success('密码修改成功');\n    showPasswordModal.value = false;\n    passwordForm.value = { oldPassword: '', newPassword: '', confirmPassword: '' };\n  } catch (err) {\n    message.error(err.message || '修改失败');\n  } finally {\n    passwordLoading.value = false;\n  }\n};\n\nlet metricsInterval = null;\nlet timeInterval = null;\n\nonMounted(() => {\n  updateTime();\n  fetchSystemMetrics();\n  timeInterval = setInterval(updateTime, 60000);\n  metricsInterval = setInterval(fetchSystemMetrics, 10000);\n\n  const handleResize = () => {\n    isMobile.value = window.innerWidth < 768;\n  };\n  handleResize();\n  window.addEventListener('resize', handleResize);\n\n  selectedKeys.value = [route.path];\n\n  onUnmounted(() => {\n    clearInterval(timeInterval);\n    clearInterval(metricsInterval);\n    window.removeEventListener('resize', handleResize);\n  });\n});\n</script>\n\n<style scoped>\n.admin-layout {\n  height: 100vh;\n  width: 100vw;\n  display: flex;\n  overflow: hidden;\n}\n\n.admin-sidebar {\n  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);\n  border-right: 1px solid rgba(255, 255, 255, 0.1);\n  flex: 0 0 auto;\n\n  .ant-layout-sider-children {\n    display: flex;\n    flex-direction: column;\n    height: 100%;\n  }\n}\n\n.logo {\n  height: 64px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(255, 255, 255, 0.05);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.1);\n  padding: 0 20px;\n\n  .logo-link {\n    color: #fff;\n    font-size: 18px;\n    font-weight: 600;\n    text-decoration: none;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 12px;\n\n    .logo-text {\n      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);\n      -webkit-background-clip: text;\n      -webkit-text-fill-color: transparent;\n      background-clip: text;\n    }\n\n    .logo-icon {\n      font-size: 24px;\n      font-weight: 700;\n      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);\n      -webkit-background-clip: text;\n      -webkit-text-fill-color: transparent;\n    }\n  }\n}\n\n.admin-menu {\n  flex: 1;\n  border-right: none;\n  overflow-y: auto;\n  background: transparent;\n\n  .ant-menu-item {\n    margin: 4px 8px;\n    border-radius: 8px;\n    color: rgba(255, 255, 255, 0.6);\n    border: 1px solid transparent;\n\n    &:hover {\n      color: #fff;\n      background: rgba(255, 255, 255, 0.08);\n      border-color: rgba(255, 255, 255, 0.1);\n    }\n\n    &.ant-menu-item-selected {\n      background: linear-gradient(135deg, rgba(85, 121, 245, 0.2) 0%, rgba(61, 91, 224, 0.1) 100%);\n      border-color: #1890ff;\n      color: #60a5fa;\n      font-weight: 500;\n    }\n  }\n}\n\n.main-layout {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  height: 100vh;\n  overflow: hidden;\n}\n\n.admin-header {\n  background: #fff;\n  height: 64px;\n  padding: 0 24px;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  flex-shrink: 0;\n  border-bottom: 1px solid rgba(0, 0, 0, 0.06);\n}\n\n.header-content {\n  width: 100%;\n  height: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.header-left,\n.header-right {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n}\n\n.header-icon {\n  color: rgba(0, 0, 0, 0.65);\n  font-size: 18px;\n  border-radius: 8px;\n  transition: all 0.3s;\n\n  &:hover {\n    color: #1890ff;\n    background: rgba(0, 0, 0, 0.04);\n  }\n}\n\n.system-metrics {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 0 20px;\n  border-right: 1px solid rgba(0, 0, 0, 0.08);\n  height: 32px;\n}\n\n.metric-item {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.status-dot {\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: #52c41a;\n  box-shadow: 0 0 6px rgba(82, 196, 26, 0.6);\n  animation: pulse 2s infinite;\n}\n\n@keyframes pulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.6; }\n}\n\n.metric-icon {\n  font-size: 14px;\n\n  &.cpu { color: #1890ff; }\n  &.memory { color: #52c41a; }\n  &.disk { color: #faad14; }\n}\n\n.metric-value {\n  font-size: 13px;\n  font-weight: 500;\n  color: rgba(0, 0, 0, 0.75);\n  min-width: 32px;\n}\n\n.user-info {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  padding: 4px 8px;\n  border-radius: 8px;\n  transition: all 0.3s;\n\n  &:hover {\n    background: rgba(0, 0, 0, 0.04);\n  }\n}\n\n.user-avatar {\n  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);\n}\n\n.user-name {\n  font-size: 14px;\n  color: rgba(0, 0, 0, 0.85);\n  font-weight: 500;\n}\n\n.dropdown-icon {\n  font-size: 12px;\n  color: rgba(0, 0, 0, 0.45);\n}\n\n.user-dropdown-menu {\n  min-width: 160px;\n}\n\n.admin-content {\n  flex: 1;\n  overflow-y: auto;\n  overflow-x: hidden;\n  background: #f0f2f5;\n  padding: 0;\n}\n\n.content-wrapper {\n  width: 100%;\n  min-height: 100%;\n  padding: 24px;\n}\n\n.admin-footer {\n  background: #fff;\n  height: 48px;\n  padding: 0 24px;\n  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  flex-shrink: 0;\n  border-top: 1px solid rgba(0, 0, 0, 0.06);\n}\n\n.footer-content {\n  width: 100%;\n  height: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  font-size: 12px;\n  color: rgba(0, 0, 0, 0.45);\n\n  .footer-info {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n  }\n}\n\n.sidebar-trigger {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  color: rgba(0, 0, 0, 0.65);\n  border-radius: 8px;\n  transition: all 0.3s;\n\n  &:hover {\n    color: #1890ff;\n    background: rgba(0, 0, 0, 0.04);\n  }\n}\n</style>\n",null],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./src/layouts/LayoutContainer.vue","<no source>"],"names":[],"mappings":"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","sourcesContent":["<template>\n  <a-layout class=\"admin-layout\">\n    <!-- 侧边栏 -->\n    <a-layout-sider\n      v-model:collapsed=\"collapsed\"\n      :width=\"240\"\n      :breakpoint=\"isMobile ? 'xs' : false\"\n      class=\"admin-sidebar\"\n      :trigger=\"null\"\n    >\n      <div class=\"logo\">\n        <a href=\"#\" class=\"logo-link\" @click.prevent=\"goDashboard\">\n          <span class=\"logo-text\" v-if=\"!collapsed\">SupNet 管理后台</span>\n          <span class=\"logo-icon\" v-else>SN</span>\n        </a>\n      </div>\n\n      <a-menu\n        mode=\"inline\"\n        theme=\"dark\"\n        :selected-keys=\"selectedKeys\"\n        class=\"admin-menu\"\n        @select=\"handleSelect\"\n      >\n        <a-menu-item v-if=\"userStore.hasPermission('dashboard:view')\" key=\"/dashboard\" path=\"/dashboard\">\n          <component :is=\"DashboardOutlined\" />\n          <span>概览</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('clients:view')\" key=\"/clients\" path=\"/clients\">\n          <component :is=\"UserOutlined\" />\n          <span>在线客户端</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('proxies:view')\" key=\"/proxies\" path=\"/proxies\">\n          <component :is=\"SettingOutlined\" />\n          <span>代理管理</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('users:view')\" key=\"/users\" path=\"/users\">\n          <component :is=\"TeamOutlined\" />\n          <span>用户管理</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('roles:view')\" key=\"/roles\" path=\"/roles\">\n          <component :is=\"SafetyCertificateOutlined\" />\n          <span>角色管理</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('machine-aliases:view')\" key=\"/machine-aliases\" path=\"/machine-aliases\">\n          <component :is=\"TagsOutlined\" />\n          <span>机器码别名</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('port-ranges:view')\" key=\"/port-ranges\" path=\"/port-ranges\">\n          <component :is=\"ApartmentOutlined\" />\n          <span>端口段配置</span>\n        </a-menu-item>\n        <a-menu-item v-if=\"userStore.hasPermission('apps:view')\" key=\"/apps\" path=\"/apps\">\n          <component :is=\"AppstoreOutlined\" />\n          <span>应用管理</span>\n        </a-menu-item>\n      </a-menu>\n    </a-layout-sider>\n\n    <!-- 主内容区 -->\n    <a-layout class=\"main-layout\">\n      <!-- 顶部导航栏 -->\n      <a-layout-header class=\"admin-header\">\n        <div class=\"header-content\">\n          <div class=\"header-left\">\n            <a-button\n              type=\"text\"\n              @click=\"toggleCollapse\"\n              class=\"sidebar-trigger\"\n              :icon=\"h(MenuUnfoldOutlined)\"\n            />\n          </div>\n\n          <div class=\"header-right\">\n            <!-- 系统状态指标 -->\n            <div class=\"system-metrics\">\n              <a-tooltip placement=\"bottom\" :title=\"systemStatusTooltip\">\n                <div class=\"metric-item\">\n                  <span class=\"status-dot running\"></span>\n                </div>\n              </a-tooltip>\n              <a-tooltip placement=\"bottom\" :title=\"`CPU: ${systemMetrics.cpuPercent}%`\">\n                <div class=\"metric-item\">\n                  <component :is=\"ThunderboltOutlined\" class=\"metric-icon cpu\" />\n                  <span class=\"metric-value\">{{ systemMetrics.cpuPercent }}%</span>\n                </div>\n              </a-tooltip>\n              <a-tooltip placement=\"bottom\" :title=\"`内存: ${formatBytes(systemMetrics.memoryUsed)} / ${formatBytes(systemMetrics.memoryTotal)}`\">\n                <div class=\"metric-item\">\n                  <component :is=\"FundOutlined\" class=\"metric-icon memory\" />\n                  <span class=\"metric-value\">{{ systemMetrics.memoryPercent }}%</span>\n                </div>\n              </a-tooltip>\n              <a-tooltip placement=\"bottom\" :title=\"`磁盘: ${formatBytes(systemMetrics.diskUsed)} / ${formatBytes(systemMetrics.diskTotal)}`\">\n                <div class=\"metric-item\">\n                  <component :is=\"DatabaseOutlined\" class=\"metric-icon disk\" />\n                  <span class=\"metric-value\">{{ systemMetrics.diskPercent }}%</span>\n                </div>\n              </a-tooltip>\n            </div>\n\n            <!-- 用户下拉菜单 -->\n            <a-dropdown :trigger=\"['click']\">\n              <div class=\"user-info\">\n                <a-avatar class=\"user-avatar\" :size=\"32\">\n                  {{ avatarText }}\n                </a-avatar>\n                <span class=\"user-name\">{{ userStore.realName }}</span>\n                <component :is=\"DownOutlined\" class=\"dropdown-icon\" />\n              </div>\n              <template #overlay>\n                <a-menu class=\"user-dropdown-menu\">\n                  <a-menu-item key=\"profile\">\n                    <component :is=\"UserOutlined\" />\n                    <span>个人信息</span>\n                  </a-menu-item>\n                  <a-menu-item key=\"password\" @click=\"showPasswordModal = true\">\n                    <component :is=\"LockOutlined\" />\n                    <span>修改密码</span>\n                  </a-menu-item>\n                  <a-menu-divider />\n                  <a-menu-item key=\"logout\" @click=\"handleLogout\">\n                    <component :is=\"LogoutOutlined\" />\n                    <span>退出登录</span>\n                  </a-menu-item>\n                </a-menu>\n              </template>\n            </a-dropdown>\n          </div>\n        </div>\n      </a-layout-header>\n\n      <!-- 页面内容 -->\n      <a-layout-content class=\"admin-content\">\n        <div class=\"content-wrapper\">\n          <slot></slot>\n        </div>\n      </a-layout-content>\n\n      <!-- 底部状态栏 -->\n      <a-layout-footer class=\"admin-footer\">\n        <div class=\"footer-content\">\n          <span>© 2024 SupNet</span>\n          <span class=\"footer-info\">\n            系统状态: <a-tag color=\"success\">运行正常</a-tag>\n          </span>\n          <span>最后更新: {{ lastUpdateTime }}</span>\n        </div>\n      </a-layout-footer>\n    </a-layout>\n\n    <!-- 修改密码弹窗 -->\n    <a-modal\n      v-model:open=\"showPasswordModal\"\n      title=\"修改密码\"\n      :footer=\"null\"\n      width=\"420px\"\n    >\n      <a-form\n        :model=\"passwordForm\"\n        :rules=\"passwordRules\"\n        layout=\"vertical\"\n        @finish=\"handleChangePassword\"\n        ref=\"passwordFormRef\"\n      >\n        <a-form-item label=\"旧密码\" name=\"oldPassword\">\n          <a-input-password v-model:value=\"passwordForm.oldPassword\" placeholder=\"请输入旧密码\" />\n        </a-form-item>\n        <a-form-item label=\"新密码\" name=\"newPassword\">\n          <a-input-password v-model:value=\"passwordForm.newPassword\" placeholder=\"请输入新密码（至少6位）\" />\n        </a-form-item>\n        <a-form-item label=\"确认密码\" name=\"confirmPassword\">\n          <a-input-password v-model:value=\"passwordForm.confirmPassword\" placeholder=\"请再次输入新密码\" />\n        </a-form-item>\n        <a-form-item>\n          <a-button type=\"primary\" html-type=\"submit\" block :loading=\"passwordLoading\">\n            确认修改\n          </a-button>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n  </a-layout>\n</template>\n\n<script setup>\nimport { ref, h, onMounted, onUnmounted, computed } from 'vue';\nimport { useRouter, useRoute } from 'vue-router';\nimport { message } from 'ant-design-vue';\nimport {\n  MenuFoldOutlined,\n  MenuUnfoldOutlined,\n  DashboardOutlined,\n  UserOutlined,\n  SettingOutlined,\n  TeamOutlined,\n  SafetyCertificateOutlined,\n  TagsOutlined,\n  ApartmentOutlined,\n  AppstoreOutlined,\n  ThunderboltOutlined,\n  FundOutlined,\n  DatabaseOutlined,\n  DownOutlined,\n  LockOutlined,\n  LogoutOutlined\n} from '@ant-design/icons-vue';\nimport { useUserStore } from '@/stores/user';\nimport request from '@/utils/request';\n\nconst router = useRouter();\nconst route = useRoute();\nconst userStore = useUserStore();\n\nconst collapsed = ref(false);\nconst selectedKeys = ref([route.path]);\nconst lastUpdateTime = ref('');\nconst isMobile = ref(false);\nconst showPasswordModal = ref(false);\nconst passwordLoading = ref(false);\nconst passwordFormRef = ref(null);\n\nconst systemMetrics = ref({\n  cpuPercent: 0,\n  memoryPercent: 0,\n  memoryUsed: 0,\n  memoryTotal: 0,\n  diskPercent: 0,\n  diskUsed: 0,\n  diskTotal: 0,\n  status: 'running'\n});\n\nconst passwordForm = ref({\n  oldPassword: '',\n  newPassword: '',\n  confirmPassword: ''\n});\n\nconst passwordRules = {\n  oldPassword: [{ required: true, message: '请输入旧密码', trigger: 'blur' }],\n  newPassword: [\n    { required: true, message: '请输入新密码', trigger: 'blur' },\n    { min: 6, message: '密码长度至少6位', trigger: 'blur' }\n  ],\n  confirmPassword: [\n    { required: true, message: '请确认新密码', trigger: 'blur' },\n    {\n      validator: (rule, value) => {\n        if (value !== passwordForm.value.newPassword) {\n          return Promise.reject('两次输入的密码不一致');\n        }\n        return Promise.resolve();\n      },\n      trigger: 'blur'\n    }\n  ]\n};\n\nconst avatarText = computed(() => {\n  const name = userStore.realName;\n  return name ? name.charAt(0).toUpperCase() : 'U';\n});\n\nconst systemStatusTooltip = computed(() => '系统运行中');\n\nconst handleSelect = (info) => {\n  selectedKeys.value = [info.key];\n  const menuPath = info.key;\n  if (menuPath) {\n    router.push(menuPath);\n  }\n};\n\nconst toggleCollapse = () => {\n  collapsed.value = !collapsed.value;\n};\n\nconst goDashboard = () => {\n  router.push('/dashboard');\n};\n\nconst updateTime = () => {\n  const now = new Date();\n  lastUpdateTime.value = now.toLocaleString();\n};\n\nconst fetchSystemMetrics = async () => {\n  try {\n    const res = await request.get('/system/metrics');\n    systemMetrics.value = res.data;\n  } catch (err) {\n    // silent fail\n  }\n};\n\nconst formatBytes = (bytes) => {\n  if (!bytes) return '0 B';\n  const k = 1024;\n  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];\n  const i = Math.floor(Math.log(bytes) / Math.log(k));\n  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];\n};\n\nconst handleLogout = () => {\n  userStore.logout();\n  router.push('/login');\n};\n\nconst handleChangePassword = async () => {\n  try {\n    passwordLoading.value = true;\n    await request.put('/auth/password', {\n      oldPassword: passwordForm.value.oldPassword,\n      newPassword: passwordForm.value.newPassword\n    });\n    message.success('密码修改成功');\n    showPasswordModal.value = false;\n    passwordForm.value = { oldPassword: '', newPassword: '', confirmPassword: '' };\n  } catch (err) {\n    message.error(err.message || '修改失败');\n  } finally {\n    passwordLoading.value = false;\n  }\n};\n\nlet metricsInterval = null;\nlet timeInterval = null;\n\nonMounted(() => {\n  updateTime();\n  fetchSystemMetrics();\n  timeInterval = setInterval(updateTime, 60000);\n  metricsInterval = setInterval(fetchSystemMetrics, 10000);\n\n  const handleResize = () => {\n    isMobile.value = window.innerWidth < 768;\n  };\n  handleResize();\n  window.addEventListener('resize', handleResize);\n\n  selectedKeys.value = [route.path];\n\n  onUnmounted(() => {\n    clearInterval(timeInterval);\n    clearInterval(metricsInterval);\n    window.removeEventListener('resize', handleResize);\n  });\n});\n</script>\n\n<style scoped>\n.admin-layout {\n  height: 100vh;\n  width: 100vw;\n  display: flex;\n  overflow: hidden;\n}\n\n.admin-sidebar {\n  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);\n  border-right: 1px solid rgba(255, 255, 255, 0.1);\n  flex: 0 0 auto;\n\n  .ant-layout-sider-children {\n    display: flex;\n    flex-direction: column;\n    height: 100%;\n  }\n}\n\n.logo {\n  height: 64px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(255, 255, 255, 0.05);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.1);\n  padding: 0 20px;\n\n  .logo-link {\n    color: #fff;\n    font-size: 18px;\n    font-weight: 600;\n    text-decoration: none;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    gap: 12px;\n\n    .logo-text {\n      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);\n      -webkit-background-clip: text;\n      -webkit-text-fill-color: transparent;\n      background-clip: text;\n    }\n\n    .logo-icon {\n      font-size: 24px;\n      font-weight: 700;\n      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);\n      -webkit-background-clip: text;\n      -webkit-text-fill-color: transparent;\n    }\n  }\n}\n\n.admin-menu {\n  flex: 1;\n  border-right: none;\n  overflow-y: auto;\n  background: transparent;\n\n  .ant-menu-item {\n    margin: 4px 8px;\n    border-radius: 8px;\n    color: rgba(255, 255, 255, 0.6);\n    border: 1px solid transparent;\n\n    &:hover {\n      color: #fff;\n      background: rgba(255, 255, 255, 0.08);\n      border-color: rgba(255, 255, 255, 0.1);\n    }\n\n    &.ant-menu-item-selected {\n      background: linear-gradient(135deg, rgba(85, 121, 245, 0.2) 0%, rgba(61, 91, 224, 0.1) 100%);\n      border-color: #1890ff;\n      color: #60a5fa;\n      font-weight: 500;\n    }\n  }\n}\n\n.main-layout {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  height: 100vh;\n  overflow: hidden;\n}\n\n.admin-header {\n  background: #fff;\n  height: 64px;\n  padding: 0 24px;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  flex-shrink: 0;\n  border-bottom: 1px solid rgba(0, 0, 0, 0.06);\n}\n\n.header-content {\n  width: 100%;\n  height: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.header-left,\n.header-right {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n}\n\n.header-icon {\n  color: rgba(0, 0, 0, 0.65);\n  font-size: 18px;\n  border-radius: 8px;\n  transition: all 0.3s;\n\n  &:hover {\n    color: #1890ff;\n    background: rgba(0, 0, 0, 0.04);\n  }\n}\n\n.system-metrics {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 0 20px;\n  border-right: 1px solid rgba(0, 0, 0, 0.08);\n  height: 32px;\n}\n\n.metric-item {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  cursor: default;\n}\n\n.status-dot {\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: #52c41a;\n  box-shadow: 0 0 6px rgba(82, 196, 26, 0.6);\n  animation: pulse 2s infinite;\n}\n\n@keyframes pulse {\n  0%, 100% { opacity: 1; }\n  50% { opacity: 0.6; }\n}\n\n.metric-icon {\n  font-size: 14px;\n\n  &.cpu { color: #1890ff; }\n  &.memory { color: #52c41a; }\n  &.disk { color: #faad14; }\n}\n\n.metric-value {\n  font-size: 13px;\n  font-weight: 500;\n  color: rgba(0, 0, 0, 0.75);\n  min-width: 32px;\n}\n\n.user-info {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  padding: 4px 8px;\n  border-radius: 8px;\n  transition: all 0.3s;\n\n  &:hover {\n    background: rgba(0, 0, 0, 0.04);\n  }\n}\n\n.user-avatar {\n  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);\n}\n\n.user-name {\n  font-size: 14px;\n  color: rgba(0, 0, 0, 0.85);\n  font-weight: 500;\n}\n\n.dropdown-icon {\n  font-size: 12px;\n  color: rgba(0, 0, 0, 0.45);\n}\n\n.user-dropdown-menu {\n  min-width: 160px;\n}\n\n.admin-content {\n  flex: 1;\n  overflow-y: auto;\n  overflow-x: hidden;\n  background: #f0f2f5;\n  padding: 0;\n}\n\n.content-wrapper {\n  width: 100%;\n  min-height: 100%;\n  padding: 24px;\n}\n\n.admin-footer {\n  background: #fff;\n  height: 48px;\n  padding: 0 24px;\n  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.06);\n  display: flex;\n  align-items: center;\n  flex-shrink: 0;\n  border-top: 1px solid rgba(0, 0, 0, 0.06);\n}\n\n.footer-content {\n  width: 100%;\n  height: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  font-size: 12px;\n  color: rgba(0, 0, 0, 0.45);\n\n  .footer-info {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n  }\n}\n\n.sidebar-trigger {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  color: rgba(0, 0, 0, 0.65);\n  border-radius: 8px;\n  transition: all 0.3s;\n\n  &:hover {\n    color: #1890ff;\n    background: rgba(0, 0, 0, 0.04);\n  }\n}\n</style>\n",null],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -1736,7 +1756,7 @@ html, body {
 },
 /******/ __webpack_require__ => { // webpackRuntimeModules
 /******/ var __webpack_exec__ = (moduleId) => (__webpack_require__(__webpack_require__.s = moduleId))
-/******/ __webpack_require__.O(0, [789], () => (__webpack_exec__(9813)));
+/******/ __webpack_require__.O(0, [495], () => (__webpack_exec__(2629)));
 /******/ var __webpack_exports__ = __webpack_require__.O();
 /******/ }
 ]);

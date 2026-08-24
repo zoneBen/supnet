@@ -1,4 +1,4 @@
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[789],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[495],{
 
 /***/ 8798
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
@@ -845,6 +845,51 @@ var ApartmentOutlined_ApartmentOutlined = function ApartmentOutlined(props, cont
 ApartmentOutlined_ApartmentOutlined.displayName = 'ApartmentOutlined';
 ApartmentOutlined_ApartmentOutlined.inheritAttrs = false;
 /* harmony default export */ const icons_ApartmentOutlined = (ApartmentOutlined_ApartmentOutlined);
+
+/***/ },
+
+/***/ 6831
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+
+// EXPORTS
+__webpack_require__.d(__webpack_exports__, {
+  A: () => (/* binding */ icons_AppstoreOutlined)
+});
+
+// EXTERNAL MODULE: ./node_modules/vue/dist/vue.esm-bundler.js + 6 modules
+var vue_esm_bundler = __webpack_require__(1425);
+;// ./node_modules/@ant-design/icons-svg/es/asn/AppstoreOutlined.js
+// This icon file is generated automatically.
+var AppstoreOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H212V212h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm-52 268H612V212h200v200zM464 544H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H212V612h200v200zm452-268H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zm-52 268H612V612h200v200z" } }] }, "name": "appstore", "theme": "outlined" };
+/* harmony default export */ const asn_AppstoreOutlined = (AppstoreOutlined);
+
+// EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/components/AntdIcon.js + 6 modules
+var AntdIcon = __webpack_require__(2961);
+;// ./node_modules/@ant-design/icons-vue/es/icons/AppstoreOutlined.js
+
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? Object(arguments[i]) : {}; var ownKeys = Object.keys(source); if (typeof Object.getOwnPropertySymbols === 'function') { ownKeys = ownKeys.concat(Object.getOwnPropertySymbols(source).filter(function (sym) { return Object.getOwnPropertyDescriptor(source, sym).enumerable; })); } ownKeys.forEach(function (key) { _defineProperty(target, key, source[key]); }); } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+// GENERATE BY ./scripts/generate.ts
+// DON NOT EDIT IT MANUALLY
+
+
+
+var AppstoreOutlined_AppstoreOutlined = function AppstoreOutlined(props, context) {
+  var p = _objectSpread({}, props, context.attrs);
+
+  return (0,vue_esm_bundler/* createVNode */.bF)(AntdIcon/* default */.A, _objectSpread({}, p, {
+    "icon": asn_AppstoreOutlined
+  }), null);
+};
+
+AppstoreOutlined_AppstoreOutlined.displayName = 'AppstoreOutlined';
+AppstoreOutlined_AppstoreOutlined.inheritAttrs = false;
+/* harmony default export */ const icons_AppstoreOutlined = (AppstoreOutlined_AppstoreOutlined);
 
 /***/ },
 
@@ -140097,4 +140142,4 @@ function useRoute(_name) {
 /***/ }
 
 }]);
-//# sourceMappingURL=789.js.map
+//# sourceMappingURL=495.js.map
