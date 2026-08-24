@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make file *)",
+      "Bash(rm -rf ./assets/supnets/static/*)",
+      "Bash(cp -rf ./web/supnets/dist/* ./assets/supnets/static/)",
+      "Bash(git commit -m ' *)"
+    ]
+  }
+}
