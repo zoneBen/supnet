@@ -123,11 +123,13 @@
             row-key="id"
             class="ports-table"
           >
-            <template #bodyCell="{ column, record, index }">
-              <template v-if="column.key === 'name'">
+            <a-table-column title="端口名称" key="name" width="160">
+              <template #default="{ record }">
                 <a-input v-model:value="record.name" placeholder="端口名称" size="small" />
               </template>
-              <template v-else-if="column.key === 'proxyType'">
+            </a-table-column>
+            <a-table-column title="代理类型" key="proxyType" width="100">
+              <template #default="{ record }">
                 <a-select v-model:value="record.proxyType" size="small" style="width: 100%">
                   <a-select-option value="tcp">TCP</a-select-option>
                   <a-select-option value="udp">UDP</a-select-option>
@@ -137,29 +139,29 @@
                   <a-select-option value="xtcp">XTCP</a-select-option>
                 </a-select>
               </template>
-              <template v-else-if="column.key === 'port'">
+            </a-table-column>
+            <a-table-column title="本地端口" key="port" width="120">
+              <template #default="{ record }">
                 <a-input-number v-model:value="record.port" :min="1" :max="65535" size="small" style="width: 100%" placeholder="本地端口" />
               </template>
-              <template v-else-if="column.key === 'description'">
+            </a-table-column>
+            <a-table-column title="描述" key="description">
+              <template #default="{ record }">
                 <a-input v-model:value="record.description" placeholder="描述" size="small" />
               </template>
-              <template v-else-if="column.key === 'sortOrder'">
+            </a-table-column>
+            <a-table-column title="排序" key="sortOrder" width="80">
+              <template #default="{ record }">
                 <a-input-number v-model:value="record.sortOrder" :min="0" size="small" style="width: 80px" />
               </template>
-              <template v-else-if="column.key === 'action'">
+            </a-table-column>
+            <a-table-column title="操作" key="action" width="60" v-if="hasManagePermission">
+              <template #default="{ index }">
                 <a-button type="link" danger size="small" @click="removePort(index)">
                   删除
                 </a-button>
               </template>
-            </template>
-            <template #columns>
-              <a-table-column title="端口名称" key="name" width="160" />
-              <a-table-column title="代理类型" key="proxyType" width="100" />
-              <a-table-column title="本地端口" key="port" width="120" />
-              <a-table-column title="描述" key="description" />
-              <a-table-column title="排序" key="sortOrder" width="80" />
-              <a-table-column title="操作" key="action" width="60" v-if="hasManagePermission" />
-            </template>
+            </a-table-column>
           </a-table>
         </div>
       </a-form>
@@ -194,17 +196,14 @@
           size="small"
           row-key="id"
         >
-          <template #bodyCell="{ column, record }">
-            <template v-if="column.key === 'proxyType'">
+          <a-table-column title="名称" dataIndex="name" key="name" />
+          <a-table-column title="类型" key="proxyType" width="80">
+            <template #default="{ record }">
               <a-tag :color="getTypeColor(record.proxyType)">{{ record.proxyType?.toUpperCase() }}</a-tag>
             </template>
-          </template>
-          <template #columns>
-            <a-table-column title="名称" dataIndex="name" key="name" />
-            <a-table-column title="类型" key="proxyType" width="80" />
-            <a-table-column title="本地端口" dataIndex="port" key="port" width="100" />
-            <a-table-column title="描述" dataIndex="description" key="description" />
-          </template>
+          </a-table-column>
+          <a-table-column title="本地端口" dataIndex="port" key="port" width="100" />
+          <a-table-column title="描述" dataIndex="description" key="description" />
         </a-table>
       </div>
     </a-drawer>

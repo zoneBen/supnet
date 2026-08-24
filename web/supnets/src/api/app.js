@@ -1,29 +1,40 @@
 import request from '@/utils/request';
 
-const appApi = {
-  list(params) {
-    return request.get('/apps', { params }).then(res => res.data);
-  },
+export async function listApps(params = {}) {
+  const res = await request.get('/apps', { params });
+  return res;
+}
 
-  listAll() {
-    return request.get('/apps/all').then(res => res.data);
-  },
+export async function listAllApps() {
+  const res = await request.get('/apps/all');
+  return res;
+}
 
-  get(id) {
-    return request.get(`/apps/${id}`).then(res => res.data);
-  },
+export async function getApp(id) {
+  const res = await request.get(`/apps/${id}`);
+  return res;
+}
 
-  create(data) {
-    return request.post('/apps', data).then(res => res.data);
-  },
+export async function createApp(data) {
+  const res = await request.post('/apps', data);
+  return res;
+}
 
-  update(id, data) {
-    return request.put(`/apps/${id}`, data).then(res => res.data);
-  },
+export async function updateApp(id, data) {
+  const res = await request.put(`/apps/${id}`, data);
+  return res;
+}
 
-  delete(id) {
-    return request.delete(`/apps/${id}`).then(res => res.data);
-  }
+export async function deleteApp(id) {
+  const res = await request.delete(`/apps/${id}`);
+  return res;
+}
+
+export default {
+  list: listApps,
+  listAll: listAllApps,
+  get: getApp,
+  create: createApp,
+  update: updateApp,
+  delete: deleteApp,
 };
-
-export default appApi;

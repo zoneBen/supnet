@@ -47,6 +47,7 @@ var ClientInfo = /*#__PURE__*/_createClass(function ClientInfo() {
   this.connectionCount = data.connectionCount || data.ConnectionCount || 0;
   this.machineCode = data.machineCode || data.MachineCode || '';
   this.machineAlias = data.machineAlias || data.MachineAlias || '';
+  this.networkInfo = data.networkInfo || data.NetworkInfo || null;
 });
 
 // 旧 API（GeneralResponse 格式，兼容 dashboard API）

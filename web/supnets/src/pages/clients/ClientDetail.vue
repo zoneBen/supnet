@@ -68,6 +68,55 @@
       </template>
     </a-card>
 
+    <!-- 网络配置 -->
+    <a-card v-if="clientInfo.networkInfo" class="network-card" title="网络配置">
+      <a-collapse v-model:activeKey="activeNetKeys" :bordered="false">
+        <a-collapse-panel key="interfaces" header="网络接口">
+          <a-table
+            :data-source="clientInfo.networkInfo.interfaces || []"
+            :pagination="false"
+            size="small"
+            row-key="name"
+          >
+            <a-table-column title="接口名称" dataIndex="name" key="name" width="140" />
+            <a-table-column title="状态" key="status" width="80">
+              <template #default="{ record }">
+                <a-tag :color="record.flags?.includes('up') ? 'green' : 'default'">
+                  {{ record.flags?.includes('up') ? '启用' : '禁用' }}
+                </a-tag>
+              </template>
+            </a-table-column>
+            <a-table-column title="MTU" dataIndex="mtu" key="mtu" width="80" />
+            <a-table-column title="MAC 地址" dataIndex="hwAddr" key="hwAddr" width="160">
+              <template #default="{ text }">
+                <span style="font-family: monospace; font-size: 12px;">{{ text || '-' }}</span>
+              </template>
+            </a-table-column>
+            <a-table-column title="IP 地址" key="ips">
+              <template #default="{ record }">
+                <div v-if="record.ips && record.ips.length">
+                  <div v-for="(ip, idx) in record.ips" :key="idx" class="ip-row">
+                    <span class="ip-addr">{{ ip }}</span>
+                    <span class="ip-mask" v-if="record.netmasks && record.netmasks[idx]">
+                      / {{ record.netmasks[idx] }}
+                    </span>
+                  </div>
+                </div>
+                <span v-else>-</span>
+              </template>
+            </a-table-column>
+            <a-table-column title="标志" key="flags" width="140">
+              <template #default="{ record }">
+                <a-space size="small" wrap>
+                  <a-tag v-for="flag in record.flags" :key="flag" size="small">{{ flag }}</a-tag>
+                </a-space>
+              </template>
+            </a-table-column>
+          </a-table>
+        </a-collapse-panel>
+      </a-collapse>
+    </a-card>
+
     <!-- 代理列表 -->
     <a-card class="proxy-card" title="代理列表">
       <template #extra>
@@ -76,6 +125,18 @@
             <template #icon><component :is="ReloadOutlined" /></template>
             刷新
           </a-button>
+          <a-popconfirm
+            v-if="hasManageProxyPermission && proxyList.length > 0"
+            title="确认删除该客户端的所有代理？"
+            ok-text="确认"
+            cancel-text="取消"
+            @confirm="handleDeleteAllProxies"
+          >
+            <a-button danger>
+              <template #icon><component :is="DeleteOutlined" /></template>
+              全部删除
+            </a-button>
+          </a-popconfirm>
           <a-button
             type="primary"
             v-if="hasManageAppPermission"
@@ -198,11 +259,13 @@
           size="small"
           row-key="id"
         >
-          <template #bodyCell="{ column, record }">
-            <template v-if="column.key === 'name'">
+          <a-table-column title="端口名称" key="name" width="140">
+            <template #default="{ record }">
               <a-input v-model:value="record.name" size="small" />
             </template>
-            <template v-else-if="column.key === 'proxyType'">
+          </a-table-column>
+          <a-table-column title="类型" key="proxyType" width="80">
+            <template #default="{ record }">
               <a-select v-model:value="record.proxyType" size="small" style="width: 100%">
                 <a-select-option value="tcp">TCP</a-select-option>
                 <a-select-option value="udp">UDP</a-select-option>
@@ -212,27 +275,27 @@
                 <a-select-option value="xtcp">XTCP</a-select-option>
               </a-select>
             </template>
-            <template v-else-if="column.key === 'proxyName'">
+          </a-table-column>
+          <a-table-column title="代理名称" key="proxyName" width="240">
+            <template #default="{ record }">
               <span class="proxy-name-text">{{ generateAppProxyName(record) }}</span>
             </template>
-            <template v-else-if="column.key === 'localPort'">
+          </a-table-column>
+          <a-table-column title="本地端口" key="localPort" width="100">
+            <template #default="{ record }">
               <a-input-number v-model:value="record.port" :min="1" :max="65535" size="small" style="width: 100%" />
             </template>
-            <template v-else-if="column.key === 'remotePort'">
+          </a-table-column>
+          <a-table-column title="远程端口" key="remotePort" width="100">
+            <template #default="{ record }">
               <a-input-number v-model:value="record.remotePort" :min="1" :max="65535" size="small" style="width: 100%" />
             </template>
-            <template v-else-if="column.key === 'description'">
+          </a-table-column>
+          <a-table-column title="描述" key="description">
+            <template #default="{ record }">
               <a-input v-model:value="record.description" size="small" />
             </template>
-          </template>
-          <template #columns>
-            <a-table-column title="端口名称" key="name" width="140" />
-            <a-table-column title="类型" key="proxyType" width="80" />
-            <a-table-column title="代理名称" key="proxyName" width="240" />
-            <a-table-column title="本地端口" key="localPort" width="100" />
-            <a-table-column title="远程端口" key="remotePort" width="100" />
-            <a-table-column title="描述" key="description" />
-          </template>
+          </a-table-column>
         </a-table>
 
         <a-form-item style="margin-top: 16px">
@@ -299,7 +362,7 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
-import { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined } from '@ant-design/icons-vue';
+import { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined, DeleteOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import clientApi from '@/api/client';
 import portRangeApi from '@/api/portRange';
@@ -319,6 +382,7 @@ const proxyPageSize = ref(20);
 const proxyTotal = ref(0);
 const showAddProxyModal = ref(false);
 const showShellModal = ref(false);
+const activeNetKeys = ref(['interfaces']);
 const showAddAppModal = ref(false);
 const availableApps = ref([]);
 const addAppLoading = ref(false);
@@ -514,6 +578,23 @@ const handleDeleteProxy = async (name) => {
   }
 };
 
+const handleDeleteAllProxies = async () => {
+  try {
+    const names = proxyList.value.map(p => p.name);
+    for (const name of names) {
+      try {
+        await clientApi.deleteClientProxy(clientId.value, name);
+      } catch (err) {
+        console.error(`删除代理 ${name} 失败:`, err);
+      }
+    }
+    message.success(`已删除 ${names.length} 个代理`);
+    fetchProxies();
+  } catch (err) {
+    message.error(err.message || '操作失败');
+  }
+};
+
 const handleDisconnect = async () => {
   try {
     await clientApi.disconnect(clientId.value);
@@ -578,13 +659,16 @@ const onAppSelect = async (appId) => {
       }));
       addAppForm.value.ports = ports;
 
-      // 为每个端口自动分配远程端口
+      // 为每个端口自动分配远程端口（依次递增）
+      let lastPort = null;
       for (const port of addAppForm.value.ports) {
         if (['tcp', 'udp'].includes(port.proxyType)) {
           try {
-            const res = await portRangeApi.getNextAvailablePort(clientId.value);
+            const startPort = lastPort ? lastPort + 1 : null;
+            const res = await portRangeApi.getNextAvailablePort(clientId.value, startPort);
             if (res.code === 200 && res.data && res.data.port) {
               port.remotePort = res.data.port;
+              lastPort = res.data.port;
             }
           } catch (err) {
             console.error('获取远程端口失败:', err);
@@ -696,5 +780,29 @@ onMounted(() => {
   font-family: monospace;
   font-size: 12px;
   color: #1677ff;
+}
+
+.network-card {
+  .ant-card-head {
+    min-height: 48px;
+  }
+}
+
+.ip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ip-addr {
+  color: var(--text-primary);
+}
+
+.ip-mask {
+  color: var(--text-tertiary);
+  font-size: 11px;
 }
 </style>

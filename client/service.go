@@ -254,6 +254,7 @@ func (svr *Service) login() (conn net.Conn, connector Connector, err error) {
 		RunID:        svr.runID,
 		Metas:        svr.common.Metadatas,
 		MachineCode:  machine.GenerateMachineCode(),
+		NetworkInfo:  machine.GetNetworkInfo(),
 	}
 	if svr.clientSpec != nil {
 		loginMsg.ClientSpec = *svr.clientSpec

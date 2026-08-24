@@ -2,6 +2,7 @@ package services
 
 import (
 	"errors"
+	"time"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -24,11 +25,47 @@ func (s *MachineAliasService) CreateAlias(machineCode, alias, description string
 		return nil, errors.New("machineCode and alias are required")
 	}
 
-	// 检查是否已存在
-	var existing models.MachineAlias
-	err := s.db.Where("machine_code = ? OR alias = ?", machineCode, alias).First(&existing).Error
+	// 检查 machine_code 是否已存在（包括软删除的）
+	var existingByCode models.MachineAlias
+	err := s.db.Unscoped().Where("machine_code = ?", machineCode).First(&existingByCode).Error
 	if err == nil {
-		return nil, errors.New("machineCode or alias already exists")
+		// 已存在：如果是软删除的，恢复它
+		if existingByCode.DeletedAt.Valid {
+			existingByCode.Alias = alias
+			existingByCode.Description = description
+			existingByCode.DeletedAt = gorm.DeletedAt{}
+			now := time.Now().Unix()
+			existingByCode.CreatedAt = now
+			existingByCode.UpdatedAt = now
+			if err := s.db.Unscoped().Save(&existingByCode).Error; err != nil {
+				return nil, err
+			}
+			return &existingByCode, nil
+		}
+		return nil, errors.New("machineCode already exists")
+	}
+	if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, err
+	}
+
+	// 检查 alias 是否已存在（包括软删除的）
+	var existingByAlias models.MachineAlias
+	err = s.db.Unscoped().Where("alias = ?", alias).First(&existingByAlias).Error
+	if err == nil {
+		if existingByAlias.DeletedAt.Valid {
+			// 软删除的别名记录可以复用，但用新的 machine_code
+			existingByAlias.MachineCode = machineCode
+			existingByAlias.Description = description
+			existingByAlias.DeletedAt = gorm.DeletedAt{}
+			now := time.Now().Unix()
+			existingByAlias.CreatedAt = now
+			existingByAlias.UpdatedAt = now
+			if err := s.db.Unscoped().Save(&existingByAlias).Error; err != nil {
+				return nil, err
+			}
+			return &existingByAlias, nil
+		}
+		return nil, errors.New("alias already exists")
 	}
 	if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, err

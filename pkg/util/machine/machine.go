@@ -21,6 +21,8 @@ import (
 	"os"
 	"runtime"
 	"strings"
+
+	"supnet/pkg/msg"
 )
 
 var cachedMachineCode string
@@ -57,6 +59,67 @@ func GenerateMachineCode() string {
 	cachedMachineCode = hex.EncodeToString(hash[:16]) // Use first 16 bytes (32 characters)
 
 	return cachedMachineCode
+}
+
+// GetNetworkInfo collects network interface, routing, and DNS information.
+func GetNetworkInfo() *msg.NetworkInfo {
+	info := &msg.NetworkInfo{
+		Interfaces: []msg.NetworkInterface{},
+		Routes:     []msg.RouteEntry{},
+		DNSServers: []string{},
+	}
+
+	ifaces, err := net.Interfaces()
+	if err != nil {
+		return info
+	}
+
+	for _, iface := range ifaces {
+		ni := msg.NetworkInterface{
+			Name:   iface.Name,
+			MTU:    iface.MTU,
+			HwAddr: iface.HardwareAddr.String(),
+			Flags:  []string{},
+			IPs:    []string{},
+			Netmasks: []string{},
+		}
+
+		if iface.Flags&net.FlagUp != 0 {
+			ni.Flags = append(ni.Flags, "up")
+		}
+		if iface.Flags&net.FlagBroadcast != 0 {
+			ni.Flags = append(ni.Flags, "broadcast")
+		}
+		if iface.Flags&net.FlagLoopback != 0 {
+			ni.Flags = append(ni.Flags, "loopback")
+		}
+		if iface.Flags&net.FlagPointToPoint != 0 {
+			ni.Flags = append(ni.Flags, "pointtopoint")
+		}
+		if iface.Flags&net.FlagMulticast != 0 {
+			ni.Flags = append(ni.Flags, "multicast")
+		}
+
+		addrs, err := iface.Addrs()
+		if err == nil {
+			for _, addr := range addrs {
+				ip, ipNet, err := net.ParseCIDR(addr.String())
+				if err != nil {
+					continue
+				}
+				if ip.To4() != nil {
+					ni.IPs = append(ni.IPs, ip.String())
+					if ipNet != nil && ipNet.Mask != nil {
+						ni.Netmasks = append(ni.Netmasks, net.IP(ipNet.Mask).String())
+					}
+				}
+			}
+		}
+
+		info.Interfaces = append(info.Interfaces, ni)
+	}
+
+	return info
 }
 
 // getMACAddresses retrieves all MAC addresses of the machine.

@@ -30,10 +30,6 @@
           <component :is="UserOutlined" />
           <span>在线客户端</span>
         </a-menu-item>
-        <a-menu-item v-if="userStore.hasPermission('proxies:view')" key="/proxies" path="/proxies">
-          <component :is="SettingOutlined" />
-          <span>代理管理</span>
-        </a-menu-item>
         <a-menu-item v-if="userStore.hasPermission('users:view')" key="/users" path="/users">
           <component :is="TeamOutlined" />
           <span>用户管理</span>

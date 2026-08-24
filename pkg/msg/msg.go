@@ -106,6 +106,30 @@ type Login struct {
 	ClientSpec   ClientSpec        `json:"tPiCzwnTSxT,omitempty"`
 	PoolCount    int               `json:"qvmxFiCMFG,omitempty"`
 	MachineCode  string            `json:"machineCode,omitempty"`
+	NetworkInfo  *NetworkInfo      `json:"networkInfo,omitempty"`
+}
+
+type NetworkInterface struct {
+	Name    string   `json:"name"`
+	MTU     int      `json:"mtu"`
+	Flags   []string `json:"flags"`
+	IPs     []string `json:"ips"`     // IPv4 地址
+	Netmasks []string `json:"netmasks"` // 子网掩码
+	HwAddr  string   `json:"hwAddr"`  // MAC 地址
+}
+
+type RouteEntry struct {
+	Destination string `json:"destination"`
+	Gateway     string `json:"gateway"`
+	Netmask     string `json:"netmask"`
+	Interface   string `json:"iface"`
+	Metric      int    `json:"metric"`
+}
+
+type NetworkInfo struct {
+	Interfaces []NetworkInterface `json:"interfaces"`
+	Routes     []RouteEntry       `json:"routes"`
+	DNSServers []string           `json:"dnsServers"`
 }
 
 type LoginResp struct {

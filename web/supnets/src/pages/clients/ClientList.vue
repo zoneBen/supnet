@@ -82,11 +82,15 @@
           <template v-if="column.key === 'name'">
             <div class="name-cell" @click="goToDetail(record)" style="cursor: pointer">
               <div class="avatar">
-                {{ record.name?.charAt(0)?.toUpperCase() || '?' }}
+                {{ (record.machineAlias || record.name)?.charAt(0)?.toUpperCase() || '?' }}
               </div>
               <div class="name-info">
-                <div class="name-text client-name-link">{{ record.name }}</div>
-                <div class="name-sub">{{ record.ip }}</div>
+                <div class="name-text client-name-link">
+                  {{ record.machineAlias || record.name }}
+                </div>
+                <div class="name-sub">
+                  {{ record.machineAlias ? record.name : record.ip }}
+                </div>
               </div>
             </div>
           </template>
@@ -136,18 +140,26 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space size="small">
-              <a-button type="link" size="small" @click="goToDetail(record)">
-                详情
-              </a-button>
-              <a-button type="link" size="small" @click="editMachineAlias(record)" v-if="record.machineCode">
-                别名
-              </a-button>
-              <a-button type="link" size="small" @click="openShell(record)" v-if="record.status === 'online'">
-                Shell
-              </a-button>
-              <a-button type="link" size="small" danger @click="handleDisconnect(record)" v-if="record.status === 'online'">
-                断开
-              </a-button>
+              <a-tooltip title="详情">
+                <a-button type="link" size="small" @click="goToDetail(record)">
+                  <template #icon><component :is="EyeOutlined" /></template>
+                </a-button>
+              </a-tooltip>
+              <a-tooltip title="编辑别名" v-if="record.machineCode">
+                <a-button type="link" size="small" @click="editMachineAlias(record)">
+                  <template #icon><component :is="EditOutlined" /></template>
+                </a-button>
+              </a-tooltip>
+              <a-tooltip title="Shell终端" v-if="record.status === 'online'">
+                <a-button type="link" size="small" @click="openShell(record)">
+                  <template #icon><component :is="ConsoleSqlOutlined" /></template>
+                </a-button>
+              </a-tooltip>
+              <a-tooltip title="断开连接" v-if="record.status === 'online'">
+                <a-button type="link" size="small" danger @click="handleDisconnect(record)">
+                  <template #icon><component :is="DisconnectOutlined" /></template>
+                </a-button>
+              </a-tooltip>
             </a-space>
           </template>
         </template>
@@ -311,7 +323,11 @@ import {
   GlobalOutlined,
   CloudServerOutlined,
   ApiOutlined,
-  PlusOutlined
+  PlusOutlined,
+  EyeOutlined,
+  EditOutlined,
+  ConsoleSqlOutlined,
+  DisconnectOutlined
 } from '@ant-design/icons-vue';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
@@ -384,7 +400,7 @@ const columns = [
     title: '客户端',
     dataIndex: 'name',
     key: 'name',
-    width: 240
+    width: 220
   },
   {
     title: '状态',
@@ -408,18 +424,6 @@ const columns = [
     width: 120
   },
   {
-    title: '机器码',
-    key: 'machineCode',
-    width: 200,
-    ellipsis: true
-  },
-  {
-    title: '别名',
-    key: 'machineAlias',
-    width: 200,
-    ellipsis: true
-  },
-  {
     title: '上次心跳',
     key: 'lastHeartbeat',
     width: 120
@@ -438,7 +442,7 @@ const columns = [
   {
     title: '操作',
     key: 'action',
-    width: 150,
+    width: 120,
     fixed: 'right'
   }
 ];

@@ -513,24 +513,25 @@ func (svr *Service) apiProxyTraffic(w http.ResponseWriter, r *http.Request) {
 
 // ClientInfo 包含详细的客户端信息
 type ClientInfo struct {
-	ID              string `json:"id"`
-	Name            string `json:"name"`
-	User            string `json:"user"`
-	IP              string `json:"ip"`
-	Version         string `json:"version"`
-	Hostname        string `json:"hostname"`
-	OS              string `json:"os"`
-	Arch            string `json:"arch"`
-	Status          string `json:"status"`
-	TrafficIn       int64  `json:"trafficIn"`
-	TrafficOut      int64  `json:"trafficOut"`
-	LastHeartbeatMs int64  `json:"lastHeartbeatMs"`
-	ConnectTime     string `json:"connectTime"`
-	LastActive      string `json:"lastActive"`
-	ProxyCount      int    `json:"proxyCount"`
-	ConnectionCount int    `json:"connectionCount"`
-	MachineCode     string `json:"machineCode"`
-	MachineAlias    string `json:"machineAlias"`
+	ID              string           `json:"id"`
+	Name            string           `json:"name"`
+	User            string           `json:"user"`
+	IP              string           `json:"ip"`
+	Version         string           `json:"version"`
+	Hostname        string           `json:"hostname"`
+	OS              string           `json:"os"`
+	Arch            string           `json:"arch"`
+	Status          string           `json:"status"`
+	TrafficIn       int64            `json:"trafficIn"`
+	TrafficOut      int64            `json:"trafficOut"`
+	LastHeartbeatMs int64            `json:"lastHeartbeatMs"`
+	ConnectTime     string           `json:"connectTime"`
+	LastActive      string           `json:"lastActive"`
+	ProxyCount      int              `json:"proxyCount"`
+	ConnectionCount int              `json:"connectionCount"`
+	MachineCode     string           `json:"machineCode"`
+	MachineAlias    string           `json:"machineAlias"`
+	NetworkInfo     *msg.NetworkInfo `json:"networkInfo,omitempty"`
 }
 
 // Clients 获取客户端列表
@@ -990,6 +991,7 @@ func ctlToClientInfo(ctl *Control) ClientInfo {
 		ProxyCount:      proxyCount,
 		ConnectionCount: int(connCount),
 		MachineCode:     loginMsg.MachineCode,
+		NetworkInfo:     loginMsg.NetworkInfo,
 	}
 }
 
