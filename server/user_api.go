@@ -28,26 +28,26 @@ func NewUserAPIService(db *gorm.DB, service *services.UserService) *UserAPIServi
 // RegisterRoutes 注册用户管理相关路由（在已鉴权的 router 上注册）
 func (s *UserAPIService) RegisterRoutes(r *mux.Router) {
 	// 用户管理接口
-	r.HandleFunc("/api/users", s.ListUsers).Methods("GET")
-	r.HandleFunc("/api/users", s.CreateUser).Methods("POST")
-	r.HandleFunc("/api/users/{id}", s.GetUser).Methods("GET")
-	r.HandleFunc("/api/users/{id}", s.UpdateUser).Methods("PUT")
-	r.HandleFunc("/api/users/{id}", s.DeleteUser).Methods("DELETE")
-	r.HandleFunc("/api/users/{id}/status", s.SetUserStatus).Methods("PUT")
-	r.HandleFunc("/api/users/{id}/roles", s.GetUserRoles).Methods("GET")
-	r.HandleFunc("/api/users/{id}/roles", s.AssignRoles).Methods("PUT")
+	r.HandleFunc("/users", s.ListUsers).Methods("GET")
+	r.HandleFunc("/users", s.CreateUser).Methods("POST")
+	r.HandleFunc("/users/{id}", s.GetUser).Methods("GET")
+	r.HandleFunc("/users/{id}", s.UpdateUser).Methods("PUT")
+	r.HandleFunc("/users/{id}", s.DeleteUser).Methods("DELETE")
+	r.HandleFunc("/users/{id}/status", s.SetUserStatus).Methods("PUT")
+	r.HandleFunc("/users/{id}/roles", s.GetUserRoles).Methods("GET")
+	r.HandleFunc("/users/{id}/roles", s.AssignRoles).Methods("PUT")
 
 	// 角色管理接口
-	r.HandleFunc("/api/roles", s.ListRoles).Methods("GET")
-	r.HandleFunc("/api/roles", s.CreateRole).Methods("POST")
-	r.HandleFunc("/api/roles/{id}", s.GetRole).Methods("GET")
-	r.HandleFunc("/api/roles/{id}", s.UpdateRole).Methods("PUT")
-	r.HandleFunc("/api/roles/{id}", s.DeleteRole).Methods("DELETE")
+	r.HandleFunc("/roles", s.ListRoles).Methods("GET")
+	r.HandleFunc("/roles", s.CreateRole).Methods("POST")
+	r.HandleFunc("/roles/{id}", s.GetRole).Methods("GET")
+	r.HandleFunc("/roles/{id}", s.UpdateRole).Methods("PUT")
+	r.HandleFunc("/roles/{id}", s.DeleteRole).Methods("DELETE")
 
 	// 权限管理接口
-	r.HandleFunc("/api/permissions", s.ListPermissions).Methods("GET")
-	r.HandleFunc("/api/roles/{id}/permissions", s.GetRolePermissions).Methods("GET")
-	r.HandleFunc("/api/roles/{id}/permissions", s.AssignRolePermissions).Methods("PUT")
+	r.HandleFunc("/permissions", s.ListPermissions).Methods("GET")
+	r.HandleFunc("/roles/{id}/permissions", s.GetRolePermissions).Methods("GET")
+	r.HandleFunc("/roles/{id}/permissions", s.AssignRolePermissions).Methods("PUT")
 }
 
 // ListUsers 获取用户列表

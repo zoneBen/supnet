@@ -72,18 +72,18 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	// 认证相关接口（不需要鉴权）
 	svr.authAPIService.RegisterRoutes(helper)
 
-	subRouter := helper.Router.NewRoute().Subrouter()
-
+	// 需要鉴权的 API 路由（/api 前缀）
+	subRouter := helper.Router.PathPrefix("/api").Subrouter()
 	subRouter.Use(serverauth.Middleware)
 
 	// 用户/角色管理接口
 	svr.userAPIService.RegisterRoutes(subRouter)
 
 	// 机器码别名接口
-	subRouter.HandleFunc("/api/machine-aliases", svr.ListMachineAliases).Methods("GET")
-	subRouter.HandleFunc("/api/machine-aliases", svr.CreateMachineAlias).Methods("POST")
-	subRouter.HandleFunc("/api/machine-aliases/{id}", svr.UpdateMachineAlias).Methods("PUT")
-	subRouter.HandleFunc("/api/machine-aliases/{id}", svr.DeleteMachineAlias).Methods("DELETE")
+	subRouter.HandleFunc("/machine-aliases", svr.ListMachineAliases).Methods("GET")
+	subRouter.HandleFunc("/machine-aliases", svr.CreateMachineAlias).Methods("POST")
+	subRouter.HandleFunc("/machine-aliases/{id}", svr.UpdateMachineAlias).Methods("PUT")
+	subRouter.HandleFunc("/machine-aliases/{id}", svr.DeleteMachineAlias).Methods("DELETE")
 
 	// metrics
 	if svr.cfg.EnablePrometheus {
@@ -91,33 +91,44 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	}
 
 	// apis
-	subRouter.HandleFunc("/api/serverinfo", svr.apiServerInfo).Methods("GET")
-	subRouter.HandleFunc("/api/system/metrics", svr.apiSystemMetrics).Methods("GET")
-	subRouter.HandleFunc("/api/proxies", svr.apiAllProxies).Methods("GET")
-	subRouter.HandleFunc("/api/proxy/{type}", svr.apiProxyByType).Methods("GET")
-	subRouter.HandleFunc("/api/proxy/{type}/{name}", svr.apiProxyByTypeAndName).Methods("GET")
-	subRouter.HandleFunc("/api/traffic/{name}", svr.apiProxyTraffic).Methods("GET")
-	subRouter.HandleFunc("/api/proxies", svr.deleteProxies).Methods("DELETE")
-	subRouter.HandleFunc("/api/clients", svr.Clients).Methods("GET")
-	subRouter.HandleFunc("/api/clients/{id}", svr.ClientDetail).Methods("GET")
-	subRouter.HandleFunc("/api/clients/{id}/proxies", svr.ClientProxies).Methods("GET")
-	subRouter.HandleFunc("/api/clients/{id}/proxies", svr.AddClientProxy).Methods("POST")
-	subRouter.HandleFunc("/api/clients/{id}/proxies/{name}", svr.DeleteClientProxy).Methods("DELETE")
-	subRouter.HandleFunc("/api/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
-	subRouter.HandleFunc("/api/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
+	subRouter.HandleFunc("/serverinfo", svr.apiServerInfo).Methods("GET")
+	subRouter.HandleFunc("/system/metrics", svr.apiSystemMetrics).Methods("GET")
+	subRouter.HandleFunc("/proxies", svr.apiAllProxies).Methods("GET")
+	subRouter.HandleFunc("/proxy/{type}", svr.apiProxyByType).Methods("GET")
+	subRouter.HandleFunc("/proxy/{type}/{name}", svr.apiProxyByTypeAndName).Methods("GET")
+	subRouter.HandleFunc("/traffic/{name}", svr.apiProxyTraffic).Methods("GET")
+	subRouter.HandleFunc("/proxies", svr.deleteProxies).Methods("DELETE")
+	subRouter.HandleFunc("/clients", svr.Clients).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}", svr.ClientDetail).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}/proxies", svr.ClientProxies).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}/proxies", svr.AddClientProxy).Methods("POST")
+	subRouter.HandleFunc("/clients/{id}/proxies/{name}", svr.DeleteClientProxy).Methods("DELETE")
+	subRouter.HandleFunc("/clients/{id}/disconnect", svr.DisconnectClient).Methods("POST")
+	subRouter.HandleFunc("/getProxsByRunId", svr.GetProxsByRunId).Methods("GET")
 
 	// Shell 执行接口
-	subRouter.HandleFunc("/api/clients/{id}/shell/exec", svr.ExecShellCmd).Methods("POST")
-	subRouter.HandleFunc("/api/clients/{id}/shell/output", svr.GetShellOutput).Methods("GET")
-	subRouter.HandleFunc("/api/clients/{id}/shell/sessions", svr.GetShellSessions).Methods("GET")
-	subRouter.HandleFunc("/api/clients/{id}/shell/input", svr.SendShellInput).Methods("POST")
-	subRouter.HandleFunc("/api/clients/{id}/shell/resize", svr.ResizeShell).Methods("POST")
+	subRouter.HandleFunc("/clients/{id}/shell/exec", svr.ExecShellCmd).Methods("POST")
+	subRouter.HandleFunc("/clients/{id}/shell/output", svr.GetShellOutput).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}/shell/sessions", svr.GetShellSessions).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}/shell/input", svr.SendShellInput).Methods("POST")
+	subRouter.HandleFunc("/clients/{id}/shell/resize", svr.ResizeShell).Methods("POST")
 
-	// view
-	subRouter.Handle("/favicon.ico", http.FileServer(helper.AssetsFS))
+	// 静态文件和视图（不需要鉴权，登录页也在这里加载）
+	helper.Router.Handle("/favicon.ico", http.FileServer(helper.AssetsFS))
 
-	// 处理所有路径的函数
-	subRouter.PathPrefix("/").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// 处理所有路径的函数（静态文件 + SPA 回退）
+	helper.Router.PathPrefix("/").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// API 请求路径交给 subRouter 处理（如果到这里说明没匹配到 API 路由）
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"code": 404,
+				"msg":  "API not found",
+			})
+			return
+		}
+
 		// 如果是根路径，重定向到 /static/
 		if r.URL.Path == "/" {
 			http.Redirect(w, r, "/static/", http.StatusMovedPermanently)
