@@ -1,4 +1,4 @@
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[106],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[999],{
 
 /***/ 8798
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
@@ -1880,6 +1880,51 @@ var PlusOutlined_PlusOutlined = function PlusOutlined(props, context) {
 PlusOutlined_PlusOutlined.displayName = 'PlusOutlined';
 PlusOutlined_PlusOutlined.inheritAttrs = false;
 /* harmony default export */ const icons_PlusOutlined = (PlusOutlined_PlusOutlined);
+
+/***/ },
+
+/***/ 3670
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+
+// EXPORTS
+__webpack_require__.d(__webpack_exports__, {
+  A: () => (/* binding */ icons_ProjectOutlined)
+});
+
+// EXTERNAL MODULE: ./node_modules/vue/dist/vue.esm-bundler.js + 6 modules
+var vue_esm_bundler = __webpack_require__(1425);
+;// ./node_modules/@ant-design/icons-svg/es/asn/ProjectOutlined.js
+// This icon file is generated automatically.
+var ProjectOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M280 752h80c4.4 0 8-3.6 8-8V280c0-4.4-3.6-8-8-8h-80c-4.4 0-8 3.6-8 8v464c0 4.4 3.6 8 8 8zm192-280h80c4.4 0 8-3.6 8-8V280c0-4.4-3.6-8-8-8h-80c-4.4 0-8 3.6-8 8v184c0 4.4 3.6 8 8 8zm192 72h80c4.4 0 8-3.6 8-8V280c0-4.4-3.6-8-8-8h-80c-4.4 0-8 3.6-8 8v256c0 4.4 3.6 8 8 8zm216-432H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656z" } }] }, "name": "project", "theme": "outlined" };
+/* harmony default export */ const asn_ProjectOutlined = (ProjectOutlined);
+
+// EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/components/AntdIcon.js + 6 modules
+var AntdIcon = __webpack_require__(2961);
+;// ./node_modules/@ant-design/icons-vue/es/icons/ProjectOutlined.js
+
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? Object(arguments[i]) : {}; var ownKeys = Object.keys(source); if (typeof Object.getOwnPropertySymbols === 'function') { ownKeys = ownKeys.concat(Object.getOwnPropertySymbols(source).filter(function (sym) { return Object.getOwnPropertyDescriptor(source, sym).enumerable; })); } ownKeys.forEach(function (key) { _defineProperty(target, key, source[key]); }); } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+// GENERATE BY ./scripts/generate.ts
+// DON NOT EDIT IT MANUALLY
+
+
+
+var ProjectOutlined_ProjectOutlined = function ProjectOutlined(props, context) {
+  var p = _objectSpread({}, props, context.attrs);
+
+  return (0,vue_esm_bundler/* createVNode */.bF)(AntdIcon/* default */.A, _objectSpread({}, p, {
+    "icon": asn_ProjectOutlined
+  }), null);
+};
+
+ProjectOutlined_ProjectOutlined.displayName = 'ProjectOutlined';
+ProjectOutlined_ProjectOutlined.inheritAttrs = false;
+/* harmony default export */ const icons_ProjectOutlined = (ProjectOutlined_ProjectOutlined);
 
 /***/ },
 
@@ -140154,4 +140199,4 @@ function useRoute(_name) {
 /***/ }
 
 }]);
-//# sourceMappingURL=106.js.map
+//# sourceMappingURL=999.js.map

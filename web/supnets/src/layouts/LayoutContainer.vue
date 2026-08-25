@@ -50,6 +50,10 @@
           <component :is="AppstoreOutlined" />
           <span>应用管理</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('projects:view')" key="/projects" path="/projects">
+          <component :is="ProjectOutlined" />
+          <span>项目管理</span>
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
@@ -193,6 +197,7 @@ import {
   TagsOutlined,
   ApartmentOutlined,
   AppstoreOutlined,
+  ProjectOutlined,
   ThunderboltOutlined,
   FundOutlined,
   DatabaseOutlined,

@@ -139,6 +139,14 @@
           </a-popconfirm>
           <a-button
             type="primary"
+            v-if="hasMaintainProjectPermission"
+            @click="openMaintainModal"
+          >
+            <template #icon><component :is="ClusterOutlined" /></template>
+            维护项目
+          </a-button>
+          <a-button
+            type="primary"
             v-if="hasManageAppPermission"
             @click="openAddAppModal"
           >
@@ -309,6 +317,40 @@
       </a-form>
     </a-modal>
 
+    <!-- 维护项目弹窗 -->
+    <a-modal
+      v-model:open="showMaintainModal"
+      title="维护项目"
+      :footer="null"
+      width="480px"
+    >
+      <a-alert
+        type="info"
+        show-icon
+        style="margin-bottom: 16px"
+        message="将为所选项目下每个设备的部署应用批量生成代理"
+      />
+      <a-form layout="vertical">
+        <a-form-item label="选择项目" required>
+          <a-select
+            v-model:value="maintainProjectId"
+            placeholder="选择要维护的项目"
+            show-search
+            option-filter-prop="label"
+            :options="maintainProjectOptions"
+          />
+        </a-form-item>
+        <a-form-item style="margin-bottom: 0">
+          <a-space>
+            <a-button type="primary" @click="handleMaintain" :loading="maintainLoading">
+              确认生成代理
+            </a-button>
+            <a-button @click="showMaintainModal = false">取消</a-button>
+          </a-space>
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
     <!-- 添加代理弹窗 -->
     <a-modal
       v-model:open="showAddProxyModal"
@@ -362,11 +404,12 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { message } from 'ant-design-vue';
-import { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined, DeleteOutlined } from '@ant-design/icons-vue';
+import { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined, DeleteOutlined, ClusterOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import clientApi from '@/api/client';
 import portRangeApi from '@/api/portRange';
 import appApi from '@/api/app';
+import projectApi from '@/api/project';
 import ShellTerminal from '@/components/shell/ShellTerminal.vue';
 
 const route = useRoute();
@@ -384,6 +427,10 @@ const showAddProxyModal = ref(false);
 const showShellModal = ref(false);
 const activeNetKeys = ref(['interfaces']);
 const showAddAppModal = ref(false);
+const showMaintainModal = ref(false);
+const maintainProjectId = ref(undefined);
+const maintainProjectOptions = ref([]);
+const maintainLoading = ref(false);
 const availableApps = ref([]);
 const addAppLoading = ref(false);
 const addAppForm = ref({
@@ -461,6 +508,7 @@ const hasShellPermission = computed(() => userStore.hasPermission('clients:shell
 const hasDisconnectPermission = computed(() => userStore.hasPermission('clients:disconnect'));
 const hasManageProxyPermission = computed(() => userStore.hasPermission('proxies:manage'));
 const hasManageAppPermission = computed(() => userStore.hasPermission('apps:manage') && userStore.hasPermission('proxies:manage'));
+const hasMaintainProjectPermission = computed(() => userStore.hasPermission('projects:maintain'));
 
 const proxyColumns = [
   { title: '代理名称', dataIndex: 'name', key: 'name', width: 180 },
@@ -733,6 +781,45 @@ const handleAddApp = async () => {
     message.error(err.message || '操作失败');
   } finally {
     addAppLoading.value = false;
+  }
+};
+
+const openMaintainModal = async () => {
+  showMaintainModal.value = true;
+  maintainProjectId.value = undefined;
+  try {
+    const res = await projectApi.listAll();
+    if (res.code === 200) {
+      maintainProjectOptions.value = (res.data || []).map((p) => ({
+        label: `${p.title} (${p.code})`,
+        value: p.id,
+      }));
+    }
+  } catch (err) {
+    console.error('加载项目列表失败:', err);
+  }
+};
+
+const handleMaintain = async () => {
+  if (!maintainProjectId.value) {
+    message.error('请选择项目');
+    return;
+  }
+  maintainLoading.value = true;
+  try {
+    const res = await projectApi.maintain(clientId.value, maintainProjectId.value);
+    if (res.code === 200) {
+      const total = res.data?.total || 0;
+      message.success(`维护完成，已生成 ${total} 个代理`);
+      showMaintainModal.value = false;
+      fetchProxies();
+    } else {
+      message.error(res.msg || '维护失败');
+    }
+  } catch (err) {
+    message.error(err.message || '维护失败');
+  } finally {
+    maintainLoading.value = false;
   }
 };
 

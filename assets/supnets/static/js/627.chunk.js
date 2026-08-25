@@ -1,5 +1,5 @@
 "use strict";
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[299],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[627],{
 
 /***/ 3025
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
@@ -89,7 +89,7 @@ CloudServerOutlined_CloudServerOutlined.inheritAttrs = false;
 
 /***/ },
 
-/***/ 59
+/***/ 1851
 (module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -105,29 +105,29 @@ CloudServerOutlined_CloudServerOutlined.inheritAttrs = false;
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, `
-.dashboard-page[data-v-8a411822] {
+.dashboard-page[data-v-c6ac0048] {
   width: 100%;
 }
-.page-header-section[data-v-8a411822] {
+.page-header-section[data-v-c6ac0048] {
   background: linear-gradient(135deg, rgba(85, 121, 245, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
   border: 1px solid var(--border-light);
   margin-bottom: 24px;
   padding: 32px 28px;
   border-radius: 16px;
 }
-.header-content[data-v-8a411822] {
+.header-content[data-v-c6ac0048] {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
 }
-.header-left[data-v-8a411822] {
+.header-left[data-v-c6ac0048] {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.page-title[data-v-8a411822] {
+.page-title[data-v-c6ac0048] {
   font-size: 28px;
   font-weight: 700;
   color: var(--text-primary);
@@ -138,20 +138,20 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.page-subtitle[data-v-8a411822] {
+.page-subtitle[data-v-c6ac0048] {
   color: var(--text-secondary);
   font-size: 15px;
   margin: 0;
 }
-.header-right[data-v-8a411822] {
+.header-right[data-v-c6ac0048] {
   display: flex;
   align-items: center;
 }
-.kpi-cards[data-v-8a411822] {
+.kpi-cards[data-v-c6ac0048] {
   margin-bottom: 24px;
 }
 .stat-card {
-&[data-v-8a411822] {
+&[data-v-c6ac0048] {
   border-radius: 16px;
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);
@@ -159,7 +159,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   overflow: hidden;
   position: relative;
   }
-&[data-v-8a411822]::before {
+&[data-v-c6ac0048]::before {
     content: '';
     position: absolute;
     top: 0;
@@ -168,25 +168,25 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
     height: 3px;
     background: var(--gradient-primary);
 }
-&[data-v-8a411822]:hover {
+&[data-v-c6ac0048]:hover {
     box-shadow: var(--shadow-lg);
     transform: translateY(-4px);
 }
 &.stat-card-anomaly {
-&[data-v-8a411822] {
+&[data-v-c6ac0048] {
     border-color: var(--error-500);
     }
-&[data-v-8a411822]::before {
+&[data-v-c6ac0048]::before {
       background: var(--gradient-error);
 }
 }
-.stat-content[data-v-8a411822] {
+.stat-content[data-v-c6ac0048] {
     display: flex;
     gap: 20px;
     align-items: center;
 }
 .stat-icon {
-&[data-v-8a411822] {
+&[data-v-c6ac0048] {
     width: 64px;
     height: 64px;
     border-radius: 12px;
@@ -196,7 +196,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
     position: relative;
     overflow: hidden;
     }
-&[data-v-8a411822]::after {
+&[data-v-c6ac0048]::after {
       content: '';
       position: absolute;
       inset: 0;
@@ -204,24 +204,24 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 }
 }
 .stat-info {
-&[data-v-8a411822] {
+&[data-v-c6ac0048] {
     flex: 1;
     }
-.stat-value[data-v-8a411822] {
+.stat-value[data-v-c6ac0048] {
       font-size: 24px;
       font-weight: 700;
       color: var(--text-primary);
       margin-bottom: 4px;
       line-height: 1.2;
 }
-.stat-title[data-v-8a411822] {
+.stat-title[data-v-c6ac0048] {
       font-size: 14px;
       color: var(--text-secondary);
       margin-bottom: 8px;
       font-weight: 500;
 }
 .stat-trend {
-&[data-v-8a411822] {
+&[data-v-c6ac0048] {
       font-size: 13px;
       display: flex;
       align-items: center;
@@ -230,97 +230,44 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
       border-radius: 6px;
       display: inline-flex;
       }
-&.trend-up[data-v-8a411822] {
+&.trend-up[data-v-c6ac0048] {
         color: var(--success-500);
         background: rgba(16, 185, 129, 0.1);
 }
-&.trend-down[data-v-8a411822] {
+&.trend-down[data-v-c6ac0048] {
         color: var(--error-500);
         background: rgba(239, 68, 68, 0.1);
 }
-.trend-label[data-v-8a411822] {
+.trend-label[data-v-c6ac0048] {
         color: var(--text-tertiary);
         margin-left: 6px;
 }
 }
 }
 }
-.clients-section[data-v-8a411822] {
-  margin-bottom: 24px;
-}
-.clients-card {
-&[data-v-8a411822] {
-  border-radius: 16px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-  }
-&[data-v-8a411822]:hover {
-    box-shadow: var(--shadow-md);
-}
-.ant-card-head {
-&[data-v-8a411822] {
-    border-bottom: 1px solid var(--border-light);
-    padding: 20px 24px;
-    }
-.ant-card-head-title[data-v-8a411822] {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--text-primary);
-}
-}
-.ant-card-body[data-v-8a411822] {
-    padding: 24px;
-}
-}
-.client-name-link {
-&[data-v-8a411822] {
-  color: var(--primary-500);
-  cursor: pointer;
-  font-weight: 500;
-  }
-&[data-v-8a411822]:hover {
-    color: var(--primary-600);
-    text-decoration: underline;
-}
-}
-.traffic-info {
-&[data-v-8a411822] {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  }
-.traffic-up[data-v-8a411822] {
-    color: #5579f5;
-}
-.traffic-down[data-v-8a411822] {
-    color: #10b981;
-}
-}
 @media (max-width: 768px) {
-.page-header-section[data-v-8a411822] {
+.page-header-section[data-v-c6ac0048] {
     padding: 24px 20px;
 }
-.page-title[data-v-8a411822] {
+.page-title[data-v-c6ac0048] {
     font-size: 22px;
 }
-.stat-content[data-v-8a411822] {
+.stat-content[data-v-c6ac0048] {
     flex-direction: column;
     text-align: center;
 }
-.stat-value[data-v-8a411822] {
+.stat-value[data-v-c6ac0048] {
     font-size: 20px !important;
 }
 }
-`, "",{"version":3,"sources":["webpack://./src/pages/Dashboard.vue","<no source>"],"names":[],"mappings":";AAsRA;EACE,WAAW;AACb;AAEA;EACE,+FAA+F;EAC/F,qCAAqC;EACrC,mBAAmB;EACnB,kBAAkB;EAClB,mBAAmB;AACrB;AAEA;EACE,aAAa;EACb,8BAA8B;EAC9B,mBAAmB;EACnB,eAAe;EACf,SAAS;AACX;AAEA;EACE,aAAa;EACb,sBAAsB;EACtB,QAAQ;AACV;AAEA;EACE,eAAe;EACf,gBAAgB;EAChB,0BAA0B;EAC1B,SAAS;EACT,gBAAgB;EAChB,6DAA6D;EAC7D,6BAA6B;EAC7B,oCAAoC;EACpC,qBAAqB;AACvB;AAEA;EACE,4BAA4B;EAC5B,eAAe;EACf,SAAS;AACX;AAEA;EACE,aAAa;EACb,mBAAmB;AACrB;AAEA;EACE,mBAAmB;AACrB;AAEA;AC3UA;ED4UE,mBAAmB;EACnB,qCAAqC;EACrC,4BAA4B;EAC5B,wCAAwC;EACxC,gBAAgB;EAChB,kBAAA;EA3RA;AA6RA;IACE,WAAW;IACX,kBAAkB;IAClB,MAAM;IACN,OAAO;IACP,QAAQ;IACR,WAAW;IACX,mCAAmC;AACrC;AAEA;IACE,4BAA4B;IAC5B,2BAA2B;AAC7B;AAEA;AClWF;IDmWI,8BAAA;IA5RA;AA8RA;MACE,iCAAiC;AACnC;AACF;AAEA;IACE,aAAa;IACb,SAAS;IACT,mBAAmB;AACrB;AAEA;AChXF;IDiXI,WAAW;IACX,YAAY;IACZ,mBAAmB;IACnB,aAAa;IACb,mBAAmB;IACnB,uBAAuB;IACvB,kBAAkB;IAClB,gBAAA;IA7RA;AA+RA;MACE,WAAW;MACX,kBAAkB;MAClB,QAAQ;MACR,kFAAkF;AACpF;AACF;AAEA;AClYF;IDmYI,OAAA;IA7RA;AA+RA;MACE,eAAe;MACf,gBAAgB;MAChB,0BAA0B;MAC1B,kBAAkB;MAClB,gBAAgB;AAClB;AAEA;MACE,eAAe;MACf,4BAA4B;MAC5B,kBAAkB;MAClB,gBAAgB;AAClB;AAEA;ACpZJ;MDqZM,eAAe;MACf,aAAa;MACb,mBAAmB;MACnB,QAAQ;MACR,gBAAgB;MAChB,kBAAkB;MAClB,oBAAA;MA9RA;AAgSA;QACE,yBAAyB;QACzB,mCAAmC;AACrC;AAEA;QACE,uBAAuB;QACvB,kCAAkC;AACpC;AAEA;QACE,2BAA2B;QAC3B,gBAAgB;AAClB;AACF;AACF;AACF;AAEA;EACE,mBAAmB;AACrB;AAEA;ACnbA;EDobE,mBAAmB;EACnB,qCAAqC;EACrC,4BAA4B;EAC5B,wCAAA;EAjSA;AAmSA;IACE,4BAA4B;AAC9B;AAEA;AC7bF;ID8bI,4CAA4C;IAC5C,kBAAA;IAjSA;AAmSA;MACE,gBAAgB;MAChB,eAAe;MACf,0BAA0B;AAC5B;AACF;AAEA;IACE,aAAa;AACf;AACF;AAEA;AC7cA;ED8cE,yBAAyB;EACzB,eAAe;EACf,gBAAA;EAlSA;AAoSA;IACE,yBAAyB;IACzB,0BAA0B;AAC5B;AACF;AAEA;ACxdA;EDydE,aAAa;EACb,sBAAsB;EACtB,QAAQ;EACR,eAAA;EAlSA;AAoSA;IACE,cAAc;AAChB;AAEA;IACE,cAAc;AAChB;AACF;AAEA;AACE;IACE,kBAAkB;AACpB;AAEA;IACE,eAAe;AACjB;AAEA;IACE,sBAAsB;IACtB,kBAAkB;AACpB;AAEA;IACE,0BAA0B;AAC5B;AACF","sourcesContent":["<template>\n  <div class=\"dashboard-page\">\n    <!-- 页面头部 -->\n    <div class=\"page-header-section\">\n      <div class=\"header-content\">\n        <div class=\"header-left\">\n          <h1 class=\"page-title\">概览</h1>\n          <p class=\"page-subtitle\">实时监控连接状态与流量数据</p>\n        </div>\n        <div class=\"header-right\">\n          <a-space>\n            <a-tooltip title=\"自动刷新\">\n              <a-switch v-model:checked=\"autoRefresh\" checked-children=\"开\" un-checked-children=\"关\" />\n            </a-tooltip>\n            <a-button @click=\"refreshData\" :loading=\"loading\">\n              <template #icon><ReloadOutlined /></template>\n              刷新\n            </a-button>\n          </a-space>\n        </div>\n      </div>\n    </div>\n\n    <!-- KPI 卡片 -->\n    <a-row :gutter=\"[20, 20]\" class=\"kpi-cards\">\n      <a-col :xs=\"24\" :sm=\"12\" :md=\"8\" v-for=\"(stat, index) in statistics\" :key=\"index\">\n        <a-card class=\"stat-card\" :bordered=\"false\" :class=\"{ 'stat-card-anomaly': stat.trend < 0 }\">\n          <div class=\"stat-content\">\n            <div class=\"stat-icon\" :style=\"{ background: stat.color + '20' }\">\n              <component :is=\"stat.icon\" :style=\"{ color: stat.color, fontSize: '32px' }\" />\n            </div>\n            <div class=\"stat-info\">\n              <div class=\"stat-value\">{{ stat.value }}</div>\n              <div class=\"stat-title\">{{ stat.title }}</div>\n              <div v-if=\"stat.trend !== undefined\" class=\"stat-trend\" :class=\"stat.trend >= 0 ? 'trend-up' : 'trend-down'\">\n                <ArrowUpOutlined v-if=\"stat.trend >= 0\" />\n                <ArrowDownOutlined v-else />\n                <span>{{ Math.abs(stat.trend) }}%</span>\n                <span class=\"trend-label\">较昨日</span>\n              </div>\n            </div>\n          </div>\n        </a-card>\n      </a-col>\n    </a-row>\n\n    <!-- 在线客户端列表 -->\n    <a-row :gutter=\"[20, 20]\" class=\"clients-section\">\n      <a-col :xs=\"24\">\n        <a-card class=\"clients-card\" title=\"在线客户端\" :bordered=\"false\">\n          <a-table\n            :columns=\"clientColumns\"\n            :data-source=\"clientList\"\n            :loading=\"loading\"\n            :pagination=\"{\n              current: clientPage,\n              pageSize: clientPageSize,\n              total: clientTotal,\n              showSizeChanger: true,\n              showQuickJumper: true,\n              showTotal: (total) => `共 ${total} 个客户端`,\n              pageSizeOptions: ['10', '20', '50', '100']\n            }\"\n            @change=\"handleClientPageChange\"\n            row-key=\"id\"\n          >\n            <template #bodyCell=\"{ column, record }\">\n              <template v-if=\"column.key === 'name'\">\n                <a class=\"client-name-link\" @click=\"goToClientDetail(record.id)\">{{ record.name }}</a>\n              </template>\n              <template v-else-if=\"column.key === 'ip'\">\n                {{ record.ip }}\n              </template>\n              <template v-else-if=\"column.key === 'status'\">\n                <a-badge status=\"success\" text=\"在线\" />\n              </template>\n              <template v-else-if=\"column.key === 'traffic'\">\n                <div class=\"traffic-info\">\n                  <span class=\"traffic-up\">↑ {{ formatBytes(record.trafficOut || 0) }}</span>\n                  <span class=\"traffic-down\">↓ {{ formatBytes(record.trafficIn || 0) }}</span>\n                </div>\n              </template>\n              <template v-else-if=\"column.key === 'connections'\">\n                {{ record.connectionCount || 0 }}\n              </template>\n              <template v-else-if=\"column.key === 'proxyCount'\">\n                {{ record.proxyCount || 0 }}\n              </template>\n              <template v-else-if=\"column.key === 'machineCode'\">\n                <a-ellipsis :length=\"16\" :tooltip=\"record.machineCode\">{{ record.machineCode }}</a-ellipsis>\n              </template>\n              <template v-else-if=\"column.key === 'lastHeartbeat'\">\n                <a-badge :status=\"getHeartbeatColor(record.lastHeartbeatMs)\" :text=\"formatHeartbeatTime(record.lastHeartbeatMs)\" />\n              </template>\n            </template>\n          </a-table>\n        </a-card>\n      </a-col>\n    </a-row>\n  </div>\n</template>\n\n<script setup>\nimport { ref, onMounted, onUnmounted } from 'vue';\nimport { useRouter } from 'vue-router';\nimport {\n  ReloadOutlined,\n  ArrowUpOutlined,\n  ArrowDownOutlined,\n  UserOutlined,\n  CloudServerOutlined,\n  ApiOutlined\n} from '@ant-design/icons-vue';\nimport { clientApi } from '@/api/client';\n\nconst router = useRouter();\n\nconst autoRefresh = ref(false);\nconst loading = ref(false);\n\n// KPI 统计数据\nconst statistics = ref([\n  {\n    title: '在线客户端',\n    value: '0',\n    trend: 0,\n    color: '#10b981',\n    icon: UserOutlined\n  },\n  {\n    title: '总流量',\n    value: '0 B',\n    trend: 0,\n    color: '#f59e0b',\n    icon: CloudServerOutlined\n  },\n  {\n    title: '转发端口数',\n    value: '0',\n    color: '#6366f1',\n    icon: ApiOutlined\n  }\n]);\n\n// 客户端表格列\nconst clientColumns = [\n  {\n    title: '客户端名称',\n    key: 'name',\n    width: 160\n  },\n  {\n    title: 'IP 地址',\n    key: 'ip',\n    width: 130\n  },\n  {\n    title: '状态',\n    key: 'status',\n    width: 90\n  },\n  {\n    title: '流量',\n    key: 'traffic',\n    width: 160\n  },\n  {\n    title: '连接数',\n    key: 'connections',\n    width: 90\n  },\n  {\n    title: '转发端口数',\n    key: 'proxyCount',\n    width: 110\n  },\n  {\n    title: '机器码',\n    key: 'machineCode',\n    width: 160\n  },\n  {\n    title: '上次心跳',\n    key: 'lastHeartbeat',\n    width: 140\n  }\n];\n\n// 客户端列表（分页）\nconst clientList = ref([]);\nconst clientPage = ref(1);\nconst clientPageSize = ref(20);\nconst clientTotal = ref(0);\n\n// 字节格式化\nconst formatBytes = (bytes) => {\n  if (bytes === 0) return '0 B';\n  const k = 1024;\n  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];\n  const i = Math.floor(Math.log(bytes) / Math.log(k));\n  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];\n};\n\n// 获取心跳颜色\nconst getHeartbeatColor = (ms) => {\n  if (ms === undefined || ms === null || ms === 0) return 'default';\n  if (ms < 60000) return 'success';\n  if (ms < 300000) return 'warning';\n  return 'error';\n};\n\n// 格式化心跳时间显示\nconst formatHeartbeatTime = (ms) => {\n  if (ms === undefined || ms === null || ms === 0) return '-';\n  if (ms < 1000) return ms + 'ms';\n  if (ms < 60000) return (ms / 1000).toFixed(1) + 's';\n  const minutes = Math.floor(ms / 60000);\n  const seconds = Math.floor((ms % 60000) / 1000);\n  return minutes + 'm' + seconds + 's';\n};\n\n// 全量客户端数据（用于 KPI 统计 + 客户端分页）\nconst allClients = ref([]);\n\n// 刷新数据\nconst refreshData = async () => {\n  loading.value = true;\n  try {\n    const data = await clientApi.getList();\n    allClients.value = Array.isArray(data) ? data : [];\n\n    // KPI 统计\n    statistics.value[0].value = allClients.value.length.toString();\n    const totalTraffic = allClients.value.reduce((sum, c) => sum + (c.trafficIn || 0) + (c.trafficOut || 0), 0);\n    statistics.value[1].value = formatBytes(totalTraffic);\n    const totalProxies = allClients.value.reduce((sum, c) => sum + (c.proxyCount || 0), 0);\n    statistics.value[2].value = totalProxies.toString();\n\n    // 客户端表格分页（客户端侧分页）\n    clientTotal.value = allClients.value.length;\n    const start = (clientPage.value - 1) * clientPageSize.value;\n    const end = start + clientPageSize.value;\n    clientList.value = allClients.value.slice(start, end);\n  } catch (error) {\n    console.error('刷新数据失败:', error);\n  } finally {\n    loading.value = false;\n  }\n};\n\nconst handleClientPageChange = (page, pageSize) => {\n  clientPage.value = page;\n  clientPageSize.value = pageSize;\n  refreshData();\n};\n\nconst goToClientDetail = (id) => {\n  router.push(`/clients/${id}`);\n};\n\nlet autoRefreshTimer = null;\n\nonMounted(() => {\n  refreshData();\n\n  autoRefreshTimer = setInterval(() => {\n    if (autoRefresh.value) {\n      refreshData();\n    }\n  }, 30000);\n});\n\nonUnmounted(() => {\n  clearInterval(autoRefreshTimer);\n});\n</script>\n\n<style scoped>\n.dashboard-page {\n  width: 100%;\n}\n\n.page-header-section {\n  background: linear-gradient(135deg, rgba(85, 121, 245, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);\n  border: 1px solid var(--border-light);\n  margin-bottom: 24px;\n  padding: 32px 28px;\n  border-radius: 16px;\n}\n\n.header-content {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 20px;\n}\n\n.header-left {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.page-title {\n  font-size: 28px;\n  font-weight: 700;\n  color: var(--text-primary);\n  margin: 0;\n  line-height: 1.2;\n  background: linear-gradient(135deg, #1f2937 0%, #5579f5 100%);\n  -webkit-background-clip: text;\n  -webkit-text-fill-color: transparent;\n  background-clip: text;\n}\n\n.page-subtitle {\n  color: var(--text-secondary);\n  font-size: 15px;\n  margin: 0;\n}\n\n.header-right {\n  display: flex;\n  align-items: center;\n}\n\n.kpi-cards {\n  margin-bottom: 24px;\n}\n\n.stat-card {\n  border-radius: 16px;\n  border: 1px solid var(--border-light);\n  box-shadow: var(--shadow-sm);\n  transition: all var(--transition-normal);\n  overflow: hidden;\n  position: relative;\n\n  &::before {\n    content: '';\n    position: absolute;\n    top: 0;\n    left: 0;\n    right: 0;\n    height: 3px;\n    background: var(--gradient-primary);\n  }\n\n  &:hover {\n    box-shadow: var(--shadow-lg);\n    transform: translateY(-4px);\n  }\n\n  &.stat-card-anomaly {\n    border-color: var(--error-500);\n\n    &::before {\n      background: var(--gradient-error);\n    }\n  }\n\n  .stat-content {\n    display: flex;\n    gap: 20px;\n    align-items: center;\n  }\n\n  .stat-icon {\n    width: 64px;\n    height: 64px;\n    border-radius: 12px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    position: relative;\n    overflow: hidden;\n\n    &::after {\n      content: '';\n      position: absolute;\n      inset: 0;\n      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);\n    }\n  }\n\n  .stat-info {\n    flex: 1;\n\n    .stat-value {\n      font-size: 24px;\n      font-weight: 700;\n      color: var(--text-primary);\n      margin-bottom: 4px;\n      line-height: 1.2;\n    }\n\n    .stat-title {\n      font-size: 14px;\n      color: var(--text-secondary);\n      margin-bottom: 8px;\n      font-weight: 500;\n    }\n\n    .stat-trend {\n      font-size: 13px;\n      display: flex;\n      align-items: center;\n      gap: 4px;\n      padding: 3px 8px;\n      border-radius: 6px;\n      display: inline-flex;\n\n      &.trend-up {\n        color: var(--success-500);\n        background: rgba(16, 185, 129, 0.1);\n      }\n\n      &.trend-down {\n        color: var(--error-500);\n        background: rgba(239, 68, 68, 0.1);\n      }\n\n      .trend-label {\n        color: var(--text-tertiary);\n        margin-left: 6px;\n      }\n    }\n  }\n}\n\n.clients-section {\n  margin-bottom: 24px;\n}\n\n.clients-card {\n  border-radius: 16px;\n  border: 1px solid var(--border-light);\n  box-shadow: var(--shadow-sm);\n  transition: all var(--transition-normal);\n\n  &:hover {\n    box-shadow: var(--shadow-md);\n  }\n\n  .ant-card-head {\n    border-bottom: 1px solid var(--border-light);\n    padding: 20px 24px;\n\n    .ant-card-head-title {\n      font-weight: 600;\n      font-size: 15px;\n      color: var(--text-primary);\n    }\n  }\n\n  .ant-card-body {\n    padding: 24px;\n  }\n}\n\n.client-name-link {\n  color: var(--primary-500);\n  cursor: pointer;\n  font-weight: 500;\n\n  &:hover {\n    color: var(--primary-600);\n    text-decoration: underline;\n  }\n}\n\n.traffic-info {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  font-size: 13px;\n\n  .traffic-up {\n    color: #5579f5;\n  }\n\n  .traffic-down {\n    color: #10b981;\n  }\n}\n\n@media (max-width: 768px) {\n  .page-header-section {\n    padding: 24px 20px;\n  }\n\n  .page-title {\n    font-size: 22px;\n  }\n\n  .stat-content {\n    flex-direction: column;\n    text-align: center;\n  }\n\n  .stat-value {\n    font-size: 20px !important;\n  }\n}\n</style>\n",null],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./src/pages/Dashboard.vue","<no source>"],"names":[],"mappings":";AAyIA;EACE,WAAW;AACb;AAEA;EACE,+FAA+F;EAC/F,qCAAqC;EACrC,mBAAmB;EACnB,kBAAkB;EAClB,mBAAmB;AACrB;AAEA;EACE,aAAa;EACb,8BAA8B;EAC9B,mBAAmB;EACnB,eAAe;EACf,SAAS;AACX;AAEA;EACE,aAAa;EACb,sBAAsB;EACtB,QAAQ;AACV;AAEA;EACE,eAAe;EACf,gBAAgB;EAChB,0BAA0B;EAC1B,SAAS;EACT,gBAAgB;EAChB,6DAA6D;EAC7D,6BAA6B;EAC7B,oCAAoC;EACpC,qBAAqB;AACvB;AAEA;EACE,4BAA4B;EAC5B,eAAe;EACf,SAAS;AACX;AAEA;EACE,aAAa;EACb,mBAAmB;AACrB;AAEA;EACE,mBAAmB;AACrB;AAEA;AC9LA;ED+LE,mBAAmB;EACnB,qCAAqC;EACrC,4BAA4B;EAC5B,wCAAwC;EACxC,gBAAgB;EAChB,kBAAA;EA9IA;AAgJA;IACE,WAAW;IACX,kBAAkB;IAClB,MAAM;IACN,OAAO;IACP,QAAQ;IACR,WAAW;IACX,mCAAmC;AACrC;AAEA;IACE,4BAA4B;IAC5B,2BAA2B;AAC7B;AAEA;ACrNF;IDsNI,8BAAA;IA/IA;AAiJA;MACE,iCAAiC;AACnC;AACF;AAEA;IACE,aAAa;IACb,SAAS;IACT,mBAAmB;AACrB;AAEA;ACnOF;IDoOI,WAAW;IACX,YAAY;IACZ,mBAAmB;IACnB,aAAa;IACb,mBAAmB;IACnB,uBAAuB;IACvB,kBAAkB;IAClB,gBAAA;IAhJA;AAkJA;MACE,WAAW;MACX,kBAAkB;MAClB,QAAQ;MACR,kFAAkF;AACpF;AACF;AAEA;ACrPF;IDsPI,OAAA;IAhJA;AAkJA;MACE,eAAe;MACf,gBAAgB;MAChB,0BAA0B;MAC1B,kBAAkB;MAClB,gBAAgB;AAClB;AAEA;MACE,eAAe;MACf,4BAA4B;MAC5B,kBAAkB;MAClB,gBAAgB;AAClB;AAEA;ACvQJ;MDwQM,eAAe;MACf,aAAa;MACb,mBAAmB;MACnB,QAAQ;MACR,gBAAgB;MAChB,kBAAkB;MAClB,oBAAA;MAjJA;AAmJA;QACE,yBAAyB;QACzB,mCAAmC;AACrC;AAEA;QACE,uBAAuB;QACvB,kCAAkC;AACpC;AAEA;QACE,2BAA2B;QAC3B,gBAAgB;AAClB;AACF;AACF;AACF;AAEA;AACE;IACE,kBAAkB;AACpB;AAEA;IACE,eAAe;AACjB;AAEA;IACE,sBAAsB;IACtB,kBAAkB;AACpB;AAEA;IACE,0BAA0B;AAC5B;AACF","sourcesContent":["<template>\n  <div class=\"dashboard-page\">\n    <!-- 页面头部 -->\n    <div class=\"page-header-section\">\n      <div class=\"header-content\">\n        <div class=\"header-left\">\n          <h1 class=\"page-title\">概览</h1>\n          <p class=\"page-subtitle\">实时监控连接状态与流量数据</p>\n        </div>\n        <div class=\"header-right\">\n          <a-space>\n            <a-tooltip title=\"自动刷新\">\n              <a-switch v-model:checked=\"autoRefresh\" checked-children=\"开\" un-checked-children=\"关\" />\n            </a-tooltip>\n            <a-button @click=\"refreshData\" :loading=\"loading\">\n              <template #icon><ReloadOutlined /></template>\n              刷新\n            </a-button>\n          </a-space>\n        </div>\n      </div>\n    </div>\n\n    <!-- KPI 卡片 -->\n    <a-row :gutter=\"[20, 20]\" class=\"kpi-cards\">\n      <a-col :xs=\"24\" :sm=\"12\" :md=\"8\" v-for=\"(stat, index) in statistics\" :key=\"index\">\n        <a-card class=\"stat-card\" :bordered=\"false\" :class=\"{ 'stat-card-anomaly': stat.trend < 0 }\">\n          <div class=\"stat-content\">\n            <div class=\"stat-icon\" :style=\"{ background: stat.color + '20' }\">\n              <component :is=\"stat.icon\" :style=\"{ color: stat.color, fontSize: '32px' }\" />\n            </div>\n            <div class=\"stat-info\">\n              <div class=\"stat-value\">{{ stat.value }}</div>\n              <div class=\"stat-title\">{{ stat.title }}</div>\n              <div v-if=\"stat.trend !== undefined\" class=\"stat-trend\" :class=\"stat.trend >= 0 ? 'trend-up' : 'trend-down'\">\n                <ArrowUpOutlined v-if=\"stat.trend >= 0\" />\n                <ArrowDownOutlined v-else />\n                <span>{{ Math.abs(stat.trend) }}%</span>\n                <span class=\"trend-label\">较昨日</span>\n              </div>\n            </div>\n          </div>\n        </a-card>\n      </a-col>\n    </a-row>\n  </div>\n</template>\n\n<script setup>\nimport { ref, onMounted, onUnmounted } from 'vue';\nimport {\n  ReloadOutlined,\n  ArrowUpOutlined,\n  ArrowDownOutlined,\n  UserOutlined,\n  CloudServerOutlined,\n  ApiOutlined\n} from '@ant-design/icons-vue';\nimport { clientApi } from '@/api/client';\n\nconst autoRefresh = ref(false);\nconst loading = ref(false);\n\n// KPI 统计数据\nconst statistics = ref([\n  {\n    title: '在线客户端',\n    value: '0',\n    trend: 0,\n    color: '#10b981',\n    icon: UserOutlined\n  },\n  {\n    title: '总流量',\n    value: '0 B',\n    trend: 0,\n    color: '#f59e0b',\n    icon: CloudServerOutlined\n  },\n  {\n    title: '转发端口数',\n    value: '0',\n    color: '#6366f1',\n    icon: ApiOutlined\n  }\n]);\n\n// 字节格式化\nconst formatBytes = (bytes) => {\n  if (bytes === 0) return '0 B';\n  const k = 1024;\n  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];\n  const i = Math.floor(Math.log(bytes) / Math.log(k));\n  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];\n};\n\n// 全量客户端数据（用于 KPI 统计）\nconst allClients = ref([]);\n\n// 刷新数据\nconst refreshData = async () => {\n  loading.value = true;\n  try {\n    const data = await clientApi.getList();\n    allClients.value = Array.isArray(data) ? data : [];\n\n    // KPI 统计\n    statistics.value[0].value = allClients.value.length.toString();\n    const totalTraffic = allClients.value.reduce((sum, c) => sum + (c.trafficIn || 0) + (c.trafficOut || 0), 0);\n    statistics.value[1].value = formatBytes(totalTraffic);\n    const totalProxies = allClients.value.reduce((sum, c) => sum + (c.proxyCount || 0), 0);\n    statistics.value[2].value = totalProxies.toString();\n  } catch (error) {\n    console.error('刷新数据失败:', error);\n  } finally {\n    loading.value = false;\n  }\n};\n\nlet autoRefreshTimer = null;\n\nonMounted(() => {\n  refreshData();\n\n  autoRefreshTimer = setInterval(() => {\n    if (autoRefresh.value) {\n      refreshData();\n    }\n  }, 30000);\n});\n\nonUnmounted(() => {\n  clearInterval(autoRefreshTimer);\n});\n</script>\n\n<style scoped>\n.dashboard-page {\n  width: 100%;\n}\n\n.page-header-section {\n  background: linear-gradient(135deg, rgba(85, 121, 245, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);\n  border: 1px solid var(--border-light);\n  margin-bottom: 24px;\n  padding: 32px 28px;\n  border-radius: 16px;\n}\n\n.header-content {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 20px;\n}\n\n.header-left {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n\n.page-title {\n  font-size: 28px;\n  font-weight: 700;\n  color: var(--text-primary);\n  margin: 0;\n  line-height: 1.2;\n  background: linear-gradient(135deg, #1f2937 0%, #5579f5 100%);\n  -webkit-background-clip: text;\n  -webkit-text-fill-color: transparent;\n  background-clip: text;\n}\n\n.page-subtitle {\n  color: var(--text-secondary);\n  font-size: 15px;\n  margin: 0;\n}\n\n.header-right {\n  display: flex;\n  align-items: center;\n}\n\n.kpi-cards {\n  margin-bottom: 24px;\n}\n\n.stat-card {\n  border-radius: 16px;\n  border: 1px solid var(--border-light);\n  box-shadow: var(--shadow-sm);\n  transition: all var(--transition-normal);\n  overflow: hidden;\n  position: relative;\n\n  &::before {\n    content: '';\n    position: absolute;\n    top: 0;\n    left: 0;\n    right: 0;\n    height: 3px;\n    background: var(--gradient-primary);\n  }\n\n  &:hover {\n    box-shadow: var(--shadow-lg);\n    transform: translateY(-4px);\n  }\n\n  &.stat-card-anomaly {\n    border-color: var(--error-500);\n\n    &::before {\n      background: var(--gradient-error);\n    }\n  }\n\n  .stat-content {\n    display: flex;\n    gap: 20px;\n    align-items: center;\n  }\n\n  .stat-icon {\n    width: 64px;\n    height: 64px;\n    border-radius: 12px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    position: relative;\n    overflow: hidden;\n\n    &::after {\n      content: '';\n      position: absolute;\n      inset: 0;\n      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);\n    }\n  }\n\n  .stat-info {\n    flex: 1;\n\n    .stat-value {\n      font-size: 24px;\n      font-weight: 700;\n      color: var(--text-primary);\n      margin-bottom: 4px;\n      line-height: 1.2;\n    }\n\n    .stat-title {\n      font-size: 14px;\n      color: var(--text-secondary);\n      margin-bottom: 8px;\n      font-weight: 500;\n    }\n\n    .stat-trend {\n      font-size: 13px;\n      display: flex;\n      align-items: center;\n      gap: 4px;\n      padding: 3px 8px;\n      border-radius: 6px;\n      display: inline-flex;\n\n      &.trend-up {\n        color: var(--success-500);\n        background: rgba(16, 185, 129, 0.1);\n      }\n\n      &.trend-down {\n        color: var(--error-500);\n        background: rgba(239, 68, 68, 0.1);\n      }\n\n      .trend-label {\n        color: var(--text-tertiary);\n        margin-left: 6px;\n      }\n    }\n  }\n}\n\n@media (max-width: 768px) {\n  .page-header-section {\n    padding: 24px 20px;\n  }\n\n  .page-title {\n    font-size: 22px;\n  }\n\n  .stat-content {\n    flex-direction: column;\n    text-align: center;\n  }\n\n  .stat-value {\n    font-size: 20px !important;\n  }\n}\n</style>\n",null],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
 
 /***/ },
 
-/***/ 6299
+/***/ 1627
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 // ESM COMPAT FLAG
@@ -333,8 +280,6 @@ __webpack_require__.d(__webpack_exports__, {
 
 // EXTERNAL MODULE: ./node_modules/vue/dist/vue.esm-bundler.js + 6 modules
 var vue_esm_bundler = __webpack_require__(1425);
-// EXTERNAL MODULE: ./node_modules/vue-router/dist/vue-router.mjs + 1 modules
-var vue_router = __webpack_require__(4965);
 // EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/UserOutlined.js + 1 modules
 var UserOutlined = __webpack_require__(9309);
 // EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/CloudServerOutlined.js + 1 modules
@@ -433,25 +378,12 @@ var _hoisted_7 = {
 var _hoisted_8 = {
   "class": "stat-title"
 };
-var _hoisted_9 = ["onClick"];
-var _hoisted_10 = {
-  key: 3,
-  "class": "traffic-info"
-};
-var _hoisted_11 = {
-  "class": "traffic-up"
-};
-var _hoisted_12 = {
-  "class": "traffic-down"
-};
-
 
 
 
 /* harmony default export */ const Dashboardvue_type_script_setup_true_lang_js = ({
   __name: 'Dashboard',
   setup: function setup(__props) {
-    var router = (0,vue_router/* useRouter */.rd)();
     var autoRefresh = (0,vue_esm_bundler/* ref */.KR)(false);
     var loading = (0,vue_esm_bundler/* ref */.KR)(false);
 
@@ -475,47 +407,6 @@ var _hoisted_12 = {
       icon: ApiOutlined/* default */.A
     }]);
 
-    // 客户端表格列
-    var clientColumns = [{
-      title: '客户端名称',
-      key: 'name',
-      width: 160
-    }, {
-      title: 'IP 地址',
-      key: 'ip',
-      width: 130
-    }, {
-      title: '状态',
-      key: 'status',
-      width: 90
-    }, {
-      title: '流量',
-      key: 'traffic',
-      width: 160
-    }, {
-      title: '连接数',
-      key: 'connections',
-      width: 90
-    }, {
-      title: '转发端口数',
-      key: 'proxyCount',
-      width: 110
-    }, {
-      title: '机器码',
-      key: 'machineCode',
-      width: 160
-    }, {
-      title: '上次心跳',
-      key: 'lastHeartbeat',
-      width: 140
-    }];
-
-    // 客户端列表（分页）
-    var clientList = (0,vue_esm_bundler/* ref */.KR)([]);
-    var clientPage = (0,vue_esm_bundler/* ref */.KR)(1);
-    var clientPageSize = (0,vue_esm_bundler/* ref */.KR)(20);
-    var clientTotal = (0,vue_esm_bundler/* ref */.KR)(0);
-
     // 字节格式化
     var formatBytes = function formatBytes(bytes) {
       if (bytes === 0) return '0 B';
@@ -525,31 +416,13 @@ var _hoisted_12 = {
       return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
     };
 
-    // 获取心跳颜色
-    var getHeartbeatColor = function getHeartbeatColor(ms) {
-      if (ms === undefined || ms === null || ms === 0) return 'default';
-      if (ms < 60000) return 'success';
-      if (ms < 300000) return 'warning';
-      return 'error';
-    };
-
-    // 格式化心跳时间显示
-    var formatHeartbeatTime = function formatHeartbeatTime(ms) {
-      if (ms === undefined || ms === null || ms === 0) return '-';
-      if (ms < 1000) return ms + 'ms';
-      if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
-      var minutes = Math.floor(ms / 60000);
-      var seconds = Math.floor(ms % 60000 / 1000);
-      return minutes + 'm' + seconds + 's';
-    };
-
-    // 全量客户端数据（用于 KPI 统计 + 客户端分页）
+    // 全量客户端数据（用于 KPI 统计）
     var allClients = (0,vue_esm_bundler/* ref */.KR)([]);
 
     // 刷新数据
     var refreshData = /*#__PURE__*/function () {
       var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-        var data, totalTraffic, totalProxies, start, end, _t;
+        var data, totalTraffic, totalProxies, _t;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.p = _context.n) {
             case 0:
@@ -571,12 +444,6 @@ var _hoisted_12 = {
                 return sum + (c.proxyCount || 0);
               }, 0);
               statistics.value[2].value = totalProxies.toString();
-
-              // 客户端表格分页（客户端侧分页）
-              clientTotal.value = allClients.value.length;
-              start = (clientPage.value - 1) * clientPageSize.value;
-              end = start + clientPageSize.value;
-              clientList.value = allClients.value.slice(start, end);
               _context.n = 4;
               break;
             case 3:
@@ -596,14 +463,6 @@ var _hoisted_12 = {
         return _ref.apply(this, arguments);
       };
     }();
-    var handleClientPageChange = function handleClientPageChange(page, pageSize) {
-      clientPage.value = page;
-      clientPageSize.value = pageSize;
-      refreshData();
-    };
-    var goToClientDetail = function goToClientDetail(id) {
-      router.push("/clients/".concat(id));
-    };
     var autoRefreshTimer = null;
     (0,vue_esm_bundler/* onMounted */.sV)(function () {
       refreshData();
@@ -624,9 +483,6 @@ var _hoisted_12 = {
       var _component_a_card = (0,vue_esm_bundler/* resolveComponent */.g2)("a-card");
       var _component_a_col = (0,vue_esm_bundler/* resolveComponent */.g2)("a-col");
       var _component_a_row = (0,vue_esm_bundler/* resolveComponent */.g2)("a-row");
-      var _component_a_badge = (0,vue_esm_bundler/* resolveComponent */.g2)("a-badge");
-      var _component_a_ellipsis = (0,vue_esm_bundler/* resolveComponent */.g2)("a-ellipsis");
-      var _component_a_table = (0,vue_esm_bundler/* resolveComponent */.g2)("a-table");
       return (0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("div", _hoisted_1, [(0,vue_esm_bundler/* createCommentVNode */.Q3)(" 页面头部 "), (0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_2, [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_3, [_cache[2] || (_cache[2] = (0,vue_esm_bundler/* createElementVNode */.Lk)("div", {
         "class": "header-left"
       }, [(0,vue_esm_bundler/* createElementVNode */.Lk)("h1", {
@@ -712,83 +568,6 @@ var _hoisted_12 = {
           }), 128 /* KEYED_FRAGMENT */))];
         }),
         _: 1 /* STABLE */
-      }), (0,vue_esm_bundler/* createCommentVNode */.Q3)(" 在线客户端列表 "), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_row, {
-        gutter: [20, 20],
-        "class": "clients-section"
-      }, {
-        "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-          return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_col, {
-            xs: 24
-          }, {
-            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-              return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_card, {
-                "class": "clients-card",
-                title: "在线客户端",
-                bordered: false
-              }, {
-                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_table, {
-                    columns: clientColumns,
-                    "data-source": clientList.value,
-                    loading: loading.value,
-                    pagination: {
-                      current: clientPage.value,
-                      pageSize: clientPageSize.value,
-                      total: clientTotal.value,
-                      showSizeChanger: true,
-                      showQuickJumper: true,
-                      showTotal: function showTotal(total) {
-                        return "\u5171 ".concat(total, " \u4E2A\u5BA2\u6237\u7AEF");
-                      },
-                      pageSizeOptions: ['10', '20', '50', '100']
-                    },
-                    onChange: handleClientPageChange,
-                    "row-key": "id"
-                  }, {
-                    bodyCell: (0,vue_esm_bundler/* withCtx */.k6)(function (_ref2) {
-                      var column = _ref2.column,
-                        record = _ref2.record;
-                      return [column.key === 'name' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("a", {
-                        key: 0,
-                        "class": "client-name-link",
-                        onClick: function onClick($event) {
-                          return goToClientDetail(record.id);
-                        }
-                      }, (0,vue_esm_bundler/* toDisplayString */.v_)(record.name), 9 /* TEXT, PROPS */, _hoisted_9)) : column.key === 'ip' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
-                        key: 1
-                      }, [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.ip), 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : column.key === 'status' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_badge, {
-                        key: 2,
-                        status: "success",
-                        text: "在线"
-                      })) : column.key === 'traffic' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("div", _hoisted_10, [(0,vue_esm_bundler/* createElementVNode */.Lk)("span", _hoisted_11, "↑ " + (0,vue_esm_bundler/* toDisplayString */.v_)(formatBytes(record.trafficOut || 0)), 1 /* TEXT */), (0,vue_esm_bundler/* createElementVNode */.Lk)("span", _hoisted_12, "↓ " + (0,vue_esm_bundler/* toDisplayString */.v_)(formatBytes(record.trafficIn || 0)), 1 /* TEXT */)])) : column.key === 'connections' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
-                        key: 4
-                      }, [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.connectionCount || 0), 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : column.key === 'proxyCount' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
-                        key: 5
-                      }, [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.proxyCount || 0), 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : column.key === 'machineCode' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_ellipsis, {
-                        key: 6,
-                        length: 16,
-                        tooltip: record.machineCode
-                      }, {
-                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.machineCode), 1 /* TEXT */)];
-                        }),
-                        _: 2 /* DYNAMIC */
-                      }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["tooltip"])) : column.key === 'lastHeartbeat' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_badge, {
-                        key: 7,
-                        status: getHeartbeatColor(record.lastHeartbeatMs),
-                        text: formatHeartbeatTime(record.lastHeartbeatMs)
-                      }, null, 8 /* PROPS */, ["status", "text"])) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
-                    }),
-                    _: 1 /* STABLE */
-                  }, 8 /* PROPS */, ["data-source", "loading", "pagination"])];
-                }),
-                _: 1 /* STABLE */
-              })];
-            }),
-            _: 1 /* STABLE */
-          })];
-        }),
-        _: 1 /* STABLE */
       })]);
     };
   }
@@ -813,9 +592,9 @@ var insertStyleElement_default = /*#__PURE__*/__webpack_require__.n(insertStyleE
 // EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleTagTransform.js
 var styleTagTransform = __webpack_require__(1113);
 var styleTagTransform_default = /*#__PURE__*/__webpack_require__.n(styleTagTransform);
-// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/Dashboard.vue?vue&type=style&index=0&id=8a411822&scoped=true&lang=css
-var Dashboardvue_type_style_index_0_id_8a411822_scoped_true_lang_css = __webpack_require__(59);
-;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/Dashboard.vue?vue&type=style&index=0&id=8a411822&scoped=true&lang=css
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/Dashboard.vue?vue&type=style&index=0&id=c6ac0048&scoped=true&lang=css
+var Dashboardvue_type_style_index_0_id_c6ac0048_scoped_true_lang_css = __webpack_require__(1851);
+;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/Dashboard.vue?vue&type=style&index=0&id=c6ac0048&scoped=true&lang=css
 
       
       
@@ -837,14 +616,14 @@ options.setAttributes = (setAttributesWithoutAttributes_default());
 options.domAPI = (styleDomAPI_default());
 options.insertStyleElement = (insertStyleElement_default());
 
-var update = injectStylesIntoStyleTag_default()(Dashboardvue_type_style_index_0_id_8a411822_scoped_true_lang_css/* default */.A, options);
+var update = injectStylesIntoStyleTag_default()(Dashboardvue_type_style_index_0_id_c6ac0048_scoped_true_lang_css/* default */.A, options);
 
 
 
 
-       /* harmony default export */ const pages_Dashboardvue_type_style_index_0_id_8a411822_scoped_true_lang_css = (Dashboardvue_type_style_index_0_id_8a411822_scoped_true_lang_css/* default */.A && Dashboardvue_type_style_index_0_id_8a411822_scoped_true_lang_css/* default */.A.locals ? Dashboardvue_type_style_index_0_id_8a411822_scoped_true_lang_css/* default */.A.locals : undefined);
+       /* harmony default export */ const pages_Dashboardvue_type_style_index_0_id_c6ac0048_scoped_true_lang_css = (Dashboardvue_type_style_index_0_id_c6ac0048_scoped_true_lang_css/* default */.A && Dashboardvue_type_style_index_0_id_c6ac0048_scoped_true_lang_css/* default */.A.locals ? Dashboardvue_type_style_index_0_id_c6ac0048_scoped_true_lang_css/* default */.A.locals : undefined);
 
-;// ./src/pages/Dashboard.vue?vue&type=style&index=0&id=8a411822&scoped=true&lang=css
+;// ./src/pages/Dashboard.vue?vue&type=style&index=0&id=c6ac0048&scoped=true&lang=css
 
 // EXTERNAL MODULE: ./node_modules/vue-loader/dist/exportHelper.js
 var exportHelper = __webpack_require__(6262);
@@ -855,11 +634,11 @@ var exportHelper = __webpack_require__(6262);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(Dashboardvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-8a411822"]])
+const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(Dashboardvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-c6ac0048"]])
 
 /* harmony default export */ const Dashboard = (__exports__);
 
 /***/ }
 
 }]);
-//# sourceMappingURL=299.chunk.js.map
+//# sourceMappingURL=627.chunk.js.map

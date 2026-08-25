@@ -73,6 +73,12 @@ const routes = [
         name: 'Apps',
         component: () => import('@/pages/apps/AppList.vue'),
         meta: { requiresAuth: true, permissions: ['apps:view'] }
+      },
+      {
+        path: 'projects',
+        name: 'Projects',
+        component: () => import('@/pages/projects/ProjectList.vue'),
+        meta: { requiresAuth: true, permissions: ['projects:view'] }
       }
     ]
   },

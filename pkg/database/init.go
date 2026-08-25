@@ -23,6 +23,9 @@ func InitDatabase(db *gorm.DB) error {
 		&models.PortRange{},
 		&models.App{},
 		&models.AppPort{},
+		&models.Project{},
+		&models.ProjectDevice{},
+		&models.ProjectDeviceApp{},
 	); err != nil {
 		return err
 	}
@@ -175,6 +178,9 @@ func seedPermissions(db *gorm.DB) error {
 		{"port-ranges:manage", "管理端口段配置", "operation", "port-ranges", "增删改端口段配置"},
 		{"apps:view", "查看应用管理", "menu", "apps", "查看应用管理列表"},
 		{"apps:manage", "管理应用", "operation", "apps", "增删改应用配置"},
+		{"projects:view", "查看项目管理", "menu", "projects", "查看项目管理列表"},
+		{"projects:manage", "管理项目", "operation", "projects", "增删改项目配置"},
+		{"projects:maintain", "维护项目", "operation", "projects", "为项目设备批量生成代理"},
 	}
 
 	for _, p := range permissions {
@@ -257,6 +263,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"machine-aliases:view", "machine-aliases:manage",
 			"port-ranges:view", "port-ranges:manage",
 			"apps:view", "apps:manage",
+			"projects:view", "projects:manage", "projects:maintain",
 		},
 		"support": {
 			"dashboard:view",
@@ -264,6 +271,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"proxies:view", "proxies:manage",
 			"machine-aliases:view", "machine-aliases:manage",
 			"apps:view", "apps:manage",
+			"projects:view", "projects:maintain",
 		},
 		"on_site": {
 			"dashboard:view",
@@ -271,6 +279,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"proxies:view",
 			"machine-aliases:view",
 			"apps:view",
+			"projects:view",
 		},
 	}
 

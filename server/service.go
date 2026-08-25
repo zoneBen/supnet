@@ -15,7 +15,6 @@
 package server
 
 import (
-	"sync"
 	"bytes"
 	"context"
 	"crypto/tls"
@@ -25,6 +24,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"sync"
 	"time"
 
 	fmux "github.com/hashicorp/yamux"
@@ -35,10 +35,12 @@ import (
 
 	"supnet/pkg/auth"
 	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/database"
 	modelmetrics "supnet/pkg/metrics"
 	"supnet/pkg/msg"
 	"supnet/pkg/nathole"
 	plugin "supnet/pkg/plugin/server"
+	"supnet/pkg/services"
 	"supnet/pkg/ssh"
 	"supnet/pkg/transport"
 	httppkg "supnet/pkg/util/http"
@@ -49,8 +51,6 @@ import (
 	"supnet/pkg/util/version"
 	"supnet/pkg/util/vhost"
 	"supnet/pkg/util/xlog"
-	"supnet/pkg/database"
-	"supnet/pkg/services"
 	serverauth "supnet/server/auth"
 	"supnet/server/controller"
 	"supnet/server/group"
@@ -128,12 +128,16 @@ type Service struct {
 	userAPIService *UserAPIService
 
 	// 端口段服务
-	portRangeService   *services.PortRangeService
+	portRangeService    *services.PortRangeService
 	portRangeAPIService *PortRangeAPIService
 
 	// 应用服务
-	appService   *services.AppService
+	appService    *services.AppService
 	appAPIService *AppAPIService
+
+	// 项目服务
+	projectService    *services.ProjectService
+	projectAPIService *ProjectAPIService
 
 	// 认证 API 服务
 	authAPIService *AuthAPIService
@@ -204,6 +208,10 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	appService := services.NewAppService(db)
 	appAPIService := NewAppAPIService(appService)
 
+	// 创建项目服务
+	projectService := services.NewProjectService(db)
+	projectAPIService := NewProjectAPIService(projectService)
+
 	// 创建认证 API 服务
 	authAPIService := NewAuthAPIService(userService)
 
@@ -219,20 +227,22 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 			TCPPortManager: ports.NewManager("tcp", cfg.ProxyBindAddr, cfg.AllowPorts),
 			UDPPortManager: ports.NewManager("udp", cfg.ProxyBindAddr, cfg.AllowPorts),
 		},
-		sshTunnelListener: netpkg.NewInternalListener(),
-		httpVhostRouter:   vhost.NewRouters(),
-		authVerifier:      auth.NewAuthVerifier(cfg.Auth),
-		webServer:         webServer,
-		tlsConfig:         tlsConfig,
-		cfg:               cfg,
-		ctx:               context.Background(),
-		db:                db,
+		sshTunnelListener:   netpkg.NewInternalListener(),
+		httpVhostRouter:     vhost.NewRouters(),
+		authVerifier:        auth.NewAuthVerifier(cfg.Auth),
+		webServer:           webServer,
+		tlsConfig:           tlsConfig,
+		cfg:                 cfg,
+		ctx:                 context.Background(),
+		db:                  db,
 		userService:         userService,
 		userAPIService:      userAPIService,
 		portRangeService:    portRangeService,
 		portRangeAPIService: portRangeAPIService,
 		appService:          appService,
 		appAPIService:       appAPIService,
+		projectService:      projectService,
+		projectAPIService:   projectAPIService,
 		authAPIService:      authAPIService,
 	}
 	if webServer != nil {

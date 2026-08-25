@@ -20,10 +20,10 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
-	"slices"
 
 	"github.com/gorilla/mux"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -33,10 +33,10 @@ import (
 	pkgmetrics "supnet/pkg/metrics/mem"
 	"supnet/pkg/msg"
 	"supnet/pkg/services"
-	serverauth "supnet/server/auth"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	"supnet/pkg/util/version"
+	serverauth "supnet/server/auth"
 )
 
 // captureResponseWriter 用于捕获响应状态码
@@ -84,6 +84,10 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 
 	// 应用管理接口
 	svr.appAPIService.RegisterRoutes(subRouter)
+
+	// 项目管理接口
+	svr.projectAPIService.RegisterRoutes(subRouter)
+	subRouter.HandleFunc("/clients/{id}/maintain-project", svr.MaintainProject).Methods("POST")
 
 	// 机器码别名接口
 	subRouter.HandleFunc("/machine-aliases", svr.ListMachineAliases).Methods("GET")
@@ -181,24 +185,24 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 }
 
 type serverInfoResp struct {
-	Version               string            `json:"version"`
-	BindPort              int               `json:"bindPort"`
-	VhostHTTPPort         int               `json:"vhostHTTPPort"`
-	VhostHTTPSPort        int               `json:"vhostHTTPSPort"`
-	TCPMuxHTTPConnectPort int               `json:"tcpmuxHTTPConnectPort"`
-	KCPBindPort           int               `json:"kcpBindPort"`
-	QUICBindPort          int               `json:"quicBindPort"`
-	SubDomainHost         string            `json:"subdomainHost"`
-	MaxPoolCount          int64             `json:"maxPoolCount"`
-	MaxPortsPerClient     int64             `json:"maxPortsPerClient"`
-	HeartbeatTimeout      int64             `json:"heartbeatTimeout"`
-	AllowPortsStr         string            `json:"allowPortsStr,omitempty"`
-	TLSForce              bool              `json:"tlsForce,omitempty"`
+	Version               string `json:"version"`
+	BindPort              int    `json:"bindPort"`
+	VhostHTTPPort         int    `json:"vhostHTTPPort"`
+	VhostHTTPSPort        int    `json:"vhostHTTPSPort"`
+	TCPMuxHTTPConnectPort int    `json:"tcpmuxHTTPConnectPort"`
+	KCPBindPort           int    `json:"kcpBindPort"`
+	QUICBindPort          int    `json:"quicBindPort"`
+	SubDomainHost         string `json:"subdomainHost"`
+	MaxPoolCount          int64  `json:"maxPoolCount"`
+	MaxPortsPerClient     int64  `json:"maxPortsPerClient"`
+	HeartbeatTimeout      int64  `json:"heartbeatTimeout"`
+	AllowPortsStr         string `json:"allowPortsStr,omitempty"`
+	TLSForce              bool   `json:"tlsForce,omitempty"`
 
-	TotalTrafficIn  int64             `json:"totalTrafficIn"`
-	TotalTrafficOut int64             `json:"totalTrafficOut"`
-	CurConns        int64             `json:"curConns"`
-	ClientCounts    int64             `json:"clientCounts"`
+	TotalTrafficIn  int64            `json:"totalTrafficIn"`
+	TotalTrafficOut int64            `json:"totalTrafficOut"`
+	CurConns        int64            `json:"curConns"`
+	ClientCounts    int64            `json:"clientCounts"`
 	ProxyTypeCounts map[string]int64 `json:"proxyTypeCount"`
 }
 
@@ -1145,16 +1149,16 @@ func (svr *Service) deleteProxies(w http.ResponseWriter, r *http.Request) {
 
 // ShellSession represents a shell session
 type ShellSession struct {
-	SessionID string `json:"sessionID"`
-	ClientID  string `json:"clientID"`
-	Command   string `json:"command"`
+	SessionID string   `json:"sessionID"`
+	ClientID  string   `json:"clientID"`
+	Command   string   `json:"command"`
 	Args      []string `json:"args"`
-	StartTime int64 `json:"startTime"`
-	EndTime   int64 `json:"endTime"`
-	ExitCode  int `json:"exitCode"`
-	IsRunning bool `json:"isRunning"`
+	StartTime int64    `json:"startTime"`
+	EndTime   int64    `json:"endTime"`
+	ExitCode  int      `json:"exitCode"`
+	IsRunning bool     `json:"isRunning"`
 	Output    []string `json:"output"`
-	Error     string `json:"error"`
+	Error     string   `json:"error"`
 }
 
 // ExecShellCmd executes a shell command on the client

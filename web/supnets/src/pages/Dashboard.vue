@@ -43,66 +43,11 @@
         </a-card>
       </a-col>
     </a-row>
-
-    <!-- 在线客户端列表 -->
-    <a-row :gutter="[20, 20]" class="clients-section">
-      <a-col :xs="24">
-        <a-card class="clients-card" title="在线客户端" :bordered="false">
-          <a-table
-            :columns="clientColumns"
-            :data-source="clientList"
-            :loading="loading"
-            :pagination="{
-              current: clientPage,
-              pageSize: clientPageSize,
-              total: clientTotal,
-              showSizeChanger: true,
-              showQuickJumper: true,
-              showTotal: (total) => `共 ${total} 个客户端`,
-              pageSizeOptions: ['10', '20', '50', '100']
-            }"
-            @change="handleClientPageChange"
-            row-key="id"
-          >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'name'">
-                <a class="client-name-link" @click="goToClientDetail(record.id)">{{ record.name }}</a>
-              </template>
-              <template v-else-if="column.key === 'ip'">
-                {{ record.ip }}
-              </template>
-              <template v-else-if="column.key === 'status'">
-                <a-badge status="success" text="在线" />
-              </template>
-              <template v-else-if="column.key === 'traffic'">
-                <div class="traffic-info">
-                  <span class="traffic-up">↑ {{ formatBytes(record.trafficOut || 0) }}</span>
-                  <span class="traffic-down">↓ {{ formatBytes(record.trafficIn || 0) }}</span>
-                </div>
-              </template>
-              <template v-else-if="column.key === 'connections'">
-                {{ record.connectionCount || 0 }}
-              </template>
-              <template v-else-if="column.key === 'proxyCount'">
-                {{ record.proxyCount || 0 }}
-              </template>
-              <template v-else-if="column.key === 'machineCode'">
-                <a-ellipsis :length="16" :tooltip="record.machineCode">{{ record.machineCode }}</a-ellipsis>
-              </template>
-              <template v-else-if="column.key === 'lastHeartbeat'">
-                <a-badge :status="getHeartbeatColor(record.lastHeartbeatMs)" :text="formatHeartbeatTime(record.lastHeartbeatMs)" />
-              </template>
-            </template>
-          </a-table>
-        </a-card>
-      </a-col>
-    </a-row>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
 import {
   ReloadOutlined,
   ArrowUpOutlined,
@@ -112,8 +57,6 @@ import {
   ApiOutlined
 } from '@ant-design/icons-vue';
 import { clientApi } from '@/api/client';
-
-const router = useRouter();
 
 const autoRefresh = ref(false);
 const loading = ref(false);
@@ -142,56 +85,6 @@ const statistics = ref([
   }
 ]);
 
-// 客户端表格列
-const clientColumns = [
-  {
-    title: '客户端名称',
-    key: 'name',
-    width: 160
-  },
-  {
-    title: 'IP 地址',
-    key: 'ip',
-    width: 130
-  },
-  {
-    title: '状态',
-    key: 'status',
-    width: 90
-  },
-  {
-    title: '流量',
-    key: 'traffic',
-    width: 160
-  },
-  {
-    title: '连接数',
-    key: 'connections',
-    width: 90
-  },
-  {
-    title: '转发端口数',
-    key: 'proxyCount',
-    width: 110
-  },
-  {
-    title: '机器码',
-    key: 'machineCode',
-    width: 160
-  },
-  {
-    title: '上次心跳',
-    key: 'lastHeartbeat',
-    width: 140
-  }
-];
-
-// 客户端列表（分页）
-const clientList = ref([]);
-const clientPage = ref(1);
-const clientPageSize = ref(20);
-const clientTotal = ref(0);
-
 // 字节格式化
 const formatBytes = (bytes) => {
   if (bytes === 0) return '0 B';
@@ -201,25 +94,7 @@ const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-// 获取心跳颜色
-const getHeartbeatColor = (ms) => {
-  if (ms === undefined || ms === null || ms === 0) return 'default';
-  if (ms < 60000) return 'success';
-  if (ms < 300000) return 'warning';
-  return 'error';
-};
-
-// 格式化心跳时间显示
-const formatHeartbeatTime = (ms) => {
-  if (ms === undefined || ms === null || ms === 0) return '-';
-  if (ms < 1000) return ms + 'ms';
-  if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
-  const minutes = Math.floor(ms / 60000);
-  const seconds = Math.floor((ms % 60000) / 1000);
-  return minutes + 'm' + seconds + 's';
-};
-
-// 全量客户端数据（用于 KPI 统计 + 客户端分页）
+// 全量客户端数据（用于 KPI 统计）
 const allClients = ref([]);
 
 // 刷新数据
@@ -235,27 +110,11 @@ const refreshData = async () => {
     statistics.value[1].value = formatBytes(totalTraffic);
     const totalProxies = allClients.value.reduce((sum, c) => sum + (c.proxyCount || 0), 0);
     statistics.value[2].value = totalProxies.toString();
-
-    // 客户端表格分页（客户端侧分页）
-    clientTotal.value = allClients.value.length;
-    const start = (clientPage.value - 1) * clientPageSize.value;
-    const end = start + clientPageSize.value;
-    clientList.value = allClients.value.slice(start, end);
   } catch (error) {
     console.error('刷新数据失败:', error);
   } finally {
     loading.value = false;
   }
-};
-
-const handleClientPageChange = (page, pageSize) => {
-  clientPage.value = page;
-  clientPageSize.value = pageSize;
-  refreshData();
-};
-
-const goToClientDetail = (id) => {
-  router.push(`/clients/${id}`);
 };
 
 let autoRefreshTimer = null;
@@ -426,62 +285,6 @@ onUnmounted(() => {
         margin-left: 6px;
       }
     }
-  }
-}
-
-.clients-section {
-  margin-bottom: 24px;
-}
-
-.clients-card {
-  border-radius: 16px;
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-
-  &:hover {
-    box-shadow: var(--shadow-md);
-  }
-
-  .ant-card-head {
-    border-bottom: 1px solid var(--border-light);
-    padding: 20px 24px;
-
-    .ant-card-head-title {
-      font-weight: 600;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-  }
-
-  .ant-card-body {
-    padding: 24px;
-  }
-}
-
-.client-name-link {
-  color: var(--primary-500);
-  cursor: pointer;
-  font-weight: 500;
-
-  &:hover {
-    color: var(--primary-600);
-    text-decoration: underline;
-  }
-}
-
-.traffic-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-
-  .traffic-up {
-    color: #5579f5;
-  }
-
-  .traffic-down {
-    color: #10b981;
   }
 }
 
