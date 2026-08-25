@@ -29,6 +29,7 @@ import (
 	"supnet/client/proxy"
 	"supnet/pkg/config"
 	"supnet/pkg/config/v1/validation"
+	"supnet/pkg/util/machine"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	netpkg "supnet/pkg/util/net"
@@ -41,6 +42,8 @@ type GeneralResponse struct {
 
 func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) {
 	helper.Router.HandleFunc("/healthz", svr.healthz)
+	// Public status API (no auth required)
+	helper.Router.HandleFunc("/api/public/status", svr.apiPublicStatus).Methods("GET")
 	subRouter := helper.Router.NewRoute().Subrouter()
 
 	subRouter.Use(helper.AuthMiddleware.Middleware)
@@ -259,4 +262,72 @@ func (svr *Service) apiPutConfig(w http.ResponseWriter, r *http.Request) {
 		log.Warnf("%s", res.Msg)
 		return
 	}
+}
+
+type PublicStatusResp struct {
+	Connected      bool                  `json:"connected"`
+	LastHeartbeat  string                `json:"last_heartbeat"`
+	RunID          string                `json:"run_id"`
+	MachineCode    string                `json:"machine_code"`
+	Proxies        []PublicProxyStatus   `json:"proxies"`
+}
+
+type PublicProxyStatus struct {
+	Name         string `json:"name"`
+	Type         string `json:"type"`
+	Status       string `json:"status"`
+	Err          string `json:"err,omitempty"`
+	LocalAddr    string `json:"local_addr"`
+	RemoteAddr   string `json:"remote_addr"`
+	BytesIn      int64  `json:"bytes_in"`
+	BytesOut     int64  `json:"bytes_out"`
+	LastConnTime string `json:"last_conn_time"`
+}
+
+// GET /api/public/status
+func (svr *Service) apiPublicStatus(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	resp := PublicStatusResp{
+		MachineCode: machine.GenerateMachineCode(),
+		Proxies:     make([]PublicProxyStatus, 0),
+	}
+
+	svr.ctlMu.RLock()
+	ctl := svr.ctl
+	svr.ctlMu.RUnlock()
+
+	if ctl != nil {
+		resp.Connected = true
+		resp.RunID = ctl.RunID()
+		resp.LastHeartbeat = ctl.LastPong().Format(time.RFC3339)
+
+		ps := ctl.pm.GetAllProxyStatus()
+		for _, status := range ps {
+			psr := PublicProxyStatus{
+				Name:       status.Name,
+				Type:       status.Type,
+				Status:     status.Phase,
+				Err:        status.Err,
+				RemoteAddr: status.RemoteAddr,
+				BytesIn:    status.BytesIn,
+				BytesOut:   status.BytesOut,
+			}
+			baseCfg := status.Cfg.GetBaseConfig()
+			if baseCfg.LocalPort != 0 {
+				psr.LocalAddr = net.JoinHostPort(baseCfg.LocalIP, strconv.Itoa(baseCfg.LocalPort))
+			}
+			if !status.LastConnTime.IsZero() {
+				psr.LastConnTime = status.LastConnTime.Format(time.RFC3339)
+			}
+			resp.Proxies = append(resp.Proxies, psr)
+		}
+	}
+
+	slices.SortFunc(resp.Proxies, func(a, b PublicProxyStatus) int {
+		return cmp.Compare(a.Name, b.Name)
+	})
+
+	buf, _ := json.Marshal(&resp)
+	_, _ = w.Write(buf)
 }

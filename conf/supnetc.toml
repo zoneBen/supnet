@@ -1,9 +1,12 @@
-serverAddr = "127.0.0.1"
-serverPort = 7000
+serverAddr = "supnet.mrcong.cn"
+serverPort = 30001
+auth.method = "token"
+auth.token = "26ca2f3dd56b8846033d755a6b"
+transport.heartbeatInterval = 60
+transport.heartbeatTimeout = 90
+transport.tls.enable = true
 
-[[proxies]]
-name = "test-tcp"
-type = "tcp"
-localIP = "127.0.0.1"
-localPort = 22
-remotePort = 6000
+webServer.addr = "127.0.0.1"
+webServer.port = 7400
+webServer.user = "admin"
+webServer.password = "admin"

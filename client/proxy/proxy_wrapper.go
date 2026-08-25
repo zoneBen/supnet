@@ -57,6 +57,13 @@ type WorkingStatus struct {
 
 	// Got from server.
 	RemoteAddr string `json:"remote_addr"`
+
+	// Traffic statistics.
+	BytesIn  int64 `json:"bytes_in"`
+	BytesOut int64 `json:"bytes_out"`
+
+	// Last user connection time.
+	LastConnTime time.Time `json:"last_conn_time"`
 }
 
 type Wrapper struct {
@@ -80,6 +87,10 @@ type Wrapper struct {
 	closeCh          chan struct{}
 	healthNotifyCh   chan struct{}
 	mu               sync.RWMutex
+
+	bytesIn  atomic.Int64
+	bytesOut atomic.Int64
+	lastConn atomic.Value // time.Time
 
 	xl  *xlog.Logger
 	ctx context.Context
@@ -118,6 +129,12 @@ func NewWrapper(
 	}
 
 	pw.pxy = NewProxy(pw.ctx, pw.Cfg, clientCfg, pw.msgTransporter)
+	pw.pxy.SetTrafficCallback(func(bytesIn, bytesOut int64) {
+		pw.AddTraffic(bytesIn, bytesOut)
+	})
+	pw.pxy.SetConnTimeCallback(func() {
+		pw.MarkConnTime()
+	})
 	return pw
 }
 
@@ -268,12 +285,32 @@ func (pw *Wrapper) GetStatus() *WorkingStatus {
 	pw.mu.RLock()
 	defer pw.mu.RUnlock()
 	ps := &WorkingStatus{
-		Name:       pw.Name,
-		Type:       pw.Type,
-		Phase:      pw.Phase,
-		Err:        pw.Err,
-		Cfg:        pw.Cfg,
-		RemoteAddr: pw.RemoteAddr,
+		Name:         pw.Name,
+		Type:         pw.Type,
+		Phase:        pw.Phase,
+		Err:          pw.Err,
+		Cfg:          pw.Cfg,
+		RemoteAddr:   pw.RemoteAddr,
+		BytesIn:      pw.bytesIn.Load(),
+		BytesOut:     pw.bytesOut.Load(),
+		LastConnTime: pw.lastConnTime(),
 	}
 	return ps
+}
+
+func (pw *Wrapper) AddTraffic(bytesIn, bytesOut int64) {
+	pw.bytesIn.Add(bytesIn)
+	pw.bytesOut.Add(bytesOut)
+}
+
+func (pw *Wrapper) MarkConnTime() {
+	pw.lastConn.Store(time.Now())
+}
+
+func (pw *Wrapper) lastConnTime() time.Time {
+	v := pw.lastConn.Load()
+	if v == nil {
+		return time.Time{}
+	}
+	return v.(time.Time)
 }

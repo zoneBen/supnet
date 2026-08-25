@@ -242,6 +242,14 @@ func (ctl *Control) Done() <-chan struct{} {
 	return ctl.doneCh
 }
 
+func (ctl *Control) LastPong() time.Time {
+	return ctl.lastPong.Load().(time.Time)
+}
+
+func (ctl *Control) RunID() string {
+	return ctl.sessionCtx.RunID
+}
+
 func (ctl *Control) connectServer() (net.Conn, error) {
 	return ctl.sessionCtx.Connector.Connect()
 }

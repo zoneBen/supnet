@@ -50,6 +50,8 @@ type Proxy interface {
 	// InWorkConn accept work connections registered to server.
 	InWorkConn(net.Conn, *msg.StartWorkConn)
 	SetInWorkConnCallback(func(*v1.ProxyBaseConfig, net.Conn, *msg.StartWorkConn) /* continue */ bool)
+	SetTrafficCallback(func(bytesIn, bytesOut int64))
+	SetConnTimeCallback(func())
 	Close()
 }
 
@@ -90,6 +92,8 @@ type BaseProxy struct {
 	// It's only validate for TCP protocol now.
 	proxyPlugin        plugin.Plugin
 	inWorkConnCallback func(*v1.ProxyBaseConfig, net.Conn, *msg.StartWorkConn) /* continue */ bool
+	trafficCallback    func(bytesIn, bytesOut int64)
+	connTimeCallback   func()
 
 	mu  sync.RWMutex
 	xl  *xlog.Logger
@@ -115,6 +119,14 @@ func (pxy *BaseProxy) Close() {
 
 func (pxy *BaseProxy) SetInWorkConnCallback(cb func(*v1.ProxyBaseConfig, net.Conn, *msg.StartWorkConn) bool) {
 	pxy.inWorkConnCallback = cb
+}
+
+func (pxy *BaseProxy) SetTrafficCallback(cb func(bytesIn, bytesOut int64)) {
+	pxy.trafficCallback = cb
+}
+
+func (pxy *BaseProxy) SetConnTimeCallback(cb func()) {
+	pxy.connTimeCallback = cb
 }
 
 func (pxy *BaseProxy) InWorkConn(conn net.Conn, m *msg.StartWorkConn) {
@@ -210,6 +222,10 @@ func (pxy *BaseProxy) HandleTCPWorkConnection(workConn net.Conn, m *msg.StartWor
 	xl.Debugf("join connections, localConn(l[%s] r[%s]) workConn(l[%s] r[%s])", localConn.LocalAddr().String(),
 		localConn.RemoteAddr().String(), workConn.LocalAddr().String(), workConn.RemoteAddr().String())
 
+	if pxy.connTimeCallback != nil {
+		pxy.connTimeCallback()
+	}
+
 	if extraInfo.ProxyProtocolHeader != nil {
 		if _, err := extraInfo.ProxyProtocolHeader.WriteTo(localConn); err != nil {
 			workConn.Close()
@@ -218,10 +234,13 @@ func (pxy *BaseProxy) HandleTCPWorkConnection(workConn net.Conn, m *msg.StartWor
 		}
 	}
 
-	_, _, errs := libio.Join(localConn, remote)
+	inCount, outCount, errs := libio.Join(localConn, remote)
 	xl.Debugf("join connections closed")
 	if len(errs) > 0 {
 		xl.Tracef("join connections errors: %v", errs)
+	}
+	if pxy.trafficCallback != nil {
+		pxy.trafficCallback(inCount, outCount)
 	}
 	if compressionResourceRecycleFn != nil {
 		compressionResourceRecycleFn()
