@@ -54,6 +54,10 @@ func (s *UserAPIService) RegisterRoutes(r *mux.Router) {
 func (s *UserAPIService) ListUsers(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "users:view") {
+		return
+	}
+
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	if page <= 0 {
 		page = 1
@@ -84,6 +88,10 @@ func (s *UserAPIService) ListUsers(w http.ResponseWriter, r *http.Request) {
 // CreateUser 创建用户
 func (s *UserAPIService) CreateUser(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "users:create") {
+		return
+	}
 
 	var req struct {
 		LoginName  string   `json:"loginName"`
@@ -165,6 +173,10 @@ func (s *UserAPIService) CreateUser(w http.ResponseWriter, r *http.Request) {
 func (s *UserAPIService) GetUser(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "users:view") {
+		return
+	}
+
 	id := r.URL.Query().Get("id")
 	if id == "" {
 		id = mux.Vars(r)["id"]
@@ -195,6 +207,10 @@ func (s *UserAPIService) GetUser(w http.ResponseWriter, r *http.Request) {
 // UpdateUser 更新用户信息
 func (s *UserAPIService) UpdateUser(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "users:update") {
+		return
+	}
 
 	id := mux.Vars(r)["id"]
 	var req struct {
@@ -255,6 +271,10 @@ func (s *UserAPIService) UpdateUser(w http.ResponseWriter, r *http.Request) {
 func (s *UserAPIService) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "users:delete") {
+		return
+	}
+
 	id := mux.Vars(r)["id"]
 	if err := s.service.DeleteUser(id); err != nil {
 		http.Error(w, `{"code":500,"msg":"`+err.Error()+`"}`, http.StatusInternalServerError)
@@ -271,6 +291,10 @@ func (s *UserAPIService) DeleteUser(w http.ResponseWriter, r *http.Request) {
 // SetUserStatus 设置用户状态
 func (s *UserAPIService) SetUserStatus(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "users:update") {
+		return
+	}
 
 	id := mux.Vars(r)["id"]
 	var req struct {
@@ -297,6 +321,10 @@ func (s *UserAPIService) SetUserStatus(w http.ResponseWriter, r *http.Request) {
 func (s *UserAPIService) GetUserRoles(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "users:view") {
+		return
+	}
+
 	id := mux.Vars(r)["id"]
 	roles, err := s.service.GetUserRoles(id)
 	if err != nil {
@@ -315,6 +343,10 @@ func (s *UserAPIService) GetUserRoles(w http.ResponseWriter, r *http.Request) {
 // AssignRoles 分配角色
 func (s *UserAPIService) AssignRoles(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "users:update") {
+		return
+	}
 
 	id := mux.Vars(r)["id"]
 	var req struct {
@@ -341,6 +373,10 @@ func (s *UserAPIService) AssignRoles(w http.ResponseWriter, r *http.Request) {
 func (s *UserAPIService) ListRoles(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "roles:view") {
+		return
+	}
+
 	roles, err := s.service.ListRoles()
 	if err != nil {
 		http.Error(w, `{"code":500,"msg":"`+err.Error()+`"}`, http.StatusInternalServerError)
@@ -359,10 +395,15 @@ func (s *UserAPIService) ListRoles(w http.ResponseWriter, r *http.Request) {
 func (s *UserAPIService) CreateRole(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	if !serverauth.RequirePermission(w, r, "roles:create") {
+		return
+	}
+
 	var req struct {
-		Code        string `json:"code"`
-		Name        string `json:"name"`
-		Description string `json:"description"`
+		Code            string   `json:"code"`
+		Name            string   `json:"name"`
+		Description     string   `json:"description"`
+		PermissionIDs   []string `json:"permissionIds"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, `{"code":400,"msg":"参数错误"}`, http.StatusBadRequest)
@@ -382,6 +423,12 @@ func (s *UserAPIService) CreateRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len(req.PermissionIDs) > 0 {
+		if err := s.service.AssignRolePermissions(role.ID, req.PermissionIDs); err != nil {
+			log.Warnf("分配角色权限失败: %v", err)
+		}
+	}
+
 	resp := map[string]interface{}{
 		"code": 200,
 		"msg":  "创建成功",
@@ -394,6 +441,10 @@ func (s *UserAPIService) CreateRole(w http.ResponseWriter, r *http.Request) {
 // GetRole 获取角色
 func (s *UserAPIService) GetRole(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "roles:view") {
+		return
+	}
 
 	id := mux.Vars(r)["id"]
 	var role models.Role
@@ -414,6 +465,10 @@ func (s *UserAPIService) GetRole(w http.ResponseWriter, r *http.Request) {
 // UpdateRole 更新角色
 func (s *UserAPIService) UpdateRole(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	if !serverauth.RequirePermission(w, r, "roles:update") {
+		return
+	}
 
 	id := mux.Vars(r)["id"]
 	var req struct {

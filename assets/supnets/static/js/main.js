@@ -821,7 +821,7 @@ var routes = [{
     path: 'roles',
     name: 'Roles',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 515).then(__webpack_require__.bind(__webpack_require__, 5515));
+      return __webpack_require__.e(/* import() */ 235).then(__webpack_require__.bind(__webpack_require__, 2235));
     },
     meta: {
       requiresAuth: true,

@@ -13,7 +13,12 @@
               <template #icon><ReloadOutlined /></template>
               刷新
             </a-button>
-            <a-button type="primary" @click="showCreateModal = true" class="btn-primary">
+            <a-button
+              v-if="hasCreatePermission"
+              type="primary"
+              @click="showCreateModal = true"
+              class="btn-primary"
+            >
               <template #icon><UserAddOutlined /></template>
               新增角色
             </a-button>
@@ -38,10 +43,21 @@
               <a-button type="link" size="small" @click="viewRole(record)">
                 详情
               </a-button>
-              <a-button type="link" size="small" @click="editRole(record)">
+              <a-button
+                v-if="hasUpdatePermission"
+                type="link"
+                size="small"
+                @click="editRole(record)"
+              >
                 编辑
               </a-button>
-              <a-button type="link" size="small" danger @click="deleteRole(record)">
+              <a-button
+                v-if="hasDeletePermission"
+                type="link"
+                size="small"
+                danger
+                @click="deleteRole(record)"
+              >
                 删除
               </a-button>
             </a-space>
@@ -78,13 +94,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import {
   ReloadOutlined,
   UserOutlined,
   UserAddOutlined
 } from '@ant-design/icons-vue';
+import { useUserStore } from '@/stores/user';
 
 // 对话框组件
 import CreateRoleModal from './CreateRoleModal.vue';
@@ -93,6 +110,12 @@ import RoleDetailModal from './RoleDetailModal.vue';
 
 // API 接口
 import userApi from '@/api/user';
+
+const userStore = useUserStore();
+
+const hasCreatePermission = computed(() => userStore.hasPermission('roles:create'));
+const hasUpdatePermission = computed(() => userStore.hasPermission('roles:update'));
+const hasDeletePermission = computed(() => userStore.hasPermission('roles:delete'));
 
 // 加载状态
 const loading = ref(false);
