@@ -26,7 +26,7 @@ type MaintenanceRecordListResult struct {
 	PageSize int
 }
 
-func (s *MaintenanceRecordService) List(page, pageSize int, keyword string) (*MaintenanceRecordListResult, error) {
+func (s *MaintenanceRecordService) List(page, pageSize int, keyword string, projectID string) (*MaintenanceRecordListResult, error) {
 	if page <= 0 {
 		page = 1
 	}
@@ -35,6 +35,9 @@ func (s *MaintenanceRecordService) List(page, pageSize int, keyword string) (*Ma
 	}
 
 	query := s.db.Model(&models.MaintenanceRecord{})
+	if projectID != "" {
+		query = query.Where("project_id = ?", projectID)
+	}
 	if keyword != "" {
 		like := "%" + keyword + "%"
 		query = query.Where("project_name LIKE ? OR maintainer_name LIKE ?", like, like)

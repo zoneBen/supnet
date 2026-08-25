@@ -51,7 +51,7 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space size="small">
-              <a-button type="link" size="small" @click="viewDetail(record)">
+              <a-button type="link" size="small" @click="goToDetail(record)">
                 详情
               </a-button>
               <a-button type="link" size="small" @click="editRecord(record)" v-if="hasManagePermission">
@@ -209,12 +209,14 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { message, Modal } from 'ant-design-vue';
 import { ReloadOutlined, PlusOutlined } from '@ant-design/icons-vue';
 import { useUserStore } from '@/stores/user';
 import projectApi from '@/api/project';
 import appApi from '@/api/app';
 
+const router = useRouter();
 const userStore = useUserStore();
 const hasManagePermission = computed(() => userStore.hasPermission('projects:manage'));
 
@@ -364,16 +366,8 @@ const removeDevice = (index) => {
   form.value.devices.splice(index, 1);
 };
 
-const viewDetail = (record) => {
-  detailRecord.value = record;
-  detailDrawerVisible.value = true;
-  detailActiveKeys.value = [];
-  projectApi.get(record.id).then((res) => {
-    if (res.code === 200 && res.data) {
-      detailRecord.value = res.data;
-      detailActiveKeys.value = (res.data.devices || []).map((d) => d.id);
-    }
-  });
+const goToDetail = (record) => {
+  router.push(`/projects/${record.id}`);
 };
 
 const handleSubmit = async () => {

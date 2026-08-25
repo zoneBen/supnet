@@ -38,8 +38,9 @@ func (s *MaintenanceRecordAPIService) List(w http.ResponseWriter, r *http.Reques
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	pageSize, _ := strconv.Atoi(r.URL.Query().Get("pageSize"))
 	keyword := r.URL.Query().Get("keyword")
+	projectID := r.URL.Query().Get("projectId")
 
-	result, err := s.service.List(page, pageSize, keyword)
+	result, err := s.service.List(page, pageSize, keyword, projectID)
 	if err != nil {
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"code": 500,

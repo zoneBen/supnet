@@ -861,7 +861,17 @@ var routes = [{
     path: 'projects',
     name: 'Projects',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 523).then(__webpack_require__.bind(__webpack_require__, 4523));
+      return __webpack_require__.e(/* import() */ 231).then(__webpack_require__.bind(__webpack_require__, 2231));
+    },
+    meta: {
+      requiresAuth: true,
+      permissions: ['projects:view']
+    }
+  }, {
+    path: 'projects/:id',
+    name: 'ProjectDetail',
+    component: function component() {
+      return __webpack_require__.e(/* import() */ 24).then(__webpack_require__.bind(__webpack_require__, 4024));
     },
     meta: {
       requiresAuth: true,
@@ -871,7 +881,7 @@ var routes = [{
     path: 'maintenance-records',
     name: 'MaintenanceRecords',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 168).then(__webpack_require__.bind(__webpack_require__, 6168));
+      return __webpack_require__.e(/* import() */ 105).then(__webpack_require__.bind(__webpack_require__, 1105));
     },
     meta: {
       requiresAuth: true,
