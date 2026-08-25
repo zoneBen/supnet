@@ -54,6 +54,10 @@
           <component :is="ProjectOutlined" />
           <span>项目管理</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('maintenance:view')" key="/maintenance-records" path="/maintenance-records">
+          <component :is="FileTextOutlined" />
+          <span>维护记录</span>
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
 
@@ -198,6 +202,7 @@ import {
   ApartmentOutlined,
   AppstoreOutlined,
   ProjectOutlined,
+  FileTextOutlined,
   ThunderboltOutlined,
   FundOutlined,
   DatabaseOutlined,

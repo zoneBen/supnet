@@ -26,6 +26,7 @@ func InitDatabase(db *gorm.DB) error {
 		&models.Project{},
 		&models.ProjectDevice{},
 		&models.ProjectDeviceApp{},
+		&models.MaintenanceRecord{},
 	); err != nil {
 		return err
 	}
@@ -181,6 +182,8 @@ func seedPermissions(db *gorm.DB) error {
 		{"projects:view", "查看项目管理", "menu", "projects", "查看项目管理列表"},
 		{"projects:manage", "管理项目", "operation", "projects", "增删改项目配置"},
 		{"projects:maintain", "维护项目", "operation", "projects", "为项目设备批量生成代理"},
+		{"maintenance:view", "查看维护记录", "menu", "maintenance", "查看维护记录列表"},
+		{"maintenance:manage", "管理维护记录", "operation", "maintenance", "增删改维护记录"},
 	}
 
 	for _, p := range permissions {
@@ -264,6 +267,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"port-ranges:view", "port-ranges:manage",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:manage", "projects:maintain",
+			"maintenance:view", "maintenance:manage",
 		},
 		"support": {
 			"dashboard:view",
@@ -272,14 +276,11 @@ func assignRolePermissions(db *gorm.DB) error {
 			"machine-aliases:view", "machine-aliases:manage",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:maintain",
+			"maintenance:view", "maintenance:manage",
 		},
 		"on_site": {
-			"dashboard:view",
-			"clients:view", "clients:detail",
-			"proxies:view",
-			"machine-aliases:view",
-			"apps:view",
 			"projects:view",
+			"maintenance:view",
 		},
 	}
 

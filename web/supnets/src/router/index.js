@@ -79,6 +79,12 @@ const routes = [
         name: 'Projects',
         component: () => import('@/pages/projects/ProjectList.vue'),
         meta: { requiresAuth: true, permissions: ['projects:view'] }
+      },
+      {
+        path: 'maintenance-records',
+        name: 'MaintenanceRecords',
+        component: () => import('@/pages/maintenance/MaintenanceRecordList.vue'),
+        meta: { requiresAuth: true, permissions: ['maintenance:view'] }
       }
     ]
   },

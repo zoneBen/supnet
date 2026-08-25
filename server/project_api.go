@@ -322,6 +322,14 @@ func (svr *Service) MaintainProject(w http.ResponseWriter, r *http.Request) {
 	// 更新上次维护日期
 	_ = svr.projectService.TouchMaintained(project.ID)
 
+	// 自动创建今日维护记录（同一天同一项目只生成一条）
+	if svr.maintenanceRecordService != nil {
+		userCtx, ok := serverauth.GetUserFromContext(r)
+		if ok {
+			_ = svr.maintenanceRecordService.CreateOrUpdateToday(project.ID, project.Title, userCtx.UserID, userCtx.LoginName)
+		}
+	}
+
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"code": 200,
 		"msg":  "维护完成",

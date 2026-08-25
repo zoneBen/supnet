@@ -139,6 +139,10 @@ type Service struct {
 	projectService    *services.ProjectService
 	projectAPIService *ProjectAPIService
 
+	// 维护记录服务
+	maintenanceRecordService    *services.MaintenanceRecordService
+	maintenanceRecordAPIService *MaintenanceRecordAPIService
+
 	// 认证 API 服务
 	authAPIService *AuthAPIService
 
@@ -212,6 +216,10 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	projectService := services.NewProjectService(db)
 	projectAPIService := NewProjectAPIService(projectService)
 
+	// 创建维护记录服务
+	maintenanceRecordService := services.NewMaintenanceRecordService(db)
+	maintenanceRecordAPIService := NewMaintenanceRecordAPIService(maintenanceRecordService)
+
 	// 创建认证 API 服务
 	authAPIService := NewAuthAPIService(userService)
 
@@ -241,9 +249,11 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		portRangeAPIService: portRangeAPIService,
 		appService:          appService,
 		appAPIService:       appAPIService,
-		projectService:      projectService,
-		projectAPIService:   projectAPIService,
-		authAPIService:      authAPIService,
+		projectService:              projectService,
+		projectAPIService:           projectAPIService,
+		maintenanceRecordService:    maintenanceRecordService,
+		maintenanceRecordAPIService: maintenanceRecordAPIService,
+		authAPIService:              authAPIService,
 	}
 	if webServer != nil {
 		webServer.RouteRegister(svr.registerRouteHandlers)
