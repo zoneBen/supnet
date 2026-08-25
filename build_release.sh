@@ -19,14 +19,14 @@ ASSETS_DIR="assets/supnets/static"
 # 目标平台: "os arch arch_display_name"
 # arch_display_name 用于包名（x64 / x86 / arm64 / armv7）
 PLATFORMS=(
-  # "linux amd64 x64"
-  # "linux arm64 arm64"
-  # "linux arm armv7"
+  "linux amd64 x64"
+  "linux arm64 arm64"
+  "linux arm armv7"
   "windows amd64 x64"
-  # "windows arm64 arm64"
-  # "windows 386 x86"
-  # "darwin amd64 x64"
-  # "darwin arm64 arm64"
+  "windows arm64 arm64"
+  "windows 386 x86"
+  "darwin amd64 x64"
+  "darwin arm64 arm64"
 )
 
 LDFLAGS="-X main.Version=${VERSION} -X main.BuildTime=${BUILD_TIME} -X main.GitCommit=${GIT_COMMIT} -s -w"
