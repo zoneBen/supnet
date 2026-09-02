@@ -203,14 +203,24 @@
             />
           </template>
           <template v-else-if="column.key === 'action'">
-            <a-popconfirm
-              title="确认删除此代理？"
-              ok-text="确认"
-              cancel-text="取消"
-              @confirm="handleDeleteProxy(record.name)"
-            >
-              <a-button type="link" danger size="small" v-if="hasManageProxyPermission">删除</a-button>
-            </a-popconfirm>
+            <a-space size="small">
+              <a-button
+                type="link"
+                size="small"
+                v-if="hasManagePortBindingPermission"
+                @click="openBindingModal(record)"
+              >
+                长期
+              </a-button>
+              <a-popconfirm
+                title="确认删除此代理？"
+                ok-text="确认"
+                cancel-text="取消"
+                @confirm="handleDeleteProxy(record.name)"
+              >
+                <a-button type="link" danger size="small" v-if="hasManageProxyPermission">删除</a-button>
+              </a-popconfirm>
+            </a-space>
           </template>
         </template>
       </a-table>
@@ -397,6 +407,79 @@
         </a-form-item>
       </a-form>
     </a-modal>
+
+    <!-- 长期绑定弹窗 -->
+    <a-modal
+      v-model:open="showBindingModal"
+      title="设置长期端口绑定"
+      @ok="handleCreateBinding"
+      @cancel="handleBindingCancel"
+      :confirmLoading="bindingLoading"
+      width="500px"
+    >
+      <div class="binding-modal-content">
+        <a-alert
+          message="将此代理配置设置为长期绑定，客户端重连后自动下发"
+          type="info"
+          show-icon
+          style="margin-bottom: 16px"
+        />
+
+        <a-descriptions bordered :column="1" size="small" style="margin-bottom: 16px">
+          <a-descriptions-item label="代理名称">{{ selectedProxy?.name }}</a-descriptions-item>
+          <a-descriptions-item label="代理类型">
+            <a-tag :color="getTypeColor(selectedProxy?.type)">
+              {{ selectedProxy?.type?.toUpperCase() }}
+            </a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item label="本地地址">
+            {{ selectedProxy?.localIP }}:{{ selectedProxy?.localPort }}
+          </a-descriptions-item>
+          <a-descriptions-item label="远程端口/域名">
+            {{ selectedProxy?.remotePort || selectedProxy?.customDomains?.join(', ') || '-' }}
+          </a-descriptions-item>
+        </a-descriptions>
+
+        <a-form layout="vertical">
+          <a-form-item label="显示名称" required>
+            <a-input
+              v-model:value="bindingForm.name"
+              placeholder="便于识别的名称"
+            />
+          </a-form-item>
+
+          <a-form-item label="有效期" required>
+            <a-radio-group v-model:value="bindingForm.expireType" style="width: 100%">
+              <a-space direction="vertical" style="width: 100%">
+                <a-radio value="1day">一天</a-radio>
+                <a-radio value="1week">一周</a-radio>
+                <a-radio value="1month">一个月</a-radio>
+                <a-radio value="permanent">长期有效</a-radio>
+                <a-radio value="custom">
+                  自定义日期
+                  <a-date-picker
+                    v-if="bindingForm.expireType === 'custom'"
+                    v-model:value="bindingForm.customExpireDate"
+                    show-time
+                    format="YYYY-MM-DD HH:mm:ss"
+                    style="margin-left: 8px; width: 240px"
+                    :disabled-date="disabledDate"
+                  />
+                </a-radio>
+              </a-space>
+            </a-radio-group>
+          </a-form-item>
+
+          <a-form-item label="备注">
+            <a-textarea
+              v-model:value="bindingForm.comment"
+              placeholder="备注信息（可选）"
+              :rows="3"
+            />
+          </a-form-item>
+        </a-form>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -410,7 +493,9 @@ import clientApi from '@/api/client';
 import portRangeApi from '@/api/portRange';
 import appApi from '@/api/app';
 import projectApi from '@/api/project';
+import portBindingApi from '@/api/portBinding';
 import ShellTerminal from '@/components/shell/ShellTerminal.vue';
+import dayjs from 'dayjs';
 
 const route = useRoute();
 const router = useRouter();
@@ -447,6 +532,17 @@ const proxyForm = ref({
   localPort: null,
   remotePort: null,
   customDomains: []
+});
+
+// 长期绑定相关
+const showBindingModal = ref(false);
+const bindingLoading = ref(false);
+const selectedProxy = ref(null);
+const bindingForm = ref({
+  name: '',
+  expireType: 'permanent',
+  customExpireDate: null,
+  comment: ''
 });
 
 // 简单的字符串 hash 函数（djb2）
@@ -509,6 +605,7 @@ const hasDisconnectPermission = computed(() => userStore.hasPermission('clients:
 const hasManageProxyPermission = computed(() => userStore.hasPermission('proxies:manage'));
 const hasManageAppPermission = computed(() => userStore.hasPermission('apps:manage') && userStore.hasPermission('proxies:manage'));
 const hasMaintainProjectPermission = computed(() => userStore.hasPermission('projects:maintain'));
+const hasManagePortBindingPermission = computed(() => userStore.hasPermission('port-bindings:manage'));
 
 const proxyColumns = [
   { title: '代理名称', dataIndex: 'name', key: 'name', width: 180 },
@@ -651,6 +748,111 @@ const handleDisconnect = async () => {
   } catch (err) {
     message.error(err.message || '操作失败');
   }
+};
+
+// 长期绑定相关方法
+const openBindingModal = (record) => {
+  selectedProxy.value = record;
+  bindingForm.value.name = record.name || '';
+  bindingForm.value.expireType = 'permanent';
+  bindingForm.value.customExpireDate = null;
+  bindingForm.value.comment = '';
+  showBindingModal.value = true;
+};
+
+const handleBindingCancel = () => {
+  showBindingModal.value = false;
+  selectedProxy.value = null;
+  bindingForm.value = {
+    name: '',
+    expireType: 'permanent',
+    customExpireDate: null,
+    comment: ''
+  };
+};
+
+const calculateExpireTimestamp = () => {
+  const { expireType, customExpireDate } = bindingForm.value;
+
+  if (expireType === 'permanent') {
+    return 0;
+  }
+
+  const now = dayjs();
+  let expireDate;
+
+  switch (expireType) {
+    case '1day':
+      expireDate = now.add(1, 'day');
+      break;
+    case '1week':
+      expireDate = now.add(1, 'week');
+      break;
+    case '1month':
+      expireDate = now.add(1, 'month');
+      break;
+    case 'custom':
+      if (!customExpireDate) {
+        return 0;
+      }
+      expireDate = dayjs(customExpireDate);
+      break;
+    default:
+      return 0;
+  }
+
+  return expireDate.unix();
+};
+
+const handleCreateBinding = async () => {
+  if (!bindingForm.value.name) {
+    message.warning('请输入显示名称');
+    return;
+  }
+
+  if (bindingForm.value.expireType === 'custom' && !bindingForm.value.customExpireDate) {
+    message.warning('请选择过期日期');
+    return;
+  }
+
+  bindingLoading.value = true;
+
+  try {
+    const proxy = selectedProxy.value;
+    const expiredAt = calculateExpireTimestamp();
+
+    const data = {
+      machineCode: clientInfo.value.machineCode,
+      proxyName: proxy.name,
+      proxyType: proxy.type,
+      localIp: proxy.localIP,
+      localPort: proxy.localPort,
+      remotePort: proxy.remotePort || 0,
+      customDomains: proxy.customDomains?.join(',') || '',
+      name: bindingForm.value.name,
+      comment: bindingForm.value.comment,
+      enabled: true,
+      expiredAt: expiredAt
+    };
+
+    const response = await portBindingApi.create(data);
+
+    if (response.code === 200) {
+      message.success('长期绑定创建成功');
+      handleBindingCancel();
+    } else {
+      message.error(response.msg || '创建失败');
+    }
+  } catch (error) {
+    message.error('创建失败：' + (error.response?.data?.msg || error.message));
+  } finally {
+    bindingLoading.value = false;
+  }
+};
+
+const disabledDate = (current) => {
+  // 不能选择今天之前的日期
+  return current && current < dayjs().startOf('day');
 };
 
 // 生成应用代理名称：CODE_hash后8位_补零IP_本地端口

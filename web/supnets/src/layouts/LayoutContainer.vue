@@ -46,6 +46,10 @@
           <component :is="ApartmentOutlined" />
           <span>端口段配置</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('port-bindings:view')" key="/port-bindings" path="/port-bindings">
+          <component :is="LinkOutlined" />
+          <span>长期端口管理</span>
+        </a-menu-item>
         <a-menu-item v-if="userStore.hasPermission('apps:view')" key="/apps" path="/apps">
           <component :is="AppstoreOutlined" />
           <span>应用管理</span>
@@ -200,6 +204,7 @@ import {
   SafetyCertificateOutlined,
   TagsOutlined,
   ApartmentOutlined,
+  LinkOutlined,
   AppstoreOutlined,
   ProjectOutlined,
   FileTextOutlined,

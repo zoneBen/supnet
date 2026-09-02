@@ -1,5 +1,5 @@
 "use strict";
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[941],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[267],{
 
 /***/ 7317
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
@@ -140,6 +140,47 @@ function _deleteApp() {
   create: createApp,
   update: updateApp,
   "delete": deleteApp
+});
+
+/***/ },
+
+/***/ 7466
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   A: () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _utils_request__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(8070);
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
+  // 获取列表（支持分页、过滤）
+  list: function list(params) {
+    return _utils_request__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.get('/port-bindings', {
+      params: params
+    });
+  },
+  // 创建
+  create: function create(data) {
+    return _utils_request__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.post('/port-bindings', data);
+  },
+  // 获取详情
+  get: function get(id) {
+    return _utils_request__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.get("/port-bindings/".concat(id));
+  },
+  // 更新
+  update: function update(id, data) {
+    return _utils_request__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.put("/port-bindings/".concat(id), data);
+  },
+  // 删除
+  "delete": function _delete(id) {
+    return _utils_request__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A["delete"]("/port-bindings/".concat(id));
+  },
+  // 切换启用状态
+  toggle: function toggle(id, enabled) {
+    return _utils_request__WEBPACK_IMPORTED_MODULE_0__/* ["default"] */ .A.put("/port-bindings/".concat(id, "/toggle"), {
+      enabled: enabled
+    });
+  }
 });
 
 /***/ },
@@ -551,7 +592,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 
 /***/ },
 
-/***/ 274
+/***/ 1001
 (module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -567,38 +608,38 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, `
-.client-detail-page[data-v-a4d6baba] {
+.client-detail-page[data-v-570945ff] {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
-.page-header[data-v-a4d6baba] {
+.page-header[data-v-570945ff] {
   background: #fff;
   margin: -24px -24px 0;
   padding: 16px 24px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 .info-card {
-.ant-card-head[data-v-a4d6baba] {
+.ant-card-head[data-v-570945ff] {
     min-height: 48px;
 }
 }
 .proxy-card {
-.ant-card-head[data-v-a4d6baba] {
+.ant-card-head[data-v-570945ff] {
     min-height: 48px;
 }
 }
-.proxy-name-text[data-v-a4d6baba] {
+.proxy-name-text[data-v-570945ff] {
   font-family: monospace;
   font-size: 12px;
   color: #1677ff;
 }
 .network-card {
-.ant-card-head[data-v-a4d6baba] {
+.ant-card-head[data-v-570945ff] {
     min-height: 48px;
 }
 }
-.ip-row[data-v-a4d6baba] {
+.ip-row[data-v-570945ff] {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -606,21 +647,21 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   font-size: 12px;
   line-height: 1.6;
 }
-.ip-addr[data-v-a4d6baba] {
+.ip-addr[data-v-570945ff] {
   color: var(--text-primary);
 }
-.ip-mask[data-v-a4d6baba] {
+.ip-mask[data-v-570945ff] {
   color: var(--text-tertiary);
   font-size: 11px;
 }
-`, "",{"version":3,"sources":["webpack://./src/pages/clients/ClientDetail.vue"],"names":[],"mappings":";AAw0BA;EACE,aAAa;EACb,sBAAsB;EACtB,SAAS;AACX;AAEA;EACE,gBAAgB;EAChB,qBAAqB;EACrB,kBAAkB;EAClB,4CAA4C;AAC9C;AAEA;AACE;IACE,gBAAgB;AAClB;AACF;AAEA;AACE;IACE,gBAAgB;AAClB;AACF;AAEA;EACE,sBAAsB;EACtB,eAAe;EACf,cAAc;AAChB;AAEA;AACE;IACE,gBAAgB;AAClB;AACF;AAEA;EACE,aAAa;EACb,mBAAmB;EACnB,QAAQ;EACR,sBAAsB;EACtB,eAAe;EACf,gBAAgB;AAClB;AAEA;EACE,0BAA0B;AAC5B;AAEA;EACE,2BAA2B;EAC3B,eAAe;AACjB","sourcesContent":["<template>\n  <div class=\"client-detail-page\">\n    <!-- 面包屑 -->\n    <a-page-header\n      class=\"page-header\"\n      :title=\"'客户端详情'\"\n      :sub-title=\"clientInfo.name || '加载中...'\"\n      @back=\"goBack\"\n    >\n      <template #extra>\n        <a-space>\n          <a-tag :color=\"clientInfo.status === 'online' ? 'green' : 'red'\">\n            {{ clientInfo.status === 'online' ? '在线' : '离线' }}\n          </a-tag>\n          <a-button @click=\"goBack\">返回列表</a-button>\n        </a-space>\n      </template>\n    </a-page-header>\n\n    <!-- 基础信息卡片 -->\n    <a-card class=\"info-card\" title=\"基础信息\">\n      <a-descriptions bordered :column=\"3\" size=\"default\">\n        <a-descriptions-item label=\"客户端名称\">{{ clientInfo.name || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"IP 地址\">{{ clientInfo.ip || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"状态\">\n          <a-tag :color=\"clientInfo.status === 'online' ? 'green' : 'red'\">\n            {{ clientInfo.status === 'online' ? '在线' : '离线' }}\n          </a-tag>\n        </a-descriptions-item>\n        <a-descriptions-item label=\"版本\">{{ clientInfo.version || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"机器码\">\n          <a-text copyable>{{ clientInfo.machineCode || '-' }}</a-text>\n        </a-descriptions-item>\n        <a-descriptions-item label=\"别名\">{{ clientInfo.machineAlias || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"上次心跳\">{{ formatLastHeartbeat(clientInfo.lastHeartbeatMs) }}</a-descriptions-item>\n        <a-descriptions-item label=\"连接时间\">{{ clientInfo.connectTime || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"最后活跃\">{{ clientInfo.lastActive || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"上行流量\">{{ formatTraffic(clientInfo.trafficOut) }}</a-descriptions-item>\n        <a-descriptions-item label=\"下行流量\">{{ formatTraffic(clientInfo.trafficIn) }}</a-descriptions-item>\n        <a-descriptions-item label=\"当前连接数\">{{ clientInfo.connectionCount || 0 }}</a-descriptions-item>\n        <a-descriptions-item label=\"转发端口数\">{{ clientInfo.proxyCount || 0 }}</a-descriptions-item>\n        <a-descriptions-item label=\"操作系统\">{{ clientInfo.os || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"架构\">{{ clientInfo.arch || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"主机名\">{{ clientInfo.hostname || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"用户\">{{ clientInfo.user || '-' }}</a-descriptions-item>\n      </a-descriptions>\n\n      <template #extra>\n        <a-space>\n          <a-button\n            v-if=\"hasShellPermission\"\n            type=\"primary\"\n            @click=\"openShell\"\n            :disabled=\"clientInfo.status !== 'online'\"\n          >\n            <template #icon><component :is=\"ConsoleSqlOutlined\" /></template>\n            Shell终端\n          </a-button>\n          <a-button\n            v-if=\"hasDisconnectPermission\"\n            danger\n            @click=\"handleDisconnect\"\n            :disabled=\"clientInfo.status !== 'online'\"\n          >\n            断开连接\n          </a-button>\n        </a-space>\n      </template>\n    </a-card>\n\n    <!-- 网络配置 -->\n    <a-card v-if=\"clientInfo.networkInfo\" class=\"network-card\" title=\"网络配置\">\n      <a-collapse v-model:activeKey=\"activeNetKeys\" :bordered=\"false\">\n        <a-collapse-panel key=\"interfaces\" header=\"网络接口\">\n          <a-table\n            :data-source=\"clientInfo.networkInfo.interfaces || []\"\n            :pagination=\"false\"\n            size=\"small\"\n            row-key=\"name\"\n          >\n            <a-table-column title=\"接口名称\" dataIndex=\"name\" key=\"name\" width=\"140\" />\n            <a-table-column title=\"状态\" key=\"status\" width=\"80\">\n              <template #default=\"{ record }\">\n                <a-tag :color=\"record.flags?.includes('up') ? 'green' : 'default'\">\n                  {{ record.flags?.includes('up') ? '启用' : '禁用' }}\n                </a-tag>\n              </template>\n            </a-table-column>\n            <a-table-column title=\"MTU\" dataIndex=\"mtu\" key=\"mtu\" width=\"80\" />\n            <a-table-column title=\"MAC 地址\" dataIndex=\"hwAddr\" key=\"hwAddr\" width=\"160\">\n              <template #default=\"{ text }\">\n                <span style=\"font-family: monospace; font-size: 12px;\">{{ text || '-' }}</span>\n              </template>\n            </a-table-column>\n            <a-table-column title=\"IP 地址\" key=\"ips\">\n              <template #default=\"{ record }\">\n                <div v-if=\"record.ips && record.ips.length\">\n                  <div v-for=\"(ip, idx) in record.ips\" :key=\"idx\" class=\"ip-row\">\n                    <span class=\"ip-addr\">{{ ip }}</span>\n                    <span class=\"ip-mask\" v-if=\"record.netmasks && record.netmasks[idx]\">\n                      / {{ record.netmasks[idx] }}\n                    </span>\n                  </div>\n                </div>\n                <span v-else>-</span>\n              </template>\n            </a-table-column>\n            <a-table-column title=\"标志\" key=\"flags\" width=\"140\">\n              <template #default=\"{ record }\">\n                <a-space size=\"small\" wrap>\n                  <a-tag v-for=\"flag in record.flags\" :key=\"flag\" size=\"small\">{{ flag }}</a-tag>\n                </a-space>\n              </template>\n            </a-table-column>\n          </a-table>\n        </a-collapse-panel>\n      </a-collapse>\n    </a-card>\n\n    <!-- 代理列表 -->\n    <a-card class=\"proxy-card\" title=\"代理列表\">\n      <template #extra>\n        <a-space size=\"small\">\n          <a-button @click=\"fetchProxies\">\n            <template #icon><component :is=\"ReloadOutlined\" /></template>\n            刷新\n          </a-button>\n          <a-popconfirm\n            v-if=\"hasManageProxyPermission && proxyList.length > 0\"\n            title=\"确认删除该客户端的所有代理？\"\n            ok-text=\"确认\"\n            cancel-text=\"取消\"\n            @confirm=\"handleDeleteAllProxies\"\n          >\n            <a-button danger>\n              <template #icon><component :is=\"DeleteOutlined\" /></template>\n              全部删除\n            </a-button>\n          </a-popconfirm>\n          <a-button\n            type=\"primary\"\n            v-if=\"hasMaintainProjectPermission\"\n            @click=\"openMaintainModal\"\n          >\n            <template #icon><component :is=\"ClusterOutlined\" /></template>\n            维护项目\n          </a-button>\n          <a-button\n            type=\"primary\"\n            v-if=\"hasManageAppPermission\"\n            @click=\"openAddAppModal\"\n          >\n            <template #icon><component :is=\"AppstoreOutlined\" /></template>\n            添加应用\n          </a-button>\n          <a-button\n            type=\"primary\"\n            v-if=\"hasManageProxyPermission\"\n            @click=\"openAddProxyModal\"\n          >\n            <template #icon><component :is=\"PlusOutlined\" /></template>\n            添加代理\n          </a-button>\n        </a-space>\n      </template>\n\n      <a-table\n        :columns=\"proxyColumns\"\n        :data-source=\"proxyList\"\n        :loading=\"proxyLoading\"\n        :pagination=\"{\n          current: proxyPage,\n          pageSize: proxyPageSize,\n          total: proxyTotal,\n          showSizeChanger: true,\n          showQuickJumper: true,\n          showTotal: (total) => `共 ${total} 个代理`,\n          pageSizeOptions: ['10', '20', '50', '100']\n        }\"\n        @change=\"handleProxyPageChange\"\n        row-key=\"name\"\n      >\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'localAddr'\">\n            {{ record.localIP }}:{{ record.localPort }}\n          </template>\n          <template v-else-if=\"column.key === 'type'\">\n            <a-tag :color=\"getTypeColor(record.type)\">{{ record.type?.toUpperCase() }}</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'remote'\">\n            {{ record.remotePort || record.customDomains?.join(', ') || '-' }}\n          </template>\n          <template v-else-if=\"column.key === 'trafficIn'\">\n            {{ formatTraffic(record.todayTrafficIn) }}\n          </template>\n          <template v-else-if=\"column.key === 'trafficOut'\">\n            {{ formatTraffic(record.todayTrafficOut) }}\n          </template>\n          <template v-else-if=\"column.key === 'status'\">\n            <a-badge\n              :status=\"record.status === 'online' ? 'success' : 'default'\"\n              :text=\"record.status === 'online' ? '运行中' : '已停止'\"\n            />\n          </template>\n          <template v-else-if=\"column.key === 'action'\">\n            <a-popconfirm\n              title=\"确认删除此代理？\"\n              ok-text=\"确认\"\n              cancel-text=\"取消\"\n              @confirm=\"handleDeleteProxy(record.name)\"\n            >\n              <a-button type=\"link\" danger size=\"small\" v-if=\"hasManageProxyPermission\">删除</a-button>\n            </a-popconfirm>\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n\n    <!-- Shell 终端 -->\n    <ShellTerminal\n      v-model:visible=\"showShellModal\"\n      :client-id=\"clientId\"\n      :title=\"`Shell - ${clientInfo.name || '客户端'}`\"\n      :os=\"clientInfo.os\"\n    />\n\n    <!-- 添加应用弹窗 -->\n    <a-modal\n      v-model:open=\"showAddAppModal\"\n      title=\"添加应用\"\n      :footer=\"null\"\n      width=\"900px\"\n    >\n      <a-form :model=\"addAppForm\" layout=\"vertical\">\n        <a-row :gutter=\"16\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"选择应用\" required>\n              <a-select\n                v-model:value=\"addAppForm.appId\"\n                placeholder=\"选择要部署的应用\"\n                @change=\"onAppSelect\"\n                show-search\n                option-filter-prop=\"children\"\n              >\n                <a-select-option\n                  v-for=\"app in availableApps\"\n                  :key=\"app.id\"\n                  :value=\"app.id\"\n                >\n                  {{ app.name }} ({{ app.code }})\n                </a-select-option>\n              </a-select>\n            </a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"本地 IP\" required>\n              <a-input v-model:value=\"addAppForm.localIP\" placeholder=\"本地服务 IP，所有端口共用\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n\n        <a-divider orientation=\"left\">端口配置（可修改）</a-divider>\n\n        <a-table\n          :data-source=\"addAppForm.ports\"\n          :pagination=\"false\"\n          size=\"small\"\n          row-key=\"id\"\n        >\n          <a-table-column title=\"端口名称\" key=\"name\" width=\"140\">\n            <template #default=\"{ record }\">\n              <a-input v-model:value=\"record.name\" size=\"small\" />\n            </template>\n          </a-table-column>\n          <a-table-column title=\"类型\" key=\"proxyType\" width=\"80\">\n            <template #default=\"{ record }\">\n              <a-select v-model:value=\"record.proxyType\" size=\"small\" style=\"width: 100%\">\n                <a-select-option value=\"tcp\">TCP</a-select-option>\n                <a-select-option value=\"udp\">UDP</a-select-option>\n                <a-select-option value=\"http\">HTTP</a-select-option>\n                <a-select-option value=\"https\">HTTPS</a-select-option>\n                <a-select-option value=\"stcp\">STCP</a-select-option>\n                <a-select-option value=\"xtcp\">XTCP</a-select-option>\n              </a-select>\n            </template>\n          </a-table-column>\n          <a-table-column title=\"代理名称\" key=\"proxyName\" width=\"240\">\n            <template #default=\"{ record }\">\n              <span class=\"proxy-name-text\">{{ generateAppProxyName(record) }}</span>\n            </template>\n          </a-table-column>\n          <a-table-column title=\"本地端口\" key=\"localPort\" width=\"100\">\n            <template #default=\"{ record }\">\n              <a-input-number v-model:value=\"record.port\" :min=\"1\" :max=\"65535\" size=\"small\" style=\"width: 100%\" />\n            </template>\n          </a-table-column>\n          <a-table-column title=\"远程端口\" key=\"remotePort\" width=\"100\">\n            <template #default=\"{ record }\">\n              <a-input-number v-model:value=\"record.remotePort\" :min=\"1\" :max=\"65535\" size=\"small\" style=\"width: 100%\" />\n            </template>\n          </a-table-column>\n          <a-table-column title=\"描述\" key=\"description\">\n            <template #default=\"{ record }\">\n              <a-input v-model:value=\"record.description\" size=\"small\" />\n            </template>\n          </a-table-column>\n        </a-table>\n\n        <a-form-item style=\"margin-top: 16px\">\n          <a-space>\n            <a-button type=\"primary\" @click=\"handleAddApp\" :loading=\"addAppLoading\">\n              确认添加全部\n            </a-button>\n            <a-button @click=\"showAddAppModal = false\">取消</a-button>\n          </a-space>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n\n    <!-- 维护项目弹窗 -->\n    <a-modal\n      v-model:open=\"showMaintainModal\"\n      title=\"维护项目\"\n      :footer=\"null\"\n      width=\"480px\"\n    >\n      <a-alert\n        type=\"info\"\n        show-icon\n        style=\"margin-bottom: 16px\"\n        message=\"将为所选项目下每个设备的部署应用批量生成代理\"\n      />\n      <a-form layout=\"vertical\">\n        <a-form-item label=\"选择项目\" required>\n          <a-select\n            v-model:value=\"maintainProjectId\"\n            placeholder=\"选择要维护的项目\"\n            show-search\n            option-filter-prop=\"label\"\n            :options=\"maintainProjectOptions\"\n          />\n        </a-form-item>\n        <a-form-item style=\"margin-bottom: 0\">\n          <a-space>\n            <a-button type=\"primary\" @click=\"handleMaintain\" :loading=\"maintainLoading\">\n              确认生成代理\n            </a-button>\n            <a-button @click=\"showMaintainModal = false\">取消</a-button>\n          </a-space>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n\n    <!-- 添加代理弹窗 -->\n    <a-modal\n      v-model:open=\"showAddProxyModal\"\n      title=\"添加代理\"\n      :footer=\"null\"\n      width=\"600px\"\n      @ok=\"handleAddProxy\"\n    >\n      <a-form :model=\"proxyForm\" layout=\"vertical\">\n        <a-form-item label=\"代理类型\">\n          <a-select v-model:value=\"proxyForm.type\" placeholder=\"选择代理类型\">\n            <a-select-option value=\"tcp\">TCP</a-select-option>\n            <a-select-option value=\"udp\">UDP</a-select-option>\n            <a-select-option value=\"http\">HTTP</a-select-option>\n            <a-select-option value=\"https\">HTTPS</a-select-option>\n            <a-select-option value=\"stcp\">STCP</a-select-option>\n            <a-select-option value=\"xtcp\">XTCP</a-select-option>\n          </a-select>\n        </a-form-item>\n        <a-form-item label=\"代理名称\">\n          <a-input v-model:value=\"proxyForm.name\" placeholder=\"请输入代理名称\" />\n        </a-form-item>\n        <a-form-item label=\"本地 IP\">\n          <a-input v-model:value=\"proxyForm.localIP\" placeholder=\"默认 127.0.0.1\" />\n        </a-form-item>\n        <a-form-item label=\"本地端口\">\n          <a-input-number v-model:value=\"proxyForm.localPort\" :min=\"1\" :max=\"65535\" style=\"width: 100%\" placeholder=\"本地服务端口\" />\n        </a-form-item>\n        <a-form-item v-if=\"['tcp', 'udp'].includes(proxyForm.type)\" label=\"远程端口\">\n          <a-input-number v-model:value=\"proxyForm.remotePort\" :min=\"1\" :max=\"65535\" style=\"width: 100%\" placeholder=\"服务器端暴露端口\" />\n        </a-form-item>\n        <a-form-item v-if=\"['http', 'https'].includes(proxyForm.type)\" label=\"自定义域名\">\n          <a-select\n            v-model:value=\"proxyForm.customDomains\"\n            mode=\"tags\"\n            placeholder=\"输入域名后回车\"\n            style=\"width: 100%\"\n          />\n        </a-form-item>\n        <a-form-item>\n          <a-button type=\"primary\" block @click=\"handleAddProxy\" :loading=\"addProxyLoading\">\n            确认添加\n          </a-button>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n  </div>\n</template>\n\n<script setup>\nimport { ref, onMounted, computed, watch } from 'vue';\nimport { useRoute, useRouter } from 'vue-router';\nimport { message } from 'ant-design-vue';\nimport { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined, DeleteOutlined, ClusterOutlined } from '@ant-design/icons-vue';\nimport { useUserStore } from '@/stores/user';\nimport clientApi from '@/api/client';\nimport portRangeApi from '@/api/portRange';\nimport appApi from '@/api/app';\nimport projectApi from '@/api/project';\nimport ShellTerminal from '@/components/shell/ShellTerminal.vue';\n\nconst route = useRoute();\nconst router = useRouter();\nconst userStore = useUserStore();\n\nconst clientId = computed(() => route.params.id);\nconst clientInfo = ref({});\nconst proxyList = ref([]);\nconst proxyLoading = ref(false);\nconst proxyPage = ref(1);\nconst proxyPageSize = ref(20);\nconst proxyTotal = ref(0);\nconst showAddProxyModal = ref(false);\nconst showShellModal = ref(false);\nconst activeNetKeys = ref(['interfaces']);\nconst showAddAppModal = ref(false);\nconst showMaintainModal = ref(false);\nconst maintainProjectId = ref(undefined);\nconst maintainProjectOptions = ref([]);\nconst maintainLoading = ref(false);\nconst availableApps = ref([]);\nconst addAppLoading = ref(false);\nconst addAppForm = ref({\n  appId: '',\n  localIP: '127.0.0.1',\n  ports: []\n});\nconst addProxyLoading = ref(false);\nconst fetchingRemotePort = ref(false);\nconst proxyForm = ref({\n  type: 'tcp',\n  name: '',\n  localIP: '127.0.0.1',\n  localPort: null,\n  remotePort: null,\n  customDomains: []\n});\n\n// 简单的字符串 hash 函数（djb2）\nconst simpleHash = (str) => {\n  let hash = 5381;\n  for (let i = 0; i < str.length; i++) {\n    hash = ((hash << 5) + hash) + str.charCodeAt(i);\n    hash = hash & hash;\n  }\n  // 转为 16 进制并取后 8 位\n  return Math.abs(hash).toString(16).padStart(8, '0').slice(-8);\n};\n\n// IP 地址补零（127.0.0.1 → 127000000001）\nconst padIP = (ip) => {\n  if (!ip) return '';\n  return ip.split('.').map(seg => seg.padStart(3, '0')).join('');\n};\n\n// 生成默认代理名称\nconst generateProxyName = () => {\n  const machineCode = clientInfo.value.machineCode || clientInfo.value.runId || clientId.value;\n  const type = proxyForm.value.type || 'tcp';\n  const localIP = proxyForm.value.localIP || '127.0.0.1';\n  const localPort = proxyForm.value.localPort;\n\n  if (!localPort) return '';\n\n  const hash = simpleHash(`${machineCode}${localIP}${type}`);\n  const paddedIP = padIP(localIP);\n  return `${hash}_${paddedIP}_${localPort}`;\n};\n\n// 打开添加代理弹窗\nconst openAddProxyModal = async () => {\n  proxyForm.value = {\n    type: 'tcp',\n    name: '',\n    localIP: '127.0.0.1',\n    localPort: null,\n    remotePort: null,\n    customDomains: []\n  };\n  showAddProxyModal.value = true;\n  fetchingRemotePort.value = true;\n  try {\n    const res = await portRangeApi.getNextAvailablePort(clientId.value);\n    if (res.code === 200 && res.data && res.data.port) {\n      proxyForm.value.remotePort = res.data.port;\n    }\n  } catch (err) {\n    proxyForm.value.remotePort = 6000;\n  } finally {\n    fetchingRemotePort.value = false;\n  }\n};\n\nconst hasShellPermission = computed(() => userStore.hasPermission('clients:shell'));\nconst hasDisconnectPermission = computed(() => userStore.hasPermission('clients:disconnect'));\nconst hasManageProxyPermission = computed(() => userStore.hasPermission('proxies:manage'));\nconst hasManageAppPermission = computed(() => userStore.hasPermission('apps:manage') && userStore.hasPermission('proxies:manage'));\nconst hasMaintainProjectPermission = computed(() => userStore.hasPermission('projects:maintain'));\n\nconst proxyColumns = [\n  { title: '代理名称', dataIndex: 'name', key: 'name', width: 180 },\n  { title: '本地地址', key: 'localAddr', width: 160 },\n  { title: '类型', key: 'type', width: 100 },\n  { title: '远程端口/地址', key: 'remote', width: 200 },\n  { title: '连接数', dataIndex: 'curConns', key: 'curConns', width: 100 },\n  { title: '入站流量', key: 'trafficIn', width: 120 },\n  { title: '出站流量', key: 'trafficOut', width: 120 },\n  { title: '状态', key: 'status', width: 100 },\n  { title: '操作', key: 'action', width: 100, fixed: 'right' }\n];\n\nconst getTypeColor = (type) => {\n  const colors = {\n    tcp: 'blue',\n    udp: 'cyan',\n    http: 'green',\n    https: 'purple',\n    stcp: 'orange',\n    xtcp: 'red',\n    tcpmux: 'geekblue'\n  };\n  return colors[type] || 'default';\n};\n\nconst formatTraffic = (bytes) => {\n  if (!bytes || bytes === 0) return '0 B';\n  const k = 1024;\n  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];\n  const i = Math.floor(Math.log(bytes) / Math.log(k));\n  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];\n};\n\nconst formatLastHeartbeat = (ms) => {\n  if (!ms) return '-';\n  const diff = Date.now() - ms;\n  if (diff < 60000) return Math.floor(diff / 1000) + ' 秒前';\n  if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';\n  return Math.floor(diff / 3600000) + ' 小时前';\n};\n\nconst fetchClientDetail = async () => {\n  try {\n    const res = await clientApi.getClientDetail(clientId.value);\n    clientInfo.value = res.data || {};\n  } catch (err) {\n    message.error('获取客户端信息失败');\n  }\n};\n\nconst fetchProxies = async () => {\n  proxyLoading.value = true;\n  try {\n    const result = await clientApi.getClientProxiesV2(clientId.value, {\n      page: proxyPage.value,\n      pageSize: proxyPageSize.value\n    });\n    proxyList.value = result.data || [];\n    proxyTotal.value = result.total || 0;\n  } catch (err) {\n    // 部分 API 可能还没实现，静默失败\n    proxyList.value = [];\n    proxyTotal.value = 0;\n  } finally {\n    proxyLoading.value = false;\n  }\n};\n\nconst handleProxyPageChange = (pagination) => {\n  proxyPage.value = pagination.current;\n  proxyPageSize.value = pagination.pageSize;\n  fetchProxies();\n};\n\nconst handleAddProxy = async () => {\n  if (!proxyForm.value.name) {\n    message.error('请输入代理名称');\n    return;\n  }\n  if (!proxyForm.value.localPort) {\n    message.error('请输入本地端口');\n    return;\n  }\n  try {\n    addProxyLoading.value = true;\n    await clientApi.addClientProxy(clientId.value, proxyForm.value);\n    message.success('代理添加成功');\n    showAddProxyModal.value = false;\n    fetchProxies();\n  } catch (err) {\n    message.error(err.message || '添加失败');\n  } finally {\n    addProxyLoading.value = false;\n  }\n};\n\n// 监听表单变化，自动生成代理名称\nwatch(\n  () => [proxyForm.value.type, proxyForm.value.localIP, proxyForm.value.localPort, showAddProxyModal.value],\n  () => {\n    if (showAddProxyModal.value && proxyForm.value.localPort) {\n      proxyForm.value.name = generateProxyName();\n    }\n  }\n);\n\nconst handleDeleteProxy = async (name) => {\n  try {\n    await clientApi.deleteClientProxy(clientId.value, name);\n    message.success('删除成功');\n    fetchProxies();\n  } catch (err) {\n    message.error(err.message || '删除失败');\n  }\n};\n\nconst handleDeleteAllProxies = async () => {\n  try {\n    const names = proxyList.value.map(p => p.name);\n    for (const name of names) {\n      try {\n        await clientApi.deleteClientProxy(clientId.value, name);\n      } catch (err) {\n        console.error(`删除代理 ${name} 失败:`, err);\n      }\n    }\n    message.success(`已删除 ${names.length} 个代理`);\n    fetchProxies();\n  } catch (err) {\n    message.error(err.message || '操作失败');\n  }\n};\n\nconst handleDisconnect = async () => {\n  try {\n    await clientApi.disconnect(clientId.value);\n    message.success('已断开连接');\n    fetchClientDetail();\n  } catch (err) {\n    message.error(err.message || '操作失败');\n  }\n};\n\n// 生成应用代理名称：CODE_hash后8位_补零IP_本地端口\nconst generateAppProxyName = (port) => {\n  if (!addAppForm.value.appId || !addAppForm.value.localIP || !port.port) return '-';\n  const selectedApp = availableApps.value.find(a => a.id === addAppForm.value.appId);\n  if (!selectedApp) return '-';\n  const machineCode = clientInfo.value.machineCode || clientInfo.value.runId || clientId.value;\n  const hash = simpleHash(`${machineCode}${addAppForm.value.localIP}${port.proxyType}`);\n  const paddedIP = padIP(addAppForm.value.localIP);\n  return `${selectedApp.code}_${hash}_${paddedIP}_${port.port}`;\n};\n\nconst loadAvailableApps = async () => {\n  try {\n    const res = await appApi.listAll();\n    if (res.code === 200) {\n      availableApps.value = res.data || [];\n    }\n  } catch (err) {\n    console.error('加载应用列表失败:', err);\n  }\n};\n\nconst openAddAppModal = async () => {\n  addAppForm.value = {\n    appId: '',\n    localIP: '127.0.0.1',\n    ports: []\n  };\n  showAddAppModal.value = true;\n  if (availableApps.value.length === 0) {\n    await loadAvailableApps();\n  }\n};\n\nconst onAppSelect = async (appId) => {\n  const app = availableApps.value.find(a => a.id === appId);\n  if (!app) return;\n\n  // 获取完整应用信息（含端口）\n  try {\n    const res = await appApi.get(appId);\n    if (res.code === 200 && res.data) {\n      const appData = res.data;\n      const ports = (appData.ports || []).map((p, idx) => ({\n        id: p.id || `port_${idx}`,\n        name: p.name,\n        description: p.description || '',\n        proxyType: p.proxyType,\n        port: p.port,\n        remotePort: null,\n        sortOrder: p.sortOrder || idx,\n      }));\n      addAppForm.value.ports = ports;\n\n      // 为每个端口自动分配远程端口（依次递增）\n      let lastPort = null;\n      for (const port of addAppForm.value.ports) {\n        if (['tcp', 'udp'].includes(port.proxyType)) {\n          try {\n            const startPort = lastPort ? lastPort + 1 : null;\n            const res = await portRangeApi.getNextAvailablePort(clientId.value, startPort);\n            if (res.code === 200 && res.data && res.data.port) {\n              port.remotePort = res.data.port;\n              lastPort = res.data.port;\n            }\n          } catch (err) {\n            console.error('获取远程端口失败:', err);\n          }\n        }\n      }\n    }\n  } catch (err) {\n    message.error('加载应用详情失败');\n  }\n};\n\nconst handleAddApp = async () => {\n  if (!addAppForm.value.appId) {\n    message.error('请选择应用');\n    return;\n  }\n  if (!addAppForm.value.localIP) {\n    message.error('请输入本地 IP');\n    return;\n  }\n  if (addAppForm.value.ports.length === 0) {\n    message.error('没有可添加的端口');\n    return;\n  }\n\n  addAppLoading.value = true;\n  let successCount = 0;\n  let failCount = 0;\n\n  try {\n    for (const port of addAppForm.value.ports) {\n      if (!port.name || !port.port) {\n        failCount++;\n        continue;\n      }\n      try {\n        const proxyData = {\n          name: generateAppProxyName(port),\n          type: port.proxyType,\n          localIP: addAppForm.value.localIP,\n          localPort: port.port,\n          remotePort: port.remotePort,\n          customDomains: [],\n        };\n        await clientApi.addClientProxy(clientId.value, proxyData);\n        successCount++;\n      } catch (err) {\n        failCount++;\n        console.error(`添加端口 ${port.name} 失败:`, err);\n      }\n    }\n\n    if (successCount > 0) {\n      message.success(`成功添加 ${successCount} 个代理${failCount > 0 ? `，失败 ${failCount} 个` : ''}`);\n      showAddAppModal.value = false;\n      fetchProxies();\n    } else {\n      message.error('所有代理添加失败');\n    }\n  } catch (err) {\n    message.error(err.message || '操作失败');\n  } finally {\n    addAppLoading.value = false;\n  }\n};\n\nconst openMaintainModal = async () => {\n  showMaintainModal.value = true;\n  maintainProjectId.value = undefined;\n  try {\n    const res = await projectApi.listAll();\n    if (res.code === 200) {\n      maintainProjectOptions.value = (res.data || []).map((p) => ({\n        label: `${p.title} (${p.code})`,\n        value: p.id,\n      }));\n    }\n  } catch (err) {\n    console.error('加载项目列表失败:', err);\n  }\n};\n\nconst handleMaintain = async () => {\n  if (!maintainProjectId.value) {\n    message.error('请选择项目');\n    return;\n  }\n  maintainLoading.value = true;\n  try {\n    const res = await projectApi.maintain(clientId.value, maintainProjectId.value);\n    if (res.code === 200) {\n      const total = res.data?.total || 0;\n      message.success(`维护完成，已生成 ${total} 个代理`);\n      showMaintainModal.value = false;\n      fetchProxies();\n    } else {\n      message.error(res.msg || '维护失败');\n    }\n  } catch (err) {\n    message.error(err.message || '维护失败');\n  } finally {\n    maintainLoading.value = false;\n  }\n};\n\nconst openShell = () => {\n  showShellModal.value = true;\n};\n\nconst goBack = () => {\n  router.push('/clients');\n};\n\nonMounted(() => {\n  fetchClientDetail();\n  fetchProxies();\n});\n</script>\n\n<style scoped>\n.client-detail-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n.page-header {\n  background: #fff;\n  margin: -24px -24px 0;\n  padding: 16px 24px;\n  border-bottom: 1px solid rgba(0, 0, 0, 0.06);\n}\n\n.info-card {\n  .ant-card-head {\n    min-height: 48px;\n  }\n}\n\n.proxy-card {\n  .ant-card-head {\n    min-height: 48px;\n  }\n}\n\n.proxy-name-text {\n  font-family: monospace;\n  font-size: 12px;\n  color: #1677ff;\n}\n\n.network-card {\n  .ant-card-head {\n    min-height: 48px;\n  }\n}\n\n.ip-row {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-family: monospace;\n  font-size: 12px;\n  line-height: 1.6;\n}\n\n.ip-addr {\n  color: var(--text-primary);\n}\n\n.ip-mask {\n  color: var(--text-tertiary);\n  font-size: 11px;\n}\n</style>\n"],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./src/pages/clients/ClientDetail.vue"],"names":[],"mappings":";AAkhCA;EACE,aAAa;EACb,sBAAsB;EACtB,SAAS;AACX;AAEA;EACE,gBAAgB;EAChB,qBAAqB;EACrB,kBAAkB;EAClB,4CAA4C;AAC9C;AAEA;AACE;IACE,gBAAgB;AAClB;AACF;AAEA;AACE;IACE,gBAAgB;AAClB;AACF;AAEA;EACE,sBAAsB;EACtB,eAAe;EACf,cAAc;AAChB;AAEA;AACE;IACE,gBAAgB;AAClB;AACF;AAEA;EACE,aAAa;EACb,mBAAmB;EACnB,QAAQ;EACR,sBAAsB;EACtB,eAAe;EACf,gBAAgB;AAClB;AAEA;EACE,0BAA0B;AAC5B;AAEA;EACE,2BAA2B;EAC3B,eAAe;AACjB","sourcesContent":["<template>\n  <div class=\"client-detail-page\">\n    <!-- 面包屑 -->\n    <a-page-header\n      class=\"page-header\"\n      :title=\"'客户端详情'\"\n      :sub-title=\"clientInfo.name || '加载中...'\"\n      @back=\"goBack\"\n    >\n      <template #extra>\n        <a-space>\n          <a-tag :color=\"clientInfo.status === 'online' ? 'green' : 'red'\">\n            {{ clientInfo.status === 'online' ? '在线' : '离线' }}\n          </a-tag>\n          <a-button @click=\"goBack\">返回列表</a-button>\n        </a-space>\n      </template>\n    </a-page-header>\n\n    <!-- 基础信息卡片 -->\n    <a-card class=\"info-card\" title=\"基础信息\">\n      <a-descriptions bordered :column=\"3\" size=\"default\">\n        <a-descriptions-item label=\"客户端名称\">{{ clientInfo.name || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"IP 地址\">{{ clientInfo.ip || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"状态\">\n          <a-tag :color=\"clientInfo.status === 'online' ? 'green' : 'red'\">\n            {{ clientInfo.status === 'online' ? '在线' : '离线' }}\n          </a-tag>\n        </a-descriptions-item>\n        <a-descriptions-item label=\"版本\">{{ clientInfo.version || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"机器码\">\n          <a-text copyable>{{ clientInfo.machineCode || '-' }}</a-text>\n        </a-descriptions-item>\n        <a-descriptions-item label=\"别名\">{{ clientInfo.machineAlias || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"上次心跳\">{{ formatLastHeartbeat(clientInfo.lastHeartbeatMs) }}</a-descriptions-item>\n        <a-descriptions-item label=\"连接时间\">{{ clientInfo.connectTime || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"最后活跃\">{{ clientInfo.lastActive || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"上行流量\">{{ formatTraffic(clientInfo.trafficOut) }}</a-descriptions-item>\n        <a-descriptions-item label=\"下行流量\">{{ formatTraffic(clientInfo.trafficIn) }}</a-descriptions-item>\n        <a-descriptions-item label=\"当前连接数\">{{ clientInfo.connectionCount || 0 }}</a-descriptions-item>\n        <a-descriptions-item label=\"转发端口数\">{{ clientInfo.proxyCount || 0 }}</a-descriptions-item>\n        <a-descriptions-item label=\"操作系统\">{{ clientInfo.os || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"架构\">{{ clientInfo.arch || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"主机名\">{{ clientInfo.hostname || '-' }}</a-descriptions-item>\n        <a-descriptions-item label=\"用户\">{{ clientInfo.user || '-' }}</a-descriptions-item>\n      </a-descriptions>\n\n      <template #extra>\n        <a-space>\n          <a-button\n            v-if=\"hasShellPermission\"\n            type=\"primary\"\n            @click=\"openShell\"\n            :disabled=\"clientInfo.status !== 'online'\"\n          >\n            <template #icon><component :is=\"ConsoleSqlOutlined\" /></template>\n            Shell终端\n          </a-button>\n          <a-button\n            v-if=\"hasDisconnectPermission\"\n            danger\n            @click=\"handleDisconnect\"\n            :disabled=\"clientInfo.status !== 'online'\"\n          >\n            断开连接\n          </a-button>\n        </a-space>\n      </template>\n    </a-card>\n\n    <!-- 网络配置 -->\n    <a-card v-if=\"clientInfo.networkInfo\" class=\"network-card\" title=\"网络配置\">\n      <a-collapse v-model:activeKey=\"activeNetKeys\" :bordered=\"false\">\n        <a-collapse-panel key=\"interfaces\" header=\"网络接口\">\n          <a-table\n            :data-source=\"clientInfo.networkInfo.interfaces || []\"\n            :pagination=\"false\"\n            size=\"small\"\n            row-key=\"name\"\n          >\n            <a-table-column title=\"接口名称\" dataIndex=\"name\" key=\"name\" width=\"140\" />\n            <a-table-column title=\"状态\" key=\"status\" width=\"80\">\n              <template #default=\"{ record }\">\n                <a-tag :color=\"record.flags?.includes('up') ? 'green' : 'default'\">\n                  {{ record.flags?.includes('up') ? '启用' : '禁用' }}\n                </a-tag>\n              </template>\n            </a-table-column>\n            <a-table-column title=\"MTU\" dataIndex=\"mtu\" key=\"mtu\" width=\"80\" />\n            <a-table-column title=\"MAC 地址\" dataIndex=\"hwAddr\" key=\"hwAddr\" width=\"160\">\n              <template #default=\"{ text }\">\n                <span style=\"font-family: monospace; font-size: 12px;\">{{ text || '-' }}</span>\n              </template>\n            </a-table-column>\n            <a-table-column title=\"IP 地址\" key=\"ips\">\n              <template #default=\"{ record }\">\n                <div v-if=\"record.ips && record.ips.length\">\n                  <div v-for=\"(ip, idx) in record.ips\" :key=\"idx\" class=\"ip-row\">\n                    <span class=\"ip-addr\">{{ ip }}</span>\n                    <span class=\"ip-mask\" v-if=\"record.netmasks && record.netmasks[idx]\">\n                      / {{ record.netmasks[idx] }}\n                    </span>\n                  </div>\n                </div>\n                <span v-else>-</span>\n              </template>\n            </a-table-column>\n            <a-table-column title=\"标志\" key=\"flags\" width=\"140\">\n              <template #default=\"{ record }\">\n                <a-space size=\"small\" wrap>\n                  <a-tag v-for=\"flag in record.flags\" :key=\"flag\" size=\"small\">{{ flag }}</a-tag>\n                </a-space>\n              </template>\n            </a-table-column>\n          </a-table>\n        </a-collapse-panel>\n      </a-collapse>\n    </a-card>\n\n    <!-- 代理列表 -->\n    <a-card class=\"proxy-card\" title=\"代理列表\">\n      <template #extra>\n        <a-space size=\"small\">\n          <a-button @click=\"fetchProxies\">\n            <template #icon><component :is=\"ReloadOutlined\" /></template>\n            刷新\n          </a-button>\n          <a-popconfirm\n            v-if=\"hasManageProxyPermission && proxyList.length > 0\"\n            title=\"确认删除该客户端的所有代理？\"\n            ok-text=\"确认\"\n            cancel-text=\"取消\"\n            @confirm=\"handleDeleteAllProxies\"\n          >\n            <a-button danger>\n              <template #icon><component :is=\"DeleteOutlined\" /></template>\n              全部删除\n            </a-button>\n          </a-popconfirm>\n          <a-button\n            type=\"primary\"\n            v-if=\"hasMaintainProjectPermission\"\n            @click=\"openMaintainModal\"\n          >\n            <template #icon><component :is=\"ClusterOutlined\" /></template>\n            维护项目\n          </a-button>\n          <a-button\n            type=\"primary\"\n            v-if=\"hasManageAppPermission\"\n            @click=\"openAddAppModal\"\n          >\n            <template #icon><component :is=\"AppstoreOutlined\" /></template>\n            添加应用\n          </a-button>\n          <a-button\n            type=\"primary\"\n            v-if=\"hasManageProxyPermission\"\n            @click=\"openAddProxyModal\"\n          >\n            <template #icon><component :is=\"PlusOutlined\" /></template>\n            添加代理\n          </a-button>\n        </a-space>\n      </template>\n\n      <a-table\n        :columns=\"proxyColumns\"\n        :data-source=\"proxyList\"\n        :loading=\"proxyLoading\"\n        :pagination=\"{\n          current: proxyPage,\n          pageSize: proxyPageSize,\n          total: proxyTotal,\n          showSizeChanger: true,\n          showQuickJumper: true,\n          showTotal: (total) => `共 ${total} 个代理`,\n          pageSizeOptions: ['10', '20', '50', '100']\n        }\"\n        @change=\"handleProxyPageChange\"\n        row-key=\"name\"\n      >\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'localAddr'\">\n            {{ record.localIP }}:{{ record.localPort }}\n          </template>\n          <template v-else-if=\"column.key === 'type'\">\n            <a-tag :color=\"getTypeColor(record.type)\">{{ record.type?.toUpperCase() }}</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'remote'\">\n            {{ record.remotePort || record.customDomains?.join(', ') || '-' }}\n          </template>\n          <template v-else-if=\"column.key === 'trafficIn'\">\n            {{ formatTraffic(record.todayTrafficIn) }}\n          </template>\n          <template v-else-if=\"column.key === 'trafficOut'\">\n            {{ formatTraffic(record.todayTrafficOut) }}\n          </template>\n          <template v-else-if=\"column.key === 'status'\">\n            <a-badge\n              :status=\"record.status === 'online' ? 'success' : 'default'\"\n              :text=\"record.status === 'online' ? '运行中' : '已停止'\"\n            />\n          </template>\n          <template v-else-if=\"column.key === 'action'\">\n            <a-space size=\"small\">\n              <a-button\n                type=\"link\"\n                size=\"small\"\n                v-if=\"hasManagePortBindingPermission\"\n                @click=\"openBindingModal(record)\"\n              >\n                长期\n              </a-button>\n              <a-popconfirm\n                title=\"确认删除此代理？\"\n                ok-text=\"确认\"\n                cancel-text=\"取消\"\n                @confirm=\"handleDeleteProxy(record.name)\"\n              >\n                <a-button type=\"link\" danger size=\"small\" v-if=\"hasManageProxyPermission\">删除</a-button>\n              </a-popconfirm>\n            </a-space>\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n\n    <!-- Shell 终端 -->\n    <ShellTerminal\n      v-model:visible=\"showShellModal\"\n      :client-id=\"clientId\"\n      :title=\"`Shell - ${clientInfo.name || '客户端'}`\"\n      :os=\"clientInfo.os\"\n    />\n\n    <!-- 添加应用弹窗 -->\n    <a-modal\n      v-model:open=\"showAddAppModal\"\n      title=\"添加应用\"\n      :footer=\"null\"\n      width=\"900px\"\n    >\n      <a-form :model=\"addAppForm\" layout=\"vertical\">\n        <a-row :gutter=\"16\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"选择应用\" required>\n              <a-select\n                v-model:value=\"addAppForm.appId\"\n                placeholder=\"选择要部署的应用\"\n                @change=\"onAppSelect\"\n                show-search\n                option-filter-prop=\"children\"\n              >\n                <a-select-option\n                  v-for=\"app in availableApps\"\n                  :key=\"app.id\"\n                  :value=\"app.id\"\n                >\n                  {{ app.name }} ({{ app.code }})\n                </a-select-option>\n              </a-select>\n            </a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"本地 IP\" required>\n              <a-input v-model:value=\"addAppForm.localIP\" placeholder=\"本地服务 IP，所有端口共用\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n\n        <a-divider orientation=\"left\">端口配置（可修改）</a-divider>\n\n        <a-table\n          :data-source=\"addAppForm.ports\"\n          :pagination=\"false\"\n          size=\"small\"\n          row-key=\"id\"\n        >\n          <a-table-column title=\"端口名称\" key=\"name\" width=\"140\">\n            <template #default=\"{ record }\">\n              <a-input v-model:value=\"record.name\" size=\"small\" />\n            </template>\n          </a-table-column>\n          <a-table-column title=\"类型\" key=\"proxyType\" width=\"80\">\n            <template #default=\"{ record }\">\n              <a-select v-model:value=\"record.proxyType\" size=\"small\" style=\"width: 100%\">\n                <a-select-option value=\"tcp\">TCP</a-select-option>\n                <a-select-option value=\"udp\">UDP</a-select-option>\n                <a-select-option value=\"http\">HTTP</a-select-option>\n                <a-select-option value=\"https\">HTTPS</a-select-option>\n                <a-select-option value=\"stcp\">STCP</a-select-option>\n                <a-select-option value=\"xtcp\">XTCP</a-select-option>\n              </a-select>\n            </template>\n          </a-table-column>\n          <a-table-column title=\"代理名称\" key=\"proxyName\" width=\"240\">\n            <template #default=\"{ record }\">\n              <span class=\"proxy-name-text\">{{ generateAppProxyName(record) }}</span>\n            </template>\n          </a-table-column>\n          <a-table-column title=\"本地端口\" key=\"localPort\" width=\"100\">\n            <template #default=\"{ record }\">\n              <a-input-number v-model:value=\"record.port\" :min=\"1\" :max=\"65535\" size=\"small\" style=\"width: 100%\" />\n            </template>\n          </a-table-column>\n          <a-table-column title=\"远程端口\" key=\"remotePort\" width=\"100\">\n            <template #default=\"{ record }\">\n              <a-input-number v-model:value=\"record.remotePort\" :min=\"1\" :max=\"65535\" size=\"small\" style=\"width: 100%\" />\n            </template>\n          </a-table-column>\n          <a-table-column title=\"描述\" key=\"description\">\n            <template #default=\"{ record }\">\n              <a-input v-model:value=\"record.description\" size=\"small\" />\n            </template>\n          </a-table-column>\n        </a-table>\n\n        <a-form-item style=\"margin-top: 16px\">\n          <a-space>\n            <a-button type=\"primary\" @click=\"handleAddApp\" :loading=\"addAppLoading\">\n              确认添加全部\n            </a-button>\n            <a-button @click=\"showAddAppModal = false\">取消</a-button>\n          </a-space>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n\n    <!-- 维护项目弹窗 -->\n    <a-modal\n      v-model:open=\"showMaintainModal\"\n      title=\"维护项目\"\n      :footer=\"null\"\n      width=\"480px\"\n    >\n      <a-alert\n        type=\"info\"\n        show-icon\n        style=\"margin-bottom: 16px\"\n        message=\"将为所选项目下每个设备的部署应用批量生成代理\"\n      />\n      <a-form layout=\"vertical\">\n        <a-form-item label=\"选择项目\" required>\n          <a-select\n            v-model:value=\"maintainProjectId\"\n            placeholder=\"选择要维护的项目\"\n            show-search\n            option-filter-prop=\"label\"\n            :options=\"maintainProjectOptions\"\n          />\n        </a-form-item>\n        <a-form-item style=\"margin-bottom: 0\">\n          <a-space>\n            <a-button type=\"primary\" @click=\"handleMaintain\" :loading=\"maintainLoading\">\n              确认生成代理\n            </a-button>\n            <a-button @click=\"showMaintainModal = false\">取消</a-button>\n          </a-space>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n\n    <!-- 添加代理弹窗 -->\n    <a-modal\n      v-model:open=\"showAddProxyModal\"\n      title=\"添加代理\"\n      :footer=\"null\"\n      width=\"600px\"\n      @ok=\"handleAddProxy\"\n    >\n      <a-form :model=\"proxyForm\" layout=\"vertical\">\n        <a-form-item label=\"代理类型\">\n          <a-select v-model:value=\"proxyForm.type\" placeholder=\"选择代理类型\">\n            <a-select-option value=\"tcp\">TCP</a-select-option>\n            <a-select-option value=\"udp\">UDP</a-select-option>\n            <a-select-option value=\"http\">HTTP</a-select-option>\n            <a-select-option value=\"https\">HTTPS</a-select-option>\n            <a-select-option value=\"stcp\">STCP</a-select-option>\n            <a-select-option value=\"xtcp\">XTCP</a-select-option>\n          </a-select>\n        </a-form-item>\n        <a-form-item label=\"代理名称\">\n          <a-input v-model:value=\"proxyForm.name\" placeholder=\"请输入代理名称\" />\n        </a-form-item>\n        <a-form-item label=\"本地 IP\">\n          <a-input v-model:value=\"proxyForm.localIP\" placeholder=\"默认 127.0.0.1\" />\n        </a-form-item>\n        <a-form-item label=\"本地端口\">\n          <a-input-number v-model:value=\"proxyForm.localPort\" :min=\"1\" :max=\"65535\" style=\"width: 100%\" placeholder=\"本地服务端口\" />\n        </a-form-item>\n        <a-form-item v-if=\"['tcp', 'udp'].includes(proxyForm.type)\" label=\"远程端口\">\n          <a-input-number v-model:value=\"proxyForm.remotePort\" :min=\"1\" :max=\"65535\" style=\"width: 100%\" placeholder=\"服务器端暴露端口\" />\n        </a-form-item>\n        <a-form-item v-if=\"['http', 'https'].includes(proxyForm.type)\" label=\"自定义域名\">\n          <a-select\n            v-model:value=\"proxyForm.customDomains\"\n            mode=\"tags\"\n            placeholder=\"输入域名后回车\"\n            style=\"width: 100%\"\n          />\n        </a-form-item>\n        <a-form-item>\n          <a-button type=\"primary\" block @click=\"handleAddProxy\" :loading=\"addProxyLoading\">\n            确认添加\n          </a-button>\n        </a-form-item>\n      </a-form>\n    </a-modal>\n\n    <!-- 长期绑定弹窗 -->\n    <a-modal\n      v-model:open=\"showBindingModal\"\n      title=\"设置长期端口绑定\"\n      @ok=\"handleCreateBinding\"\n      @cancel=\"handleBindingCancel\"\n      :confirmLoading=\"bindingLoading\"\n      width=\"500px\"\n    >\n      <div class=\"binding-modal-content\">\n        <a-alert\n          message=\"将此代理配置设置为长期绑定，客户端重连后自动下发\"\n          type=\"info\"\n          show-icon\n          style=\"margin-bottom: 16px\"\n        />\n\n        <a-descriptions bordered :column=\"1\" size=\"small\" style=\"margin-bottom: 16px\">\n          <a-descriptions-item label=\"代理名称\">{{ selectedProxy?.name }}</a-descriptions-item>\n          <a-descriptions-item label=\"代理类型\">\n            <a-tag :color=\"getTypeColor(selectedProxy?.type)\">\n              {{ selectedProxy?.type?.toUpperCase() }}\n            </a-tag>\n          </a-descriptions-item>\n          <a-descriptions-item label=\"本地地址\">\n            {{ selectedProxy?.localIP }}:{{ selectedProxy?.localPort }}\n          </a-descriptions-item>\n          <a-descriptions-item label=\"远程端口/域名\">\n            {{ selectedProxy?.remotePort || selectedProxy?.customDomains?.join(', ') || '-' }}\n          </a-descriptions-item>\n        </a-descriptions>\n\n        <a-form layout=\"vertical\">\n          <a-form-item label=\"显示名称\" required>\n            <a-input\n              v-model:value=\"bindingForm.name\"\n              placeholder=\"便于识别的名称\"\n            />\n          </a-form-item>\n\n          <a-form-item label=\"有效期\" required>\n            <a-radio-group v-model:value=\"bindingForm.expireType\" style=\"width: 100%\">\n              <a-space direction=\"vertical\" style=\"width: 100%\">\n                <a-radio value=\"1day\">一天</a-radio>\n                <a-radio value=\"1week\">一周</a-radio>\n                <a-radio value=\"1month\">一个月</a-radio>\n                <a-radio value=\"permanent\">长期有效</a-radio>\n                <a-radio value=\"custom\">\n                  自定义日期\n                  <a-date-picker\n                    v-if=\"bindingForm.expireType === 'custom'\"\n                    v-model:value=\"bindingForm.customExpireDate\"\n                    show-time\n                    format=\"YYYY-MM-DD HH:mm:ss\"\n                    style=\"margin-left: 8px; width: 240px\"\n                    :disabled-date=\"disabledDate\"\n                  />\n                </a-radio>\n              </a-space>\n            </a-radio-group>\n          </a-form-item>\n\n          <a-form-item label=\"备注\">\n            <a-textarea\n              v-model:value=\"bindingForm.comment\"\n              placeholder=\"备注信息（可选）\"\n              :rows=\"3\"\n            />\n          </a-form-item>\n        </a-form>\n      </div>\n    </a-modal>\n  </div>\n</template>\n\n<script setup>\nimport { ref, onMounted, computed, watch } from 'vue';\nimport { useRoute, useRouter } from 'vue-router';\nimport { message } from 'ant-design-vue';\nimport { ConsoleSqlOutlined, PlusOutlined, ReloadOutlined, AppstoreOutlined, DeleteOutlined, ClusterOutlined } from '@ant-design/icons-vue';\nimport { useUserStore } from '@/stores/user';\nimport clientApi from '@/api/client';\nimport portRangeApi from '@/api/portRange';\nimport appApi from '@/api/app';\nimport projectApi from '@/api/project';\nimport portBindingApi from '@/api/portBinding';\nimport ShellTerminal from '@/components/shell/ShellTerminal.vue';\nimport dayjs from 'dayjs';\n\nconst route = useRoute();\nconst router = useRouter();\nconst userStore = useUserStore();\n\nconst clientId = computed(() => route.params.id);\nconst clientInfo = ref({});\nconst proxyList = ref([]);\nconst proxyLoading = ref(false);\nconst proxyPage = ref(1);\nconst proxyPageSize = ref(20);\nconst proxyTotal = ref(0);\nconst showAddProxyModal = ref(false);\nconst showShellModal = ref(false);\nconst activeNetKeys = ref(['interfaces']);\nconst showAddAppModal = ref(false);\nconst showMaintainModal = ref(false);\nconst maintainProjectId = ref(undefined);\nconst maintainProjectOptions = ref([]);\nconst maintainLoading = ref(false);\nconst availableApps = ref([]);\nconst addAppLoading = ref(false);\nconst addAppForm = ref({\n  appId: '',\n  localIP: '127.0.0.1',\n  ports: []\n});\nconst addProxyLoading = ref(false);\nconst fetchingRemotePort = ref(false);\nconst proxyForm = ref({\n  type: 'tcp',\n  name: '',\n  localIP: '127.0.0.1',\n  localPort: null,\n  remotePort: null,\n  customDomains: []\n});\n\n// 长期绑定相关\nconst showBindingModal = ref(false);\nconst bindingLoading = ref(false);\nconst selectedProxy = ref(null);\nconst bindingForm = ref({\n  name: '',\n  expireType: 'permanent',\n  customExpireDate: null,\n  comment: ''\n});\n\n// 简单的字符串 hash 函数（djb2）\nconst simpleHash = (str) => {\n  let hash = 5381;\n  for (let i = 0; i < str.length; i++) {\n    hash = ((hash << 5) + hash) + str.charCodeAt(i);\n    hash = hash & hash;\n  }\n  // 转为 16 进制并取后 8 位\n  return Math.abs(hash).toString(16).padStart(8, '0').slice(-8);\n};\n\n// IP 地址补零（127.0.0.1 → 127000000001）\nconst padIP = (ip) => {\n  if (!ip) return '';\n  return ip.split('.').map(seg => seg.padStart(3, '0')).join('');\n};\n\n// 生成默认代理名称\nconst generateProxyName = () => {\n  const machineCode = clientInfo.value.machineCode || clientInfo.value.runId || clientId.value;\n  const type = proxyForm.value.type || 'tcp';\n  const localIP = proxyForm.value.localIP || '127.0.0.1';\n  const localPort = proxyForm.value.localPort;\n\n  if (!localPort) return '';\n\n  const hash = simpleHash(`${machineCode}${localIP}${type}`);\n  const paddedIP = padIP(localIP);\n  return `${hash}_${paddedIP}_${localPort}`;\n};\n\n// 打开添加代理弹窗\nconst openAddProxyModal = async () => {\n  proxyForm.value = {\n    type: 'tcp',\n    name: '',\n    localIP: '127.0.0.1',\n    localPort: null,\n    remotePort: null,\n    customDomains: []\n  };\n  showAddProxyModal.value = true;\n  fetchingRemotePort.value = true;\n  try {\n    const res = await portRangeApi.getNextAvailablePort(clientId.value);\n    if (res.code === 200 && res.data && res.data.port) {\n      proxyForm.value.remotePort = res.data.port;\n    }\n  } catch (err) {\n    proxyForm.value.remotePort = 6000;\n  } finally {\n    fetchingRemotePort.value = false;\n  }\n};\n\nconst hasShellPermission = computed(() => userStore.hasPermission('clients:shell'));\nconst hasDisconnectPermission = computed(() => userStore.hasPermission('clients:disconnect'));\nconst hasManageProxyPermission = computed(() => userStore.hasPermission('proxies:manage'));\nconst hasManageAppPermission = computed(() => userStore.hasPermission('apps:manage') && userStore.hasPermission('proxies:manage'));\nconst hasMaintainProjectPermission = computed(() => userStore.hasPermission('projects:maintain'));\nconst hasManagePortBindingPermission = computed(() => userStore.hasPermission('port-bindings:manage'));\n\nconst proxyColumns = [\n  { title: '代理名称', dataIndex: 'name', key: 'name', width: 180 },\n  { title: '本地地址', key: 'localAddr', width: 160 },\n  { title: '类型', key: 'type', width: 100 },\n  { title: '远程端口/地址', key: 'remote', width: 200 },\n  { title: '连接数', dataIndex: 'curConns', key: 'curConns', width: 100 },\n  { title: '入站流量', key: 'trafficIn', width: 120 },\n  { title: '出站流量', key: 'trafficOut', width: 120 },\n  { title: '状态', key: 'status', width: 100 },\n  { title: '操作', key: 'action', width: 100, fixed: 'right' }\n];\n\nconst getTypeColor = (type) => {\n  const colors = {\n    tcp: 'blue',\n    udp: 'cyan',\n    http: 'green',\n    https: 'purple',\n    stcp: 'orange',\n    xtcp: 'red',\n    tcpmux: 'geekblue'\n  };\n  return colors[type] || 'default';\n};\n\nconst formatTraffic = (bytes) => {\n  if (!bytes || bytes === 0) return '0 B';\n  const k = 1024;\n  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];\n  const i = Math.floor(Math.log(bytes) / Math.log(k));\n  return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];\n};\n\nconst formatLastHeartbeat = (ms) => {\n  if (!ms) return '-';\n  const diff = Date.now() - ms;\n  if (diff < 60000) return Math.floor(diff / 1000) + ' 秒前';\n  if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';\n  return Math.floor(diff / 3600000) + ' 小时前';\n};\n\nconst fetchClientDetail = async () => {\n  try {\n    const res = await clientApi.getClientDetail(clientId.value);\n    clientInfo.value = res.data || {};\n  } catch (err) {\n    message.error('获取客户端信息失败');\n  }\n};\n\nconst fetchProxies = async () => {\n  proxyLoading.value = true;\n  try {\n    const result = await clientApi.getClientProxiesV2(clientId.value, {\n      page: proxyPage.value,\n      pageSize: proxyPageSize.value\n    });\n    proxyList.value = result.data || [];\n    proxyTotal.value = result.total || 0;\n  } catch (err) {\n    // 部分 API 可能还没实现，静默失败\n    proxyList.value = [];\n    proxyTotal.value = 0;\n  } finally {\n    proxyLoading.value = false;\n  }\n};\n\nconst handleProxyPageChange = (pagination) => {\n  proxyPage.value = pagination.current;\n  proxyPageSize.value = pagination.pageSize;\n  fetchProxies();\n};\n\nconst handleAddProxy = async () => {\n  if (!proxyForm.value.name) {\n    message.error('请输入代理名称');\n    return;\n  }\n  if (!proxyForm.value.localPort) {\n    message.error('请输入本地端口');\n    return;\n  }\n  try {\n    addProxyLoading.value = true;\n    await clientApi.addClientProxy(clientId.value, proxyForm.value);\n    message.success('代理添加成功');\n    showAddProxyModal.value = false;\n    fetchProxies();\n  } catch (err) {\n    message.error(err.message || '添加失败');\n  } finally {\n    addProxyLoading.value = false;\n  }\n};\n\n// 监听表单变化，自动生成代理名称\nwatch(\n  () => [proxyForm.value.type, proxyForm.value.localIP, proxyForm.value.localPort, showAddProxyModal.value],\n  () => {\n    if (showAddProxyModal.value && proxyForm.value.localPort) {\n      proxyForm.value.name = generateProxyName();\n    }\n  }\n);\n\nconst handleDeleteProxy = async (name) => {\n  try {\n    await clientApi.deleteClientProxy(clientId.value, name);\n    message.success('删除成功');\n    fetchProxies();\n  } catch (err) {\n    message.error(err.message || '删除失败');\n  }\n};\n\nconst handleDeleteAllProxies = async () => {\n  try {\n    const names = proxyList.value.map(p => p.name);\n    for (const name of names) {\n      try {\n        await clientApi.deleteClientProxy(clientId.value, name);\n      } catch (err) {\n        console.error(`删除代理 ${name} 失败:`, err);\n      }\n    }\n    message.success(`已删除 ${names.length} 个代理`);\n    fetchProxies();\n  } catch (err) {\n    message.error(err.message || '操作失败');\n  }\n};\n\nconst handleDisconnect = async () => {\n  try {\n    await clientApi.disconnect(clientId.value);\n    message.success('已断开连接');\n    fetchClientDetail();\n  } catch (err) {\n    message.error(err.message || '操作失败');\n  }\n};\n\n// 长期绑定相关方法\nconst openBindingModal = (record) => {\n  selectedProxy.value = record;\n  bindingForm.value.name = record.name || '';\n  bindingForm.value.expireType = 'permanent';\n  bindingForm.value.customExpireDate = null;\n  bindingForm.value.comment = '';\n  showBindingModal.value = true;\n};\n\nconst handleBindingCancel = () => {\n  showBindingModal.value = false;\n  selectedProxy.value = null;\n  bindingForm.value = {\n    name: '',\n    expireType: 'permanent',\n    customExpireDate: null,\n    comment: ''\n  };\n};\n\nconst calculateExpireTimestamp = () => {\n  const { expireType, customExpireDate } = bindingForm.value;\n\n  if (expireType === 'permanent') {\n    return 0;\n  }\n\n  const now = dayjs();\n  let expireDate;\n\n  switch (expireType) {\n    case '1day':\n      expireDate = now.add(1, 'day');\n      break;\n    case '1week':\n      expireDate = now.add(1, 'week');\n      break;\n    case '1month':\n      expireDate = now.add(1, 'month');\n      break;\n    case 'custom':\n      if (!customExpireDate) {\n        return 0;\n      }\n      expireDate = dayjs(customExpireDate);\n      break;\n    default:\n      return 0;\n  }\n\n  return expireDate.unix();\n};\n\nconst handleCreateBinding = async () => {\n  if (!bindingForm.value.name) {\n    message.warning('请输入显示名称');\n    return;\n  }\n\n  if (bindingForm.value.expireType === 'custom' && !bindingForm.value.customExpireDate) {\n    message.warning('请选择过期日期');\n    return;\n  }\n\n  bindingLoading.value = true;\n\n  try {\n    const proxy = selectedProxy.value;\n    const expiredAt = calculateExpireTimestamp();\n\n    const data = {\n      machineCode: clientInfo.value.machineCode,\n      proxyName: proxy.name,\n      proxyType: proxy.type,\n      localIp: proxy.localIP,\n      localPort: proxy.localPort,\n      remotePort: proxy.remotePort || 0,\n      customDomains: proxy.customDomains?.join(',') || '',\n      name: bindingForm.value.name,\n      comment: bindingForm.value.comment,\n      enabled: true,\n      expiredAt: expiredAt\n    };\n\n    const response = await portBindingApi.create(data);\n\n    if (response.code === 200) {\n      message.success('长期绑定创建成功');\n      handleBindingCancel();\n    } else {\n      message.error(response.msg || '创建失败');\n    }\n  } catch (error) {\n    message.error('创建失败：' + (error.response?.data?.msg || error.message));\n  } finally {\n    bindingLoading.value = false;\n  }\n};\n\nconst disabledDate = (current) => {\n  // 不能选择今天之前的日期\n  return current && current < dayjs().startOf('day');\n};\n\n// 生成应用代理名称：CODE_hash后8位_补零IP_本地端口\nconst generateAppProxyName = (port) => {\n  if (!addAppForm.value.appId || !addAppForm.value.localIP || !port.port) return '-';\n  const selectedApp = availableApps.value.find(a => a.id === addAppForm.value.appId);\n  if (!selectedApp) return '-';\n  const machineCode = clientInfo.value.machineCode || clientInfo.value.runId || clientId.value;\n  const hash = simpleHash(`${machineCode}${addAppForm.value.localIP}${port.proxyType}`);\n  const paddedIP = padIP(addAppForm.value.localIP);\n  return `${selectedApp.code}_${hash}_${paddedIP}_${port.port}`;\n};\n\nconst loadAvailableApps = async () => {\n  try {\n    const res = await appApi.listAll();\n    if (res.code === 200) {\n      availableApps.value = res.data || [];\n    }\n  } catch (err) {\n    console.error('加载应用列表失败:', err);\n  }\n};\n\nconst openAddAppModal = async () => {\n  addAppForm.value = {\n    appId: '',\n    localIP: '127.0.0.1',\n    ports: []\n  };\n  showAddAppModal.value = true;\n  if (availableApps.value.length === 0) {\n    await loadAvailableApps();\n  }\n};\n\nconst onAppSelect = async (appId) => {\n  const app = availableApps.value.find(a => a.id === appId);\n  if (!app) return;\n\n  // 获取完整应用信息（含端口）\n  try {\n    const res = await appApi.get(appId);\n    if (res.code === 200 && res.data) {\n      const appData = res.data;\n      const ports = (appData.ports || []).map((p, idx) => ({\n        id: p.id || `port_${idx}`,\n        name: p.name,\n        description: p.description || '',\n        proxyType: p.proxyType,\n        port: p.port,\n        remotePort: null,\n        sortOrder: p.sortOrder || idx,\n      }));\n      addAppForm.value.ports = ports;\n\n      // 为每个端口自动分配远程端口（依次递增）\n      let lastPort = null;\n      for (const port of addAppForm.value.ports) {\n        if (['tcp', 'udp'].includes(port.proxyType)) {\n          try {\n            const startPort = lastPort ? lastPort + 1 : null;\n            const res = await portRangeApi.getNextAvailablePort(clientId.value, startPort);\n            if (res.code === 200 && res.data && res.data.port) {\n              port.remotePort = res.data.port;\n              lastPort = res.data.port;\n            }\n          } catch (err) {\n            console.error('获取远程端口失败:', err);\n          }\n        }\n      }\n    }\n  } catch (err) {\n    message.error('加载应用详情失败');\n  }\n};\n\nconst handleAddApp = async () => {\n  if (!addAppForm.value.appId) {\n    message.error('请选择应用');\n    return;\n  }\n  if (!addAppForm.value.localIP) {\n    message.error('请输入本地 IP');\n    return;\n  }\n  if (addAppForm.value.ports.length === 0) {\n    message.error('没有可添加的端口');\n    return;\n  }\n\n  addAppLoading.value = true;\n  let successCount = 0;\n  let failCount = 0;\n\n  try {\n    for (const port of addAppForm.value.ports) {\n      if (!port.name || !port.port) {\n        failCount++;\n        continue;\n      }\n      try {\n        const proxyData = {\n          name: generateAppProxyName(port),\n          type: port.proxyType,\n          localIP: addAppForm.value.localIP,\n          localPort: port.port,\n          remotePort: port.remotePort,\n          customDomains: [],\n        };\n        await clientApi.addClientProxy(clientId.value, proxyData);\n        successCount++;\n      } catch (err) {\n        failCount++;\n        console.error(`添加端口 ${port.name} 失败:`, err);\n      }\n    }\n\n    if (successCount > 0) {\n      message.success(`成功添加 ${successCount} 个代理${failCount > 0 ? `，失败 ${failCount} 个` : ''}`);\n      showAddAppModal.value = false;\n      fetchProxies();\n    } else {\n      message.error('所有代理添加失败');\n    }\n  } catch (err) {\n    message.error(err.message || '操作失败');\n  } finally {\n    addAppLoading.value = false;\n  }\n};\n\nconst openMaintainModal = async () => {\n  showMaintainModal.value = true;\n  maintainProjectId.value = undefined;\n  try {\n    const res = await projectApi.listAll();\n    if (res.code === 200) {\n      maintainProjectOptions.value = (res.data || []).map((p) => ({\n        label: `${p.title} (${p.code})`,\n        value: p.id,\n      }));\n    }\n  } catch (err) {\n    console.error('加载项目列表失败:', err);\n  }\n};\n\nconst handleMaintain = async () => {\n  if (!maintainProjectId.value) {\n    message.error('请选择项目');\n    return;\n  }\n  maintainLoading.value = true;\n  try {\n    const res = await projectApi.maintain(clientId.value, maintainProjectId.value);\n    if (res.code === 200) {\n      const total = res.data?.total || 0;\n      message.success(`维护完成，已生成 ${total} 个代理`);\n      showMaintainModal.value = false;\n      fetchProxies();\n    } else {\n      message.error(res.msg || '维护失败');\n    }\n  } catch (err) {\n    message.error(err.message || '维护失败');\n  } finally {\n    maintainLoading.value = false;\n  }\n};\n\nconst openShell = () => {\n  showShellModal.value = true;\n};\n\nconst goBack = () => {\n  router.push('/clients');\n};\n\nonMounted(() => {\n  fetchClientDetail();\n  fetchProxies();\n});\n</script>\n\n<style scoped>\n.client-detail-page {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n\n.page-header {\n  background: #fff;\n  margin: -24px -24px 0;\n  padding: 16px 24px;\n  border-bottom: 1px solid rgba(0, 0, 0, 0.06);\n}\n\n.info-card {\n  .ant-card-head {\n    min-height: 48px;\n  }\n}\n\n.proxy-card {\n  .ant-card-head {\n    min-height: 48px;\n  }\n}\n\n.proxy-name-text {\n  font-family: monospace;\n  font-size: 12px;\n  color: #1677ff;\n}\n\n.network-card {\n  .ant-card-head {\n    min-height: 48px;\n  }\n}\n\n.ip-row {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-family: monospace;\n  font-size: 12px;\n  line-height: 1.6;\n}\n\n.ip-addr {\n  color: var(--text-primary);\n}\n\n.ip-mask {\n  color: var(--text-tertiary);\n  font-size: 11px;\n}\n</style>\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
 
 /***/ },
 
-/***/ 941
+/***/ 7267
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 // ESM COMPAT FLAG
@@ -687,6 +728,8 @@ var portRange = __webpack_require__(1902);
 var api_app = __webpack_require__(7317);
 // EXTERNAL MODULE: ./src/api/project.js
 var project = __webpack_require__(2899);
+// EXTERNAL MODULE: ./src/api/portBinding.js
+var portBinding = __webpack_require__(7466);
 // EXTERNAL MODULE: ./node_modules/@xterm/xterm/lib/xterm.mjs
 var xterm = __webpack_require__(5492);
 // EXTERNAL MODULE: ./node_modules/@xterm/addon-fit/lib/addon-fit.mjs
@@ -1315,6 +1358,9 @@ var exportHelper = __webpack_require__(6262);
 const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(ShellTerminalvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-12369652"]])
 
 /* harmony default export */ const ShellTerminal = (__exports__);
+// EXTERNAL MODULE: ./node_modules/dayjs/dayjs.min.js
+var dayjs_min = __webpack_require__(4353);
+var dayjs_min_default = /*#__PURE__*/__webpack_require__.n(dayjs_min);
 ;// ./node_modules/babel-loader/lib/index.js??clonedRuleSet-1.use!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/clients/ClientDetail.vue?vue&type=script&setup=true&lang=js
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -1353,6 +1399,11 @@ var _hoisted_6 = {
 var _hoisted_7 = {
   "class": "proxy-name-text"
 };
+var _hoisted_8 = {
+  "class": "binding-modal-content"
+};
+
+
 
 
 
@@ -1402,6 +1453,17 @@ var _hoisted_7 = {
       localPort: null,
       remotePort: null,
       customDomains: []
+    });
+
+    // 长期绑定相关
+    var showBindingModal = (0,vue_esm_bundler/* ref */.KR)(false);
+    var bindingLoading = (0,vue_esm_bundler/* ref */.KR)(false);
+    var selectedProxy = (0,vue_esm_bundler/* ref */.KR)(null);
+    var bindingForm = (0,vue_esm_bundler/* ref */.KR)({
+      name: '',
+      expireType: 'permanent',
+      customExpireDate: null,
+      comment: ''
     });
 
     // 简单的字符串 hash 函数（djb2）
@@ -1493,6 +1555,9 @@ var _hoisted_7 = {
     });
     var hasMaintainProjectPermission = (0,vue_esm_bundler/* computed */.EW)(function () {
       return userStore.hasPermission('projects:maintain');
+    });
+    var hasManagePortBindingPermission = (0,vue_esm_bundler/* computed */.EW)(function () {
+      return userStore.hasPermission('port-bindings:manage');
     });
     var proxyColumns = [{
       title: '代理名称',
@@ -1802,6 +1867,126 @@ var _hoisted_7 = {
       };
     }();
 
+    // 长期绑定相关方法
+    var openBindingModal = function openBindingModal(record) {
+      selectedProxy.value = record;
+      bindingForm.value.name = record.name || '';
+      bindingForm.value.expireType = 'permanent';
+      bindingForm.value.customExpireDate = null;
+      bindingForm.value.comment = '';
+      showBindingModal.value = true;
+    };
+    var handleBindingCancel = function handleBindingCancel() {
+      showBindingModal.value = false;
+      selectedProxy.value = null;
+      bindingForm.value = {
+        name: '',
+        expireType: 'permanent',
+        customExpireDate: null,
+        comment: ''
+      };
+    };
+    var calculateExpireTimestamp = function calculateExpireTimestamp() {
+      var _bindingForm$value = bindingForm.value,
+        expireType = _bindingForm$value.expireType,
+        customExpireDate = _bindingForm$value.customExpireDate;
+      if (expireType === 'permanent') {
+        return 0;
+      }
+      var now = dayjs_min_default()();
+      var expireDate;
+      switch (expireType) {
+        case '1day':
+          expireDate = now.add(1, 'day');
+          break;
+        case '1week':
+          expireDate = now.add(1, 'week');
+          break;
+        case '1month':
+          expireDate = now.add(1, 'month');
+          break;
+        case 'custom':
+          if (!customExpireDate) {
+            return 0;
+          }
+          expireDate = dayjs_min_default()(customExpireDate);
+          break;
+        default:
+          return 0;
+      }
+      return expireDate.unix();
+    };
+    var handleCreateBinding = /*#__PURE__*/function () {
+      var _ref8 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee8() {
+        var _proxy$customDomains, proxy, expiredAt, data, response, _error$response, _t0;
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context8) {
+          while (1) switch (_context8.p = _context8.n) {
+            case 0:
+              if (bindingForm.value.name) {
+                _context8.n = 1;
+                break;
+              }
+              message/* default */.Ay.warning('请输入显示名称');
+              return _context8.a(2);
+            case 1:
+              if (!(bindingForm.value.expireType === 'custom' && !bindingForm.value.customExpireDate)) {
+                _context8.n = 2;
+                break;
+              }
+              message/* default */.Ay.warning('请选择过期日期');
+              return _context8.a(2);
+            case 2:
+              bindingLoading.value = true;
+              _context8.p = 3;
+              proxy = selectedProxy.value;
+              expiredAt = calculateExpireTimestamp();
+              data = {
+                machineCode: clientInfo.value.machineCode,
+                proxyName: proxy.name,
+                proxyType: proxy.type,
+                localIp: proxy.localIP,
+                localPort: proxy.localPort,
+                remotePort: proxy.remotePort || 0,
+                customDomains: ((_proxy$customDomains = proxy.customDomains) === null || _proxy$customDomains === void 0 ? void 0 : _proxy$customDomains.join(',')) || '',
+                name: bindingForm.value.name,
+                comment: bindingForm.value.comment,
+                enabled: true,
+                expiredAt: expiredAt
+              };
+              _context8.n = 4;
+              return portBinding/* default */.A.create(data);
+            case 4:
+              response = _context8.v;
+              if (response.code === 200) {
+                message/* default */.Ay.success('长期绑定创建成功');
+                handleBindingCancel();
+              } else {
+                message/* default */.Ay.error(response.msg || '创建失败');
+              }
+              _context8.n = 6;
+              break;
+            case 5:
+              _context8.p = 5;
+              _t0 = _context8.v;
+              message/* default */.Ay.error('创建失败：' + (((_error$response = _t0.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.msg) || _t0.message));
+            case 6:
+              _context8.p = 6;
+              bindingLoading.value = false;
+              return _context8.f(6);
+            case 7:
+              return _context8.a(2);
+          }
+        }, _callee8, null, [[3, 5, 6, 7]]);
+      }));
+      return function handleCreateBinding() {
+        return _ref8.apply(this, arguments);
+      };
+    }();
+    var disabledDate = function disabledDate(current) {
+      // 不能选择今天之前的日期
+      return current && current < dayjs_min_default()().startOf('day');
+    };
+
     // 生成应用代理名称：CODE_hash后8位_补零IP_本地端口
     var generateAppProxyName = function generateAppProxyName(port) {
       if (!addAppForm.value.appId || !addAppForm.value.localIP || !port.port) return '-';
@@ -1815,38 +2000,38 @@ var _hoisted_7 = {
       return "".concat(selectedApp.code, "_").concat(hash, "_").concat(paddedIP, "_").concat(port.port);
     };
     var loadAvailableApps = /*#__PURE__*/function () {
-      var _ref8 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee8() {
-        var res, _t0;
-        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context8) {
-          while (1) switch (_context8.p = _context8.n) {
+      var _ref9 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee9() {
+        var res, _t1;
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context9) {
+          while (1) switch (_context9.p = _context9.n) {
             case 0:
-              _context8.p = 0;
-              _context8.n = 1;
+              _context9.p = 0;
+              _context9.n = 1;
               return api_app/* default */.Ay.listAll();
             case 1:
-              res = _context8.v;
+              res = _context9.v;
               if (res.code === 200) {
                 availableApps.value = res.data || [];
               }
-              _context8.n = 3;
+              _context9.n = 3;
               break;
             case 2:
-              _context8.p = 2;
-              _t0 = _context8.v;
-              console.error('加载应用列表失败:', _t0);
+              _context9.p = 2;
+              _t1 = _context9.v;
+              console.error('加载应用列表失败:', _t1);
             case 3:
-              return _context8.a(2);
+              return _context9.a(2);
           }
-        }, _callee8, null, [[0, 2]]);
+        }, _callee9, null, [[0, 2]]);
       }));
       return function loadAvailableApps() {
-        return _ref8.apply(this, arguments);
+        return _ref9.apply(this, arguments);
       };
     }();
     var openAddAppModal = /*#__PURE__*/function () {
-      var _ref9 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee9() {
-        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context9) {
-          while (1) switch (_context9.n) {
+      var _ref0 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee0() {
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context0) {
+          while (1) switch (_context0.n) {
             case 0:
               addAppForm.value = {
                 appId: '',
@@ -1855,42 +2040,42 @@ var _hoisted_7 = {
               };
               showAddAppModal.value = true;
               if (!(availableApps.value.length === 0)) {
-                _context9.n = 1;
+                _context0.n = 1;
                 break;
               }
-              _context9.n = 1;
+              _context0.n = 1;
               return loadAvailableApps();
             case 1:
-              return _context9.a(2);
+              return _context0.a(2);
           }
-        }, _callee9);
+        }, _callee0);
       }));
       return function openAddAppModal() {
-        return _ref9.apply(this, arguments);
+        return _ref0.apply(this, arguments);
       };
     }();
     var onAppSelect = /*#__PURE__*/function () {
-      var _ref0 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee0(appId) {
-        var app, res, appData, ports, lastPort, _iterator2, _step2, port, startPort, _res, _t1, _t10, _t11;
-        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context0) {
-          while (1) switch (_context0.p = _context0.n) {
+      var _ref1 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee1(appId) {
+        var app, res, appData, ports, lastPort, _iterator2, _step2, port, startPort, _res, _t10, _t11, _t12;
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context1) {
+          while (1) switch (_context1.p = _context1.n) {
             case 0:
               app = availableApps.value.find(function (a) {
                 return a.id === appId;
               });
               if (app) {
-                _context0.n = 1;
+                _context1.n = 1;
                 break;
               }
-              return _context0.a(2);
+              return _context1.a(2);
             case 1:
-              _context0.p = 1;
-              _context0.n = 2;
+              _context1.p = 1;
+              _context1.n = 2;
               return api_app/* default */.Ay.get(appId);
             case 2:
-              res = _context0.v;
+              res = _context1.v;
               if (!(res.code === 200 && res.data)) {
-                _context0.n = 12;
+                _context1.n = 12;
                 break;
               }
               appData = res.data;
@@ -1910,112 +2095,112 @@ var _hoisted_7 = {
               // 为每个端口自动分配远程端口（依次递增）
               lastPort = null;
               _iterator2 = _createForOfIteratorHelper(addAppForm.value.ports);
-              _context0.p = 3;
+              _context1.p = 3;
               _iterator2.s();
             case 4:
               if ((_step2 = _iterator2.n()).done) {
-                _context0.n = 9;
+                _context1.n = 9;
                 break;
               }
               port = _step2.value;
               if (!['tcp', 'udp'].includes(port.proxyType)) {
-                _context0.n = 8;
+                _context1.n = 8;
                 break;
               }
-              _context0.p = 5;
+              _context1.p = 5;
               startPort = lastPort ? lastPort + 1 : null;
-              _context0.n = 6;
+              _context1.n = 6;
               return portRange/* default.getNextAvailablePort */.Ay.getNextAvailablePort(clientId.value, startPort);
             case 6:
-              _res = _context0.v;
+              _res = _context1.v;
               if (_res.code === 200 && _res.data && _res.data.port) {
                 port.remotePort = _res.data.port;
                 lastPort = _res.data.port;
               }
-              _context0.n = 8;
+              _context1.n = 8;
               break;
             case 7:
-              _context0.p = 7;
-              _t1 = _context0.v;
-              console.error('获取远程端口失败:', _t1);
+              _context1.p = 7;
+              _t10 = _context1.v;
+              console.error('获取远程端口失败:', _t10);
             case 8:
-              _context0.n = 4;
+              _context1.n = 4;
               break;
             case 9:
-              _context0.n = 11;
+              _context1.n = 11;
               break;
             case 10:
-              _context0.p = 10;
-              _t10 = _context0.v;
-              _iterator2.e(_t10);
+              _context1.p = 10;
+              _t11 = _context1.v;
+              _iterator2.e(_t11);
             case 11:
-              _context0.p = 11;
+              _context1.p = 11;
               _iterator2.f();
-              return _context0.f(11);
+              return _context1.f(11);
             case 12:
-              _context0.n = 14;
+              _context1.n = 14;
               break;
             case 13:
-              _context0.p = 13;
-              _t11 = _context0.v;
+              _context1.p = 13;
+              _t12 = _context1.v;
               message/* default */.Ay.error('加载应用详情失败');
             case 14:
-              return _context0.a(2);
+              return _context1.a(2);
           }
-        }, _callee0, null, [[5, 7], [3, 10, 11, 12], [1, 13]]);
+        }, _callee1, null, [[5, 7], [3, 10, 11, 12], [1, 13]]);
       }));
       return function onAppSelect(_x2) {
-        return _ref0.apply(this, arguments);
+        return _ref1.apply(this, arguments);
       };
     }();
     var handleAddApp = /*#__PURE__*/function () {
-      var _ref1 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee1() {
-        var successCount, failCount, _iterator3, _step3, port, proxyData, _t12, _t13, _t14;
-        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context1) {
-          while (1) switch (_context1.p = _context1.n) {
+      var _ref10 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee10() {
+        var successCount, failCount, _iterator3, _step3, port, proxyData, _t13, _t14, _t15;
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context10) {
+          while (1) switch (_context10.p = _context10.n) {
             case 0:
               if (addAppForm.value.appId) {
-                _context1.n = 1;
+                _context10.n = 1;
                 break;
               }
               message/* default */.Ay.error('请选择应用');
-              return _context1.a(2);
+              return _context10.a(2);
             case 1:
               if (addAppForm.value.localIP) {
-                _context1.n = 2;
+                _context10.n = 2;
                 break;
               }
               message/* default */.Ay.error('请输入本地 IP');
-              return _context1.a(2);
+              return _context10.a(2);
             case 2:
               if (!(addAppForm.value.ports.length === 0)) {
-                _context1.n = 3;
+                _context10.n = 3;
                 break;
               }
               message/* default */.Ay.error('没有可添加的端口');
-              return _context1.a(2);
+              return _context10.a(2);
             case 3:
               addAppLoading.value = true;
               successCount = 0;
               failCount = 0;
-              _context1.p = 4;
+              _context10.p = 4;
               _iterator3 = _createForOfIteratorHelper(addAppForm.value.ports);
-              _context1.p = 5;
+              _context10.p = 5;
               _iterator3.s();
             case 6:
               if ((_step3 = _iterator3.n()).done) {
-                _context1.n = 11;
+                _context10.n = 11;
                 break;
               }
               port = _step3.value;
               if (!(!port.name || !port.port)) {
-                _context1.n = 7;
+                _context10.n = 7;
                 break;
               }
               failCount++;
-              return _context1.a(3, 10);
+              return _context10.a(3, 10);
             case 7:
-              _context1.p = 7;
+              _context10.p = 7;
               proxyData = {
                 name: generateAppProxyName(port),
                 type: port.proxyType,
@@ -2024,31 +2209,31 @@ var _hoisted_7 = {
                 remotePort: port.remotePort,
                 customDomains: []
               };
-              _context1.n = 8;
+              _context10.n = 8;
               return client/* default */.Ay.addClientProxy(clientId.value, proxyData);
             case 8:
               successCount++;
-              _context1.n = 10;
+              _context10.n = 10;
               break;
             case 9:
-              _context1.p = 9;
-              _t12 = _context1.v;
+              _context10.p = 9;
+              _t13 = _context10.v;
               failCount++;
-              console.error("\u6DFB\u52A0\u7AEF\u53E3 ".concat(port.name, " \u5931\u8D25:"), _t12);
+              console.error("\u6DFB\u52A0\u7AEF\u53E3 ".concat(port.name, " \u5931\u8D25:"), _t13);
             case 10:
-              _context1.n = 6;
+              _context10.n = 6;
               break;
             case 11:
-              _context1.n = 13;
+              _context10.n = 13;
               break;
             case 12:
-              _context1.p = 12;
-              _t13 = _context1.v;
-              _iterator3.e(_t13);
+              _context10.p = 12;
+              _t14 = _context10.v;
+              _iterator3.e(_t14);
             case 13:
-              _context1.p = 13;
+              _context10.p = 13;
               _iterator3.f();
-              return _context1.f(13);
+              return _context10.f(13);
             case 14:
               if (successCount > 0) {
                 message/* default */.Ay.success("\u6210\u529F\u6DFB\u52A0 ".concat(successCount, " \u4E2A\u4EE3\u7406").concat(failCount > 0 ? "\uFF0C\u5931\u8D25 ".concat(failCount, " \u4E2A") : ''));
@@ -2057,38 +2242,38 @@ var _hoisted_7 = {
               } else {
                 message/* default */.Ay.error('所有代理添加失败');
               }
-              _context1.n = 16;
+              _context10.n = 16;
               break;
             case 15:
-              _context1.p = 15;
-              _t14 = _context1.v;
-              message/* default */.Ay.error(_t14.message || '操作失败');
+              _context10.p = 15;
+              _t15 = _context10.v;
+              message/* default */.Ay.error(_t15.message || '操作失败');
             case 16:
-              _context1.p = 16;
+              _context10.p = 16;
               addAppLoading.value = false;
-              return _context1.f(16);
+              return _context10.f(16);
             case 17:
-              return _context1.a(2);
+              return _context10.a(2);
           }
-        }, _callee1, null, [[7, 9], [5, 12, 13, 14], [4, 15, 16, 17]]);
+        }, _callee10, null, [[7, 9], [5, 12, 13, 14], [4, 15, 16, 17]]);
       }));
       return function handleAddApp() {
-        return _ref1.apply(this, arguments);
+        return _ref10.apply(this, arguments);
       };
     }();
     var openMaintainModal = /*#__PURE__*/function () {
-      var _ref10 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee10() {
-        var res, _t15;
-        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context10) {
-          while (1) switch (_context10.p = _context10.n) {
+      var _ref11 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee11() {
+        var res, _t16;
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context11) {
+          while (1) switch (_context11.p = _context11.n) {
             case 0:
               showMaintainModal.value = true;
               maintainProjectId.value = undefined;
-              _context10.p = 1;
-              _context10.n = 2;
+              _context11.p = 1;
+              _context11.n = 2;
               return project/* default */.Ay.listAll();
             case 2:
-              res = _context10.v;
+              res = _context11.v;
               if (res.code === 200) {
                 maintainProjectOptions.value = (res.data || []).map(function (p) {
                   return {
@@ -2097,40 +2282,40 @@ var _hoisted_7 = {
                   };
                 });
               }
-              _context10.n = 4;
+              _context11.n = 4;
               break;
             case 3:
-              _context10.p = 3;
-              _t15 = _context10.v;
-              console.error('加载项目列表失败:', _t15);
+              _context11.p = 3;
+              _t16 = _context11.v;
+              console.error('加载项目列表失败:', _t16);
             case 4:
-              return _context10.a(2);
+              return _context11.a(2);
           }
-        }, _callee10, null, [[1, 3]]);
+        }, _callee11, null, [[1, 3]]);
       }));
       return function openMaintainModal() {
-        return _ref10.apply(this, arguments);
+        return _ref11.apply(this, arguments);
       };
     }();
     var handleMaintain = /*#__PURE__*/function () {
-      var _ref11 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee11() {
-        var res, _res$data, total, _t16;
-        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context11) {
-          while (1) switch (_context11.p = _context11.n) {
+      var _ref12 = ClientDetailvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/ClientDetailvue_type_script_setup_true_lang_js_regenerator().m(function _callee12() {
+        var res, _res$data, total, _t17;
+        return ClientDetailvue_type_script_setup_true_lang_js_regenerator().w(function (_context12) {
+          while (1) switch (_context12.p = _context12.n) {
             case 0:
               if (maintainProjectId.value) {
-                _context11.n = 1;
+                _context12.n = 1;
                 break;
               }
               message/* default */.Ay.error('请选择项目');
-              return _context11.a(2);
+              return _context12.a(2);
             case 1:
               maintainLoading.value = true;
-              _context11.p = 2;
-              _context11.n = 3;
+              _context12.p = 2;
+              _context12.n = 3;
               return project/* default */.Ay.maintain(clientId.value, maintainProjectId.value);
             case 3:
-              res = _context11.v;
+              res = _context12.v;
               if (res.code === 200) {
                 total = ((_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.total) || 0;
                 message/* default */.Ay.success("\u7EF4\u62A4\u5B8C\u6210\uFF0C\u5DF2\u751F\u6210 ".concat(total, " \u4E2A\u4EE3\u7406"));
@@ -2139,23 +2324,23 @@ var _hoisted_7 = {
               } else {
                 message/* default */.Ay.error(res.msg || '维护失败');
               }
-              _context11.n = 5;
+              _context12.n = 5;
               break;
             case 4:
-              _context11.p = 4;
-              _t16 = _context11.v;
-              message/* default */.Ay.error(_t16.message || '维护失败');
+              _context12.p = 4;
+              _t17 = _context12.v;
+              message/* default */.Ay.error(_t17.message || '维护失败');
             case 5:
-              _context11.p = 5;
+              _context12.p = 5;
               maintainLoading.value = false;
-              return _context11.f(5);
+              return _context12.f(5);
             case 6:
-              return _context11.a(2);
+              return _context12.a(2);
           }
-        }, _callee11, null, [[2, 4, 5, 6]]);
+        }, _callee12, null, [[2, 4, 5, 6]]);
       }));
       return function handleMaintain() {
-        return _ref11.apply(this, arguments);
+        return _ref12.apply(this, arguments);
       };
     }();
     var openShell = function openShell() {
@@ -2194,6 +2379,10 @@ var _hoisted_7 = {
       var _component_a_form = (0,vue_esm_bundler/* resolveComponent */.g2)("a-form");
       var _component_a_modal = (0,vue_esm_bundler/* resolveComponent */.g2)("a-modal");
       var _component_a_alert = (0,vue_esm_bundler/* resolveComponent */.g2)("a-alert");
+      var _component_a_radio = (0,vue_esm_bundler/* resolveComponent */.g2)("a-radio");
+      var _component_a_date_picker = (0,vue_esm_bundler/* resolveComponent */.g2)("a-date-picker");
+      var _component_a_radio_group = (0,vue_esm_bundler/* resolveComponent */.g2)("a-radio-group");
+      var _component_a_textarea = (0,vue_esm_bundler/* resolveComponent */.g2)("a-textarea");
       return (0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("div", ClientDetailvue_type_script_setup_true_lang_js_hoisted_1, [(0,vue_esm_bundler/* createCommentVNode */.Q3)(" 面包屑 "), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_page_header, {
         "class": "page-header",
         title: '客户端详情',
@@ -2214,7 +2403,7 @@ var _hoisted_7 = {
                 onClick: goBack
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return _toConsumableArray(_cache[16] || (_cache[16] = [(0,vue_esm_bundler/* createTextVNode */.eW)("返回列表", -1 /* CACHED */)]));
+                  return _toConsumableArray(_cache[21] || (_cache[21] = [(0,vue_esm_bundler/* createTextVNode */.eW)("返回列表", -1 /* CACHED */)]));
                 }),
                 _: 1 /* STABLE */
               })];
@@ -2240,7 +2429,7 @@ var _hoisted_7 = {
                   return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(ConsoleSqlOutlined/* default */.A))))];
                 }),
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [_cache[17] || (_cache[17] = (0,vue_esm_bundler/* createTextVNode */.eW)(" Shell终端 ", -1 /* CACHED */))];
+                  return [_cache[22] || (_cache[22] = (0,vue_esm_bundler/* createTextVNode */.eW)(" Shell终端 ", -1 /* CACHED */))];
                 }),
                 _: 1 /* STABLE */
               }, 8 /* PROPS */, ["disabled"])) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true), hasDisconnectPermission.value ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_button, {
@@ -2250,7 +2439,7 @@ var _hoisted_7 = {
                 disabled: clientInfo.value.status !== 'online'
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return _toConsumableArray(_cache[18] || (_cache[18] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 断开连接 ", -1 /* CACHED */)]));
+                  return _toConsumableArray(_cache[23] || (_cache[23] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 断开连接 ", -1 /* CACHED */)]));
                 }),
                 _: 1 /* STABLE */
               }, 8 /* PROPS */, ["disabled"])) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
@@ -2440,9 +2629,9 @@ var _hoisted_7 = {
                         key: "status",
                         width: "80"
                       }, {
-                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref12) {
+                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref13) {
                           var _record$flags;
-                          var record = _ref12.record;
+                          var record = _ref13.record;
                           return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_tag, {
                             color: (_record$flags = record.flags) !== null && _record$flags !== void 0 && _record$flags.includes('up') ? 'green' : 'default'
                           }, {
@@ -2465,8 +2654,8 @@ var _hoisted_7 = {
                         key: "hwAddr",
                         width: "160"
                       }, {
-                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref13) {
-                          var text = _ref13.text;
+                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref14) {
+                          var text = _ref14.text;
                           return [(0,vue_esm_bundler/* createElementVNode */.Lk)("span", ClientDetailvue_type_script_setup_true_lang_js_hoisted_2, (0,vue_esm_bundler/* toDisplayString */.v_)(text || '-'), 1 /* TEXT */)];
                         }),
                         _: 1 /* STABLE */
@@ -2474,8 +2663,8 @@ var _hoisted_7 = {
                         title: "IP 地址",
                         key: "ips"
                       }, {
-                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref14) {
-                          var record = _ref14.record;
+                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref15) {
+                          var record = _ref15.record;
                           return [record.ips && record.ips.length ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("div", ClientDetailvue_type_script_setup_true_lang_js_hoisted_3, [((0,vue_esm_bundler/* openBlock */.uX)(true), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, null, (0,vue_esm_bundler/* renderList */.pI)(record.ips, function (ip, idx) {
                             return (0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("div", {
                               key: idx,
@@ -2489,8 +2678,8 @@ var _hoisted_7 = {
                         key: "flags",
                         width: "140"
                       }, {
-                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref15) {
-                          var record = _ref15.record;
+                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref16) {
+                          var record = _ref16.record;
                           return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_space, {
                             size: "small",
                             wrap: ""
@@ -2540,7 +2729,7 @@ var _hoisted_7 = {
                   return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(ReloadOutlined/* default */.A))))];
                 }),
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [_cache[19] || (_cache[19] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 刷新 ", -1 /* CACHED */))];
+                  return [_cache[24] || (_cache[24] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 刷新 ", -1 /* CACHED */))];
                 }),
                 _: 1 /* STABLE */
               }), hasManageProxyPermission.value && proxyList.value.length > 0 ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_popconfirm, {
@@ -2558,7 +2747,7 @@ var _hoisted_7 = {
                       return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(DeleteOutlined/* default */.A))))];
                     }),
                     "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                      return [_cache[20] || (_cache[20] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 全部删除 ", -1 /* CACHED */))];
+                      return [_cache[25] || (_cache[25] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 全部删除 ", -1 /* CACHED */))];
                     }),
                     _: 1 /* STABLE */
                   })];
@@ -2573,7 +2762,7 @@ var _hoisted_7 = {
                   return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(icons_ClusterOutlined))))];
                 }),
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [_cache[21] || (_cache[21] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 维护项目 ", -1 /* CACHED */))];
+                  return [_cache[26] || (_cache[26] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 维护项目 ", -1 /* CACHED */))];
                 }),
                 _: 1 /* STABLE */
               })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true), hasManageAppPermission.value ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_button, {
@@ -2585,7 +2774,7 @@ var _hoisted_7 = {
                   return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(AppstoreOutlined/* default */.A))))];
                 }),
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [_cache[22] || (_cache[22] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 添加应用 ", -1 /* CACHED */))];
+                  return [_cache[27] || (_cache[27] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 添加应用 ", -1 /* CACHED */))];
                 }),
                 _: 1 /* STABLE */
               })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true), hasManageProxyPermission.value ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_button, {
@@ -2597,7 +2786,7 @@ var _hoisted_7 = {
                   return [((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)((0,vue_esm_bundler/* resolveDynamicComponent */.$y)((0,vue_esm_bundler/* unref */.R1)(PlusOutlined/* default */.A))))];
                 }),
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [_cache[23] || (_cache[23] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 添加代理 ", -1 /* CACHED */))];
+                  return [_cache[28] || (_cache[28] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 添加代理 ", -1 /* CACHED */))];
                 }),
                 _: 1 /* STABLE */
               })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
@@ -2624,10 +2813,10 @@ var _hoisted_7 = {
             onChange: handleProxyPageChange,
             "row-key": "name"
           }, {
-            bodyCell: (0,vue_esm_bundler/* withCtx */.k6)(function (_ref16) {
+            bodyCell: (0,vue_esm_bundler/* withCtx */.k6)(function (_ref17) {
               var _record$customDomains;
-              var column = _ref16.column,
-                record = _ref16.record;
+              var column = _ref17.column,
+                record = _ref17.record;
               return [column.key === 'localAddr' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
                 key: 0
               }, [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.localIP) + ":" + (0,vue_esm_bundler/* toDisplayString */.v_)(record.localPort), 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : column.key === 'type' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_tag, {
@@ -2649,30 +2838,49 @@ var _hoisted_7 = {
                 key: 5,
                 status: record.status === 'online' ? 'success' : 'default',
                 text: record.status === 'online' ? '运行中' : '已停止'
-              }, null, 8 /* PROPS */, ["status", "text"])) : column.key === 'action' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_popconfirm, {
+              }, null, 8 /* PROPS */, ["status", "text"])) : column.key === 'action' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_space, {
                 key: 6,
-                title: "确认删除此代理？",
-                "ok-text": "确认",
-                "cancel-text": "取消",
-                onConfirm: function onConfirm($event) {
-                  return handleDeleteProxy(record.name);
-                }
+                size: "small"
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [hasManageProxyPermission.value ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_button, {
+                  return [hasManagePortBindingPermission.value ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_button, {
                     key: 0,
                     type: "link",
-                    danger: "",
-                    size: "small"
+                    size: "small",
+                    onClick: function onClick($event) {
+                      return openBindingModal(record);
+                    }
                   }, {
                     "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                      return _toConsumableArray(_cache[24] || (_cache[24] = [(0,vue_esm_bundler/* createTextVNode */.eW)("删除", -1 /* CACHED */)]));
+                      return _toConsumableArray(_cache[29] || (_cache[29] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 长期 ", -1 /* CACHED */)]));
                     }),
                     _: 1 /* STABLE */
-                  })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
+                  }, 8 /* PROPS */, ["onClick"])) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_popconfirm, {
+                    title: "确认删除此代理？",
+                    "ok-text": "确认",
+                    "cancel-text": "取消",
+                    onConfirm: function onConfirm($event) {
+                      return handleDeleteProxy(record.name);
+                    }
+                  }, {
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                      return [hasManageProxyPermission.value ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_button, {
+                        key: 0,
+                        type: "link",
+                        danger: "",
+                        size: "small"
+                      }, {
+                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                          return _toConsumableArray(_cache[30] || (_cache[30] = [(0,vue_esm_bundler/* createTextVNode */.eW)("删除", -1 /* CACHED */)]));
+                        }),
+                        _: 1 /* STABLE */
+                      })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
+                    }),
+                    _: 1 /* STABLE */
+                  }, 8 /* PROPS */, ["onConfirm"])];
                 }),
-                _: 1 /* STABLE */
-              }, 8 /* PROPS */, ["onConfirm"])) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
+                _: 2 /* DYNAMIC */
+              }, 1024 /* DYNAMIC_SLOTS */)) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
             }),
             _: 1 /* STABLE */
           }, 8 /* PROPS */, ["data-source", "loading", "pagination"])];
@@ -2772,7 +2980,7 @@ var _hoisted_7 = {
                 orientation: "left"
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return _toConsumableArray(_cache[25] || (_cache[25] = [(0,vue_esm_bundler/* createTextVNode */.eW)("端口配置（可修改）", -1 /* CACHED */)]));
+                  return _toConsumableArray(_cache[31] || (_cache[31] = [(0,vue_esm_bundler/* createTextVNode */.eW)("端口配置（可修改）", -1 /* CACHED */)]));
                 }),
                 _: 1 /* STABLE */
               }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_table, {
@@ -2787,8 +2995,8 @@ var _hoisted_7 = {
                     key: "name",
                     width: "140"
                   }, {
-                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref17) {
-                      var record = _ref17.record;
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref18) {
+                      var record = _ref18.record;
                       return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_input, {
                         value: record.name,
                         "onUpdate:value": function onUpdateValue($event) {
@@ -2803,8 +3011,8 @@ var _hoisted_7 = {
                     key: "proxyType",
                     width: "80"
                   }, {
-                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref18) {
-                      var record = _ref18.record;
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref19) {
+                      var record = _ref19.record;
                       return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_select, {
                         value: record.proxyType,
                         "onUpdate:value": function onUpdateValue($event) {
@@ -2820,42 +3028,42 @@ var _hoisted_7 = {
                             value: "tcp"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return _toConsumableArray(_cache[26] || (_cache[26] = [(0,vue_esm_bundler/* createTextVNode */.eW)("TCP", -1 /* CACHED */)]));
+                              return _toConsumableArray(_cache[32] || (_cache[32] = [(0,vue_esm_bundler/* createTextVNode */.eW)("TCP", -1 /* CACHED */)]));
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                             value: "udp"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return _toConsumableArray(_cache[27] || (_cache[27] = [(0,vue_esm_bundler/* createTextVNode */.eW)("UDP", -1 /* CACHED */)]));
+                              return _toConsumableArray(_cache[33] || (_cache[33] = [(0,vue_esm_bundler/* createTextVNode */.eW)("UDP", -1 /* CACHED */)]));
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                             value: "http"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return _toConsumableArray(_cache[28] || (_cache[28] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTP", -1 /* CACHED */)]));
+                              return _toConsumableArray(_cache[34] || (_cache[34] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTP", -1 /* CACHED */)]));
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                             value: "https"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return _toConsumableArray(_cache[29] || (_cache[29] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTPS", -1 /* CACHED */)]));
+                              return _toConsumableArray(_cache[35] || (_cache[35] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTPS", -1 /* CACHED */)]));
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                             value: "stcp"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return _toConsumableArray(_cache[30] || (_cache[30] = [(0,vue_esm_bundler/* createTextVNode */.eW)("STCP", -1 /* CACHED */)]));
+                              return _toConsumableArray(_cache[36] || (_cache[36] = [(0,vue_esm_bundler/* createTextVNode */.eW)("STCP", -1 /* CACHED */)]));
                             }),
                             _: 1 /* STABLE */
                           }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                             value: "xtcp"
                           }, {
                             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                              return _toConsumableArray(_cache[31] || (_cache[31] = [(0,vue_esm_bundler/* createTextVNode */.eW)("XTCP", -1 /* CACHED */)]));
+                              return _toConsumableArray(_cache[37] || (_cache[37] = [(0,vue_esm_bundler/* createTextVNode */.eW)("XTCP", -1 /* CACHED */)]));
                             }),
                             _: 1 /* STABLE */
                           })];
@@ -2869,8 +3077,8 @@ var _hoisted_7 = {
                     key: "proxyName",
                     width: "240"
                   }, {
-                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref19) {
-                      var record = _ref19.record;
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref20) {
+                      var record = _ref20.record;
                       return [(0,vue_esm_bundler/* createElementVNode */.Lk)("span", _hoisted_7, (0,vue_esm_bundler/* toDisplayString */.v_)(generateAppProxyName(record)), 1 /* TEXT */)];
                     }),
                     _: 1 /* STABLE */
@@ -2879,8 +3087,8 @@ var _hoisted_7 = {
                     key: "localPort",
                     width: "100"
                   }, {
-                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref20) {
-                      var record = _ref20.record;
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref21) {
+                      var record = _ref21.record;
                       return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_input_number, {
                         value: record.port,
                         "onUpdate:value": function onUpdateValue($event) {
@@ -2900,8 +3108,8 @@ var _hoisted_7 = {
                     key: "remotePort",
                     width: "100"
                   }, {
-                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref21) {
-                      var record = _ref21.record;
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref22) {
+                      var record = _ref22.record;
                       return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_input_number, {
                         value: record.remotePort,
                         "onUpdate:value": function onUpdateValue($event) {
@@ -2920,8 +3128,8 @@ var _hoisted_7 = {
                     title: "描述",
                     key: "description"
                   }, {
-                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref22) {
-                      var record = _ref22.record;
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function (_ref23) {
+                      var record = _ref23.record;
                       return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_input, {
                         value: record.description,
                         "onUpdate:value": function onUpdateValue($event) {
@@ -2948,7 +3156,7 @@ var _hoisted_7 = {
                         loading: addAppLoading.value
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[32] || (_cache[32] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认添加全部 ", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[38] || (_cache[38] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认添加全部 ", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }, 8 /* PROPS */, ["loading"]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_button, {
@@ -2957,7 +3165,7 @@ var _hoisted_7 = {
                         })
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[33] || (_cache[33] = [(0,vue_esm_bundler/* createTextVNode */.eW)("取消", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[39] || (_cache[39] = [(0,vue_esm_bundler/* createTextVNode */.eW)("取消", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       })];
@@ -3024,7 +3232,7 @@ var _hoisted_7 = {
                         loading: maintainLoading.value
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[34] || (_cache[34] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认生成代理 ", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认生成代理 ", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }, 8 /* PROPS */, ["loading"]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_button, {
@@ -3033,7 +3241,7 @@ var _hoisted_7 = {
                         })
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[35] || (_cache[35] = [(0,vue_esm_bundler/* createTextVNode */.eW)("取消", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[41] || (_cache[41] = [(0,vue_esm_bundler/* createTextVNode */.eW)("取消", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       })];
@@ -3080,42 +3288,42 @@ var _hoisted_7 = {
                         value: "tcp"
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[36] || (_cache[36] = [(0,vue_esm_bundler/* createTextVNode */.eW)("TCP", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[42] || (_cache[42] = [(0,vue_esm_bundler/* createTextVNode */.eW)("TCP", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                         value: "udp"
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[37] || (_cache[37] = [(0,vue_esm_bundler/* createTextVNode */.eW)("UDP", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[43] || (_cache[43] = [(0,vue_esm_bundler/* createTextVNode */.eW)("UDP", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                         value: "http"
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[38] || (_cache[38] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTP", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[44] || (_cache[44] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTP", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                         value: "https"
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[39] || (_cache[39] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTPS", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[45] || (_cache[45] = [(0,vue_esm_bundler/* createTextVNode */.eW)("HTTPS", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                         value: "stcp"
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue_esm_bundler/* createTextVNode */.eW)("STCP", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[46] || (_cache[46] = [(0,vue_esm_bundler/* createTextVNode */.eW)("STCP", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                         value: "xtcp"
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return _toConsumableArray(_cache[41] || (_cache[41] = [(0,vue_esm_bundler/* createTextVNode */.eW)("XTCP", -1 /* CACHED */)]));
+                          return _toConsumableArray(_cache[47] || (_cache[47] = [(0,vue_esm_bundler/* createTextVNode */.eW)("XTCP", -1 /* CACHED */)]));
                         }),
                         _: 1 /* STABLE */
                       })];
@@ -3214,7 +3422,7 @@ var _hoisted_7 = {
                     loading: addProxyLoading.value
                   }, {
                     "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                      return _toConsumableArray(_cache[42] || (_cache[42] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认添加 ", -1 /* CACHED */)]));
+                      return _toConsumableArray(_cache[48] || (_cache[48] = [(0,vue_esm_bundler/* createTextVNode */.eW)(" 确认添加 ", -1 /* CACHED */)]));
                     }),
                     _: 1 /* STABLE */
                   }, 8 /* PROPS */, ["loading"])];
@@ -3226,15 +3434,203 @@ var _hoisted_7 = {
           }, 8 /* PROPS */, ["model"])];
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["open"])]);
+      }, 8 /* PROPS */, ["open"]), (0,vue_esm_bundler/* createCommentVNode */.Q3)(" 长期绑定弹窗 "), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_modal, {
+        open: showBindingModal.value,
+        "onUpdate:open": _cache[20] || (_cache[20] = function ($event) {
+          return showBindingModal.value = $event;
+        }),
+        title: "设置长期端口绑定",
+        onOk: handleCreateBinding,
+        onCancel: handleBindingCancel,
+        confirmLoading: bindingLoading.value,
+        width: "500px"
+      }, {
+        "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+          return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_8, [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_alert, {
+            message: "将此代理配置设置为长期绑定，客户端重连后自动下发",
+            type: "info",
+            "show-icon": "",
+            style: {
+              "margin-bottom": "16px"
+            }
+          }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_descriptions, {
+            bordered: "",
+            column: 1,
+            size: "small",
+            style: {
+              "margin-bottom": "16px"
+            }
+          }, {
+            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+              return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_descriptions_item, {
+                label: "代理名称"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  var _selectedProxy$value;
+                  return [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)((_selectedProxy$value = selectedProxy.value) === null || _selectedProxy$value === void 0 ? void 0 : _selectedProxy$value.name), 1 /* TEXT */)];
+                }),
+                _: 1 /* STABLE */
+              }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_descriptions_item, {
+                label: "代理类型"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  var _selectedProxy$value2;
+                  return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_tag, {
+                    color: getTypeColor((_selectedProxy$value2 = selectedProxy.value) === null || _selectedProxy$value2 === void 0 ? void 0 : _selectedProxy$value2.type)
+                  }, {
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                      var _selectedProxy$value3;
+                      return [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)((_selectedProxy$value3 = selectedProxy.value) === null || _selectedProxy$value3 === void 0 || (_selectedProxy$value3 = _selectedProxy$value3.type) === null || _selectedProxy$value3 === void 0 ? void 0 : _selectedProxy$value3.toUpperCase()), 1 /* TEXT */)];
+                    }),
+                    _: 1 /* STABLE */
+                  }, 8 /* PROPS */, ["color"])];
+                }),
+                _: 1 /* STABLE */
+              }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_descriptions_item, {
+                label: "本地地址"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  var _selectedProxy$value4, _selectedProxy$value5;
+                  return [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)((_selectedProxy$value4 = selectedProxy.value) === null || _selectedProxy$value4 === void 0 ? void 0 : _selectedProxy$value4.localIP) + ":" + (0,vue_esm_bundler/* toDisplayString */.v_)((_selectedProxy$value5 = selectedProxy.value) === null || _selectedProxy$value5 === void 0 ? void 0 : _selectedProxy$value5.localPort), 1 /* TEXT */)];
+                }),
+                _: 1 /* STABLE */
+              }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_descriptions_item, {
+                label: "远程端口/域名"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  var _selectedProxy$value6, _selectedProxy$value7;
+                  return [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(((_selectedProxy$value6 = selectedProxy.value) === null || _selectedProxy$value6 === void 0 ? void 0 : _selectedProxy$value6.remotePort) || ((_selectedProxy$value7 = selectedProxy.value) === null || _selectedProxy$value7 === void 0 || (_selectedProxy$value7 = _selectedProxy$value7.customDomains) === null || _selectedProxy$value7 === void 0 ? void 0 : _selectedProxy$value7.join(', ')) || '-'), 1 /* TEXT */)];
+                }),
+                _: 1 /* STABLE */
+              })];
+            }),
+            _: 1 /* STABLE */
+          }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_form, {
+            layout: "vertical"
+          }, {
+            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+              return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_form_item, {
+                label: "显示名称",
+                required: ""
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_input, {
+                    value: bindingForm.value.name,
+                    "onUpdate:value": _cache[16] || (_cache[16] = function ($event) {
+                      return bindingForm.value.name = $event;
+                    }),
+                    placeholder: "便于识别的名称"
+                  }, null, 8 /* PROPS */, ["value"])];
+                }),
+                _: 1 /* STABLE */
+              }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_form_item, {
+                label: "有效期",
+                required: ""
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_radio_group, {
+                    value: bindingForm.value.expireType,
+                    "onUpdate:value": _cache[18] || (_cache[18] = function ($event) {
+                      return bindingForm.value.expireType = $event;
+                    }),
+                    style: {
+                      "width": "100%"
+                    }
+                  }, {
+                    "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                      return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_space, {
+                        direction: "vertical",
+                        style: {
+                          "width": "100%"
+                        }
+                      }, {
+                        "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                          return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_radio, {
+                            value: "1day"
+                          }, {
+                            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                              return _toConsumableArray(_cache[49] || (_cache[49] = [(0,vue_esm_bundler/* createTextVNode */.eW)("一天", -1 /* CACHED */)]));
+                            }),
+                            _: 1 /* STABLE */
+                          }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_radio, {
+                            value: "1week"
+                          }, {
+                            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                              return _toConsumableArray(_cache[50] || (_cache[50] = [(0,vue_esm_bundler/* createTextVNode */.eW)("一周", -1 /* CACHED */)]));
+                            }),
+                            _: 1 /* STABLE */
+                          }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_radio, {
+                            value: "1month"
+                          }, {
+                            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                              return _toConsumableArray(_cache[51] || (_cache[51] = [(0,vue_esm_bundler/* createTextVNode */.eW)("一个月", -1 /* CACHED */)]));
+                            }),
+                            _: 1 /* STABLE */
+                          }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_radio, {
+                            value: "permanent"
+                          }, {
+                            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                              return _toConsumableArray(_cache[52] || (_cache[52] = [(0,vue_esm_bundler/* createTextVNode */.eW)("长期有效", -1 /* CACHED */)]));
+                            }),
+                            _: 1 /* STABLE */
+                          }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_radio, {
+                            value: "custom"
+                          }, {
+                            "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                              return [_cache[53] || (_cache[53] = (0,vue_esm_bundler/* createTextVNode */.eW)(" 自定义日期 ", -1 /* CACHED */)), bindingForm.value.expireType === 'custom' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_date_picker, {
+                                key: 0,
+                                value: bindingForm.value.customExpireDate,
+                                "onUpdate:value": _cache[17] || (_cache[17] = function ($event) {
+                                  return bindingForm.value.customExpireDate = $event;
+                                }),
+                                "show-time": "",
+                                format: "YYYY-MM-DD HH:mm:ss",
+                                style: {
+                                  "margin-left": "8px",
+                                  "width": "240px"
+                                },
+                                "disabled-date": disabledDate
+                              }, null, 8 /* PROPS */, ["value"])) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)];
+                            }),
+                            _: 1 /* STABLE */
+                          })];
+                        }),
+                        _: 1 /* STABLE */
+                      })];
+                    }),
+                    _: 1 /* STABLE */
+                  }, 8 /* PROPS */, ["value"])];
+                }),
+                _: 1 /* STABLE */
+              }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_form_item, {
+                label: "备注"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_textarea, {
+                    value: bindingForm.value.comment,
+                    "onUpdate:value": _cache[19] || (_cache[19] = function ($event) {
+                      return bindingForm.value.comment = $event;
+                    }),
+                    placeholder: "备注信息（可选）",
+                    rows: 3
+                  }, null, 8 /* PROPS */, ["value"])];
+                }),
+                _: 1 /* STABLE */
+              })];
+            }),
+            _: 1 /* STABLE */
+          })])];
+        }),
+        _: 1 /* STABLE */
+      }, 8 /* PROPS */, ["open", "confirmLoading"])]);
     };
   }
 });
 ;// ./src/pages/clients/ClientDetail.vue?vue&type=script&setup=true&lang=js
  
-// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/clients/ClientDetail.vue?vue&type=style&index=0&id=a4d6baba&scoped=true&lang=css
-var ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css = __webpack_require__(274);
-;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/clients/ClientDetail.vue?vue&type=style&index=0&id=a4d6baba&scoped=true&lang=css
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/clients/ClientDetail.vue?vue&type=style&index=0&id=570945ff&scoped=true&lang=css
+var ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css = __webpack_require__(1001);
+;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/clients/ClientDetail.vue?vue&type=style&index=0&id=570945ff&scoped=true&lang=css
 
       
       
@@ -3246,24 +3642,24 @@ var ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css = __webp
       
       
 
-var ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options = {};
+var ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options = {};
 
-ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options.styleTagTransform = (styleTagTransform_default());
-ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options.setAttributes = (setAttributesWithoutAttributes_default());
+ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options.styleTagTransform = (styleTagTransform_default());
+ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options.setAttributes = (setAttributesWithoutAttributes_default());
 
-      ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options.insert = insertBySelector_default().bind(null, "head");
+      ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options.insert = insertBySelector_default().bind(null, "head");
     
-ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options.domAPI = (styleDomAPI_default());
-ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options.insertStyleElement = (insertStyleElement_default());
+ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options.domAPI = (styleDomAPI_default());
+ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options.insertStyleElement = (insertStyleElement_default());
 
-var ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_update = injectStylesIntoStyleTag_default()(ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css/* default */.A, ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_options);
-
-
+var ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_update = injectStylesIntoStyleTag_default()(ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css/* default */.A, ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css_options);
 
 
-       /* harmony default export */ const clients_ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css = (ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css/* default */.A && ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css/* default */.A.locals ? ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css/* default */.A.locals : undefined);
 
-;// ./src/pages/clients/ClientDetail.vue?vue&type=style&index=0&id=a4d6baba&scoped=true&lang=css
+
+       /* harmony default export */ const clients_ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css = (ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css/* default */.A && ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css/* default */.A.locals ? ClientDetailvue_type_style_index_0_id_570945ff_scoped_true_lang_css/* default */.A.locals : undefined);
+
+;// ./src/pages/clients/ClientDetail.vue?vue&type=style&index=0&id=570945ff&scoped=true&lang=css
 
 ;// ./src/pages/clients/ClientDetail.vue
 
@@ -3272,11 +3668,11 @@ var ClientDetailvue_type_style_index_0_id_a4d6baba_scoped_true_lang_css_update =
 ;
 
 
-const ClientDetail_exports_ = /*#__PURE__*/(0,exportHelper/* default */.A)(ClientDetailvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-a4d6baba"]])
+const ClientDetail_exports_ = /*#__PURE__*/(0,exportHelper/* default */.A)(ClientDetailvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-570945ff"]])
 
 /* harmony default export */ const ClientDetail = (ClientDetail_exports_);
 
 /***/ }
 
 }]);
-//# sourceMappingURL=941.chunk.js.map
+//# sourceMappingURL=267.chunk.js.map

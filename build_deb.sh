@@ -99,7 +99,7 @@ transport.heartbeatTimeout = 90
 
 transport.tls.enable = true
 webServer.addr = "127.0.0.1"
-webServer.port = 7400
+webServer.port = 7600
 webServer.user = "admin"
 webServer.password = "admin"
 

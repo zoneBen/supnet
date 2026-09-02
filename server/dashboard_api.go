@@ -98,6 +98,14 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/machine-aliases/{id}", svr.UpdateMachineAlias).Methods("PUT")
 	subRouter.HandleFunc("/machine-aliases/{id}", svr.DeleteMachineAlias).Methods("DELETE")
 
+	// 端口绑定接口
+	subRouter.HandleFunc("/port-bindings", svr.ListPortBindings).Methods("GET")
+	subRouter.HandleFunc("/port-bindings", svr.CreatePortBinding).Methods("POST")
+	subRouter.HandleFunc("/port-bindings/{id}", svr.GetPortBinding).Methods("GET")
+	subRouter.HandleFunc("/port-bindings/{id}", svr.UpdatePortBinding).Methods("PUT")
+	subRouter.HandleFunc("/port-bindings/{id}", svr.DeletePortBinding).Methods("DELETE")
+	subRouter.HandleFunc("/port-bindings/{id}/toggle", svr.TogglePortBinding).Methods("PUT")
+
 	// metrics
 	if svr.cfg.EnablePrometheus {
 		subRouter.Handle("/metrics", promhttp.Handler())

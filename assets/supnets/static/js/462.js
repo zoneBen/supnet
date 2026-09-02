@@ -1,4 +1,4 @@
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[877],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[462],{
 
 /***/ 8798
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
@@ -1700,6 +1700,51 @@ var InfoCircleOutlined_InfoCircleOutlined = function InfoCircleOutlined(props, c
 InfoCircleOutlined_InfoCircleOutlined.displayName = 'InfoCircleOutlined';
 InfoCircleOutlined_InfoCircleOutlined.inheritAttrs = false;
 /* harmony default export */ const icons_InfoCircleOutlined = (InfoCircleOutlined_InfoCircleOutlined);
+
+/***/ },
+
+/***/ 8598
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+
+// EXPORTS
+__webpack_require__.d(__webpack_exports__, {
+  A: () => (/* binding */ icons_LinkOutlined)
+});
+
+// EXTERNAL MODULE: ./node_modules/vue/dist/vue.esm-bundler.js + 6 modules
+var vue_esm_bundler = __webpack_require__(1425);
+;// ./node_modules/@ant-design/icons-svg/es/asn/LinkOutlined.js
+// This icon file is generated automatically.
+var LinkOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M574 665.4a8.03 8.03 0 00-11.3 0L446.5 781.6c-53.8 53.8-144.6 59.5-204 0-59.5-59.5-53.8-150.2 0-204l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3l-39.8-39.8a8.03 8.03 0 00-11.3 0L191.4 526.5c-84.6 84.6-84.6 221.5 0 306s221.5 84.6 306 0l116.2-116.2c3.1-3.1 3.1-8.2 0-11.3L574 665.4zm258.6-474c-84.6-84.6-221.5-84.6-306 0L410.3 307.6a8.03 8.03 0 000 11.3l39.7 39.7c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c53.8-53.8 144.6-59.5 204 0 59.5 59.5 53.8 150.2 0 204L665.3 562.6a8.03 8.03 0 000 11.3l39.8 39.8c3.1 3.1 8.2 3.1 11.3 0l116.2-116.2c84.5-84.6 84.5-221.5 0-306.1zM610.1 372.3a8.03 8.03 0 00-11.3 0L372.3 598.7a8.03 8.03 0 000 11.3l39.6 39.6c3.1 3.1 8.2 3.1 11.3 0l226.4-226.4c3.1-3.1 3.1-8.2 0-11.3l-39.5-39.6z" } }] }, "name": "link", "theme": "outlined" };
+/* harmony default export */ const asn_LinkOutlined = (LinkOutlined);
+
+// EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/components/AntdIcon.js + 6 modules
+var AntdIcon = __webpack_require__(2961);
+;// ./node_modules/@ant-design/icons-vue/es/icons/LinkOutlined.js
+
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? Object(arguments[i]) : {}; var ownKeys = Object.keys(source); if (typeof Object.getOwnPropertySymbols === 'function') { ownKeys = ownKeys.concat(Object.getOwnPropertySymbols(source).filter(function (sym) { return Object.getOwnPropertyDescriptor(source, sym).enumerable; })); } ownKeys.forEach(function (key) { _defineProperty(target, key, source[key]); }); } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+// GENERATE BY ./scripts/generate.ts
+// DON NOT EDIT IT MANUALLY
+
+
+
+var LinkOutlined_LinkOutlined = function LinkOutlined(props, context) {
+  var p = _objectSpread({}, props, context.attrs);
+
+  return (0,vue_esm_bundler/* createVNode */.bF)(AntdIcon/* default */.A, _objectSpread({}, p, {
+    "icon": asn_LinkOutlined
+  }), null);
+};
+
+LinkOutlined_LinkOutlined.displayName = 'LinkOutlined';
+LinkOutlined_LinkOutlined.inheritAttrs = false;
+/* harmony default export */ const icons_LinkOutlined = (LinkOutlined_LinkOutlined);
 
 /***/ },
 
@@ -140219,4 +140264,4 @@ function useRoute(_name) {
 /***/ }
 
 }]);
-//# sourceMappingURL=877.js.map
+//# sourceMappingURL=462.js.map

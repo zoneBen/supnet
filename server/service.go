@@ -143,6 +143,9 @@ type Service struct {
 	maintenanceRecordService    *services.MaintenanceRecordService
 	maintenanceRecordAPIService *MaintenanceRecordAPIService
 
+	// 端口绑定服务
+	portBindingService *services.PortBindingService
+
 	// 认证 API 服务
 	authAPIService *AuthAPIService
 
@@ -220,6 +223,9 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	maintenanceRecordService := services.NewMaintenanceRecordService(db)
 	maintenanceRecordAPIService := NewMaintenanceRecordAPIService(maintenanceRecordService)
 
+	// 创建端口绑定服务
+	portBindingService := services.NewPortBindingService(db)
+
 	// 创建认证 API 服务
 	authAPIService := NewAuthAPIService(userService)
 
@@ -253,6 +259,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		projectAPIService:           projectAPIService,
 		maintenanceRecordService:    maintenanceRecordService,
 		maintenanceRecordAPIService: maintenanceRecordAPIService,
+		portBindingService:          portBindingService,
 		authAPIService:              authAPIService,
 	}
 	if webServer != nil {

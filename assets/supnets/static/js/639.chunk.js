@@ -93,6 +93,7 @@ CloudServerOutlined_CloudServerOutlined.inheritAttrs = false;
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   Ay: () => (__WEBPACK_DEFAULT_EXPORT__),
 /* harmony export */   sK: () => (/* binding */ machineAliasApi)
 /* harmony export */ });
 /* unused harmony exports MachineAlias, getMachineAliasList, createMachineAlias, updateMachineAlias, deleteMachineAlias */
@@ -244,7 +245,7 @@ var machineAliasApi = {
   update: updateMachineAlias,
   "delete": deleteMachineAlias
 };
-/* unused harmony default export */ var __WEBPACK_DEFAULT_EXPORT__ = ((/* unused pure expression or super */ null && (machineAliasApi)));
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (machineAliasApi);
 
 /***/ },
 

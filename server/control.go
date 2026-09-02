@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"net"
 	"runtime/debug"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -211,6 +212,10 @@ func (ctl *Control) Start() {
 			_ = ctl.msgDispatcher.Send(&msg.ReqWorkConn{})
 		}
 	}()
+
+	// 自动下发端口绑定配置
+	go ctl.autoDeployPortBindings()
+
 	go ctl.worker()
 }
 
@@ -631,4 +636,77 @@ func (ctl *Control) handleShellResize(m msg.Message) {
 	xl := ctl.xl
 	inMsg := m.(*msg.ShellResize)
 	xl.Debugf("收到 Shell 调整大小: sessionID=%s, rows=%d, cols=%d", inMsg.SessionID, inMsg.Rows, inMsg.Cols)
+}
+
+// autoDeployPortBindings 自动下发端口绑定配置
+func (ctl *Control) autoDeployPortBindings() {
+	xl := ctl.xl
+
+	// 检查 service 和 portBindingService 是否可用
+	if ctl.service == nil || ctl.service.portBindingService == nil {
+		xl.Warnf("portBindingService not available, skip auto deploy")
+		return
+	}
+
+	// 获取客户端的机器码
+	machineCode := ctl.loginMsg.MachineCode
+	if machineCode == "" {
+		xl.Warnf("client machine code is empty, skip auto deploy")
+		return
+	}
+
+	// 等待一小段时间，确保客户端完全就绪
+	time.Sleep(500 * time.Millisecond)
+
+	// 获取该机器的所有有效绑定
+	bindings, err := ctl.service.portBindingService.GetActiveBindingsByMachineCode(machineCode)
+	if err != nil {
+		xl.Errorf("failed to get active bindings for machine %s: %v", machineCode, err)
+		return
+	}
+
+	if len(bindings) == 0 {
+		xl.Infof("no active port bindings for machine %s", machineCode)
+		return
+	}
+
+	xl.Infof("auto deploying %d port bindings for machine %s", len(bindings), machineCode)
+
+	// 构造代理列表
+	var proxies []msg.NewProxy
+	for _, binding := range bindings {
+		newProxy := msg.NewProxy{
+			ProxyName: binding.ProxyName,
+			ProxyType: binding.ProxyType,
+			LocalIP:   binding.LocalIP,
+			LocalPort: binding.LocalPort,
+			RemotePort: binding.RemotePort,
+		}
+
+		// 对于 HTTP/HTTPS 代理，添加自定义域名
+		if (binding.ProxyType == "http" || binding.ProxyType == "https") && binding.CustomDomains != "" {
+			domains := strings.Split(binding.CustomDomains, ",")
+			for i := range domains {
+				domains[i] = strings.TrimSpace(domains[i])
+			}
+			newProxy.CustomDomains = domains
+		}
+
+		proxies = append(proxies, newProxy)
+		xl.Infof("prepared port binding %s (type: %s, remote port: %d)",
+			binding.ProxyName, binding.ProxyType, binding.RemotePort)
+	}
+
+	// 批量下发所有代理配置
+	syncMsg := &msg.ProxyConfigSync{
+		Operation: "add",
+		Proxies:   proxies,
+	}
+
+	err = ctl.SendProxyConfigToClient(syncMsg)
+	if err != nil {
+		xl.Errorf("failed to send port bindings to client: %v", err)
+	} else {
+		xl.Infof("successfully sent %d port bindings to client %s", len(proxies), machineCode)
+	}
 }
