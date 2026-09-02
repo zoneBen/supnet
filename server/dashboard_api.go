@@ -32,7 +32,6 @@ import (
 	v1 "supnet/pkg/config/v1"
 	pkgmetrics "supnet/pkg/metrics/mem"
 	"supnet/pkg/msg"
-	"supnet/pkg/services"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	"supnet/pkg/util/version"
@@ -561,9 +560,26 @@ func (svr *Service) Clients(w http.ResponseWriter, r *http.Request) {
 	ctls := svr.ctlManager.GetAllControls()
 	clients := make([]ClientInfo, 0, len(ctls))
 
+	// 收集所有机器码，准备批量查询别名
+	machineCodes := make([]string, 0, len(ctls))
+	for _, ctl := range ctls {
+		if ctl.loginMsg.MachineCode != "" {
+			machineCodes = append(machineCodes, ctl.loginMsg.MachineCode)
+		}
+	}
+
+	// 批量获取所有机器别名（一次查询替代N次查询）
+	aliasMap := svr.getBatchMachineAliases(machineCodes)
+
 	// 为每个 Control 构造 ClientInfo
 	for _, ctl := range ctls {
 		clientInfo := ctlToClientInfo(ctl)
+		// 从批量查询的结果中获取别名
+		if clientInfo.MachineCode != "" {
+			if alias, ok := aliasMap[clientInfo.MachineCode]; ok {
+				clientInfo.MachineAlias = alias
+			}
+		}
 		clients = append(clients, clientInfo)
 	}
 
@@ -648,12 +664,9 @@ func (svr *Service) ClientDetail(w http.ResponseWriter, r *http.Request) {
 
 	clientInfo := ctlToClientInfo(ctl)
 
-	// 查找机器码别名
-	if clientInfo.MachineCode != "" && svr.db != nil {
-		machineAliasService := services.NewMachineAliasService(svr.db)
-		if alias, err := machineAliasService.GetAliasByMachineCode(clientInfo.MachineCode); err == nil && alias != nil {
-			clientInfo.MachineAlias = alias.Alias
-		}
+	// 从缓存查找机器码别名（避免每次都查数据库）
+	if clientInfo.MachineCode != "" {
+		clientInfo.MachineAlias = svr.getMachineAlias(clientInfo.MachineCode)
 	}
 
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{

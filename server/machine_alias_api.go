@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/gorilla/mux"
 	"supnet/pkg/models"
@@ -28,7 +29,19 @@ func (svr *Service) ListMachineAliases(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	// 创建服务实例
+	// 优化：优先从缓存获取，缓存过期时异步刷新
+	// 如果缓存为空或过期超过5分钟，同步查询一次
+	svr.machineAliasCacheMutex.RLock()
+	cacheAge := time.Since(svr.machineAliasCacheTime)
+	needSyncRefresh := len(svr.machineAliasCache) == 0 || cacheAge > 5*time.Minute
+	svr.machineAliasCacheMutex.RUnlock()
+
+	if needSyncRefresh {
+		// 同步刷新一次
+		svr.refreshMachineAliasCache()
+	}
+
+	// 创建服务实例直接查询（因为需要完整的模型数据，不只是 map）
 	machineAliasService := services.NewMachineAliasService(svr.db)
 
 	// 获取所有别名
@@ -91,6 +104,9 @@ func (svr *Service) CreateMachineAlias(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 立即刷新缓存
+	go svr.refreshMachineAliasCache()
+
 	type Response struct {
 		Code int                `json:"code"`
 		Msg  string             `json:"msg"`
@@ -151,6 +167,9 @@ func (svr *Service) UpdateMachineAlias(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// 立即刷新缓存
+	go svr.refreshMachineAliasCache()
+
 	type Response struct {
 		Code int                `json:"code"`
 		Msg  string             `json:"msg"`
@@ -197,6 +216,9 @@ func (svr *Service) DeleteMachineAlias(w http.ResponseWriter, r *http.Request) {
 		res.Msg = err.Error()
 		return
 	}
+
+	// 立即刷新缓存
+	go svr.refreshMachineAliasCache()
 
 	type Response struct {
 		Code int    `json:"code"`

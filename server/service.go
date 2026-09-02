@@ -165,6 +165,11 @@ type Service struct {
 
 	// Shell 会话管理
 	shellSessions sync.Map // key: clientID+sessionID, value: *ShellSession
+
+	// 机器别名缓存，避免频繁查询数据库
+	machineAliasCache      map[string]string // machineCode -> alias
+	machineAliasCacheMutex sync.RWMutex
+	machineAliasCacheTime  time.Time
 }
 
 func NewService(cfg *v1.ServerConfig) (*Service, error) {
@@ -261,7 +266,11 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		maintenanceRecordAPIService: maintenanceRecordAPIService,
 		portBindingService:          portBindingService,
 		authAPIService:              authAPIService,
+		machineAliasCache:           make(map[string]string),
 	}
+
+	// 初始化机器别名缓存
+	svr.refreshMachineAliasCache()
 	if webServer != nil {
 		webServer.RouteRegister(svr.registerRouteHandlers)
 	}
@@ -769,4 +778,69 @@ func (svr *Service) RegisterVisitorConn(visitorConn net.Conn, newMsg *msg.NewVis
 	}
 	return svr.rc.VisitorManager.NewConn(newMsg.ProxyName, visitorConn, newMsg.Timestamp, newMsg.SignKey,
 		newMsg.UseEncryption, newMsg.UseCompression, visitorUser)
+}
+
+// refreshMachineAliasCache 刷新机器别名缓存
+func (svr *Service) refreshMachineAliasCache() {
+	if svr.db == nil {
+		return
+	}
+
+	machineAliasService := services.NewMachineAliasService(svr.db)
+	aliasMap, err := machineAliasService.GetAliasMap()
+	if err != nil {
+		log.Warnf("failed to refresh machine alias cache: %v", err)
+		return
+	}
+
+	svr.machineAliasCacheMutex.Lock()
+	svr.machineAliasCache = aliasMap
+	svr.machineAliasCacheTime = time.Now()
+	svr.machineAliasCacheMutex.Unlock()
+
+	log.Debugf("refreshed machine alias cache, %d entries", len(aliasMap))
+}
+
+// getMachineAlias 从缓存获取机器别名，缓存过期时自动刷新
+func (svr *Service) getMachineAlias(machineCode string) string {
+	if machineCode == "" {
+		return ""
+	}
+
+	svr.machineAliasCacheMutex.RLock()
+	// 如果缓存超过1分钟，需要刷新
+	needRefresh := time.Since(svr.machineAliasCacheTime) > time.Minute
+	alias := svr.machineAliasCache[machineCode]
+	svr.machineAliasCacheMutex.RUnlock()
+
+	// 异步刷新缓存，不阻塞当前请求
+	if needRefresh {
+		go svr.refreshMachineAliasCache()
+	}
+
+	return alias
+}
+
+// getBatchMachineAliases 批量获取机器别名（用于客户端列表）
+func (svr *Service) getBatchMachineAliases(machineCodes []string) map[string]string {
+	if len(machineCodes) == 0 {
+		return make(map[string]string)
+	}
+
+	svr.machineAliasCacheMutex.RLock()
+	needRefresh := time.Since(svr.machineAliasCacheTime) > time.Minute
+	result := make(map[string]string, len(machineCodes))
+	for _, code := range machineCodes {
+		if alias, ok := svr.machineAliasCache[code]; ok {
+			result[code] = alias
+		}
+	}
+	svr.machineAliasCacheMutex.RUnlock()
+
+	// 异步刷新缓存
+	if needRefresh {
+		go svr.refreshMachineAliasCache()
+	}
+
+	return result
 }
