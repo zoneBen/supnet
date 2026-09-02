@@ -19,7 +19,9 @@ import (
 	"encoding/hex"
 	"net"
 	"os"
+	"path/filepath"
 	"runtime"
+	"sort"
 	"strings"
 
 	"supnet/pkg/msg"
@@ -27,13 +29,35 @@ import (
 
 var cachedMachineCode string
 
+const (
+	machineIDFileName = ".supnet_machine_id"
+)
+
 // GenerateMachineCode generates a unique machine code based on hardware identifiers.
 // It uses MAC address, hostname, OS, arch and other machine-specific info.
+// The machine code is persisted to a file to ensure stability across reboots.
 func GenerateMachineCode() string {
 	if cachedMachineCode != "" {
 		return cachedMachineCode
 	}
 
+	// Try to load persisted machine code first
+	if code, err := loadPersistedMachineCode(); err == nil && code != "" {
+		cachedMachineCode = code
+		return cachedMachineCode
+	}
+
+	// Generate new machine code
+	cachedMachineCode = generateNewMachineCode()
+
+	// Persist to file
+	_ = persistMachineCode(cachedMachineCode)
+
+	return cachedMachineCode
+}
+
+// generateNewMachineCode generates a new machine code based on hardware identifiers.
+func generateNewMachineCode() string {
 	// Collect machine identifiers
 	var info strings.Builder
 
@@ -43,8 +67,8 @@ func GenerateMachineCode() string {
 		info.WriteString("|")
 	}
 
-	// Add MAC addresses
-	if macAddrs := getMACAddresses(); len(macAddrs) > 0 {
+	// Add MAC addresses (sorted and filtered)
+	if macAddrs := getPhysicalMACAddresses(); len(macAddrs) > 0 {
 		info.WriteString(strings.Join(macAddrs, ","))
 		info.WriteString("|")
 	}
@@ -56,9 +80,52 @@ func GenerateMachineCode() string {
 
 	// Generate hash
 	hash := sha256.Sum256([]byte(info.String()))
-	cachedMachineCode = hex.EncodeToString(hash[:16]) // Use first 16 bytes (32 characters)
+	return hex.EncodeToString(hash[:16]) // Use first 16 bytes (32 characters)
+}
 
-	return cachedMachineCode
+// getMachineIDFilePath returns the path to the machine ID file.
+func getMachineIDFilePath() (string, error) {
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(homeDir, machineIDFileName), nil
+}
+
+// loadPersistedMachineCode loads the machine code from the persisted file.
+func loadPersistedMachineCode() (string, error) {
+	filePath, err := getMachineIDFilePath()
+	if err != nil {
+		return "", err
+	}
+
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return "", err
+	}
+
+	code := strings.TrimSpace(string(data))
+	// Validate format (should be 32 hex characters)
+	if len(code) != 32 {
+		return "", os.ErrInvalid
+	}
+	for _, c := range code {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return "", os.ErrInvalid
+		}
+	}
+
+	return code, nil
+}
+
+// persistMachineCode saves the machine code to a file.
+func persistMachineCode(code string) error {
+	filePath, err := getMachineIDFilePath()
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(filePath, []byte(code), 0600)
 }
 
 // GetNetworkInfo collects network interface, routing, and DNS information.
@@ -122,12 +189,30 @@ func GetNetworkInfo() *msg.NetworkInfo {
 	return info
 }
 
-// getMACAddresses retrieves all MAC addresses of the machine.
-func getMACAddresses() []string {
+// getPhysicalMACAddresses retrieves MAC addresses of physical network interfaces only.
+// It filters out virtual interfaces and sorts the result for consistency.
+func getPhysicalMACAddresses() []string {
 	var macAddrs []string
 	interfaces, err := net.Interfaces()
 	if err != nil {
 		return macAddrs
+	}
+
+	// Virtual interface prefixes to filter out
+	virtualPrefixes := []string{
+		"veth",    // Docker virtual ethernet
+		"docker",  // Docker bridge
+		"br-",     // Linux bridge
+		"vmnet",   // VMware
+		"vbox",    // VirtualBox
+		"virbr",   // libvirt bridge
+		"tun",     // TUN device
+		"tap",     // TAP device
+		"utun",    // macOS VPN
+		"awdl",    // Apple Wireless Direct Link
+		"llw",     // macOS low-latency WLAN
+		"bridge",  // Generic bridge
+		"vnic",    // Virtual NIC
 	}
 
 	for _, iface := range interfaces {
@@ -135,11 +220,30 @@ func getMACAddresses() []string {
 		if iface.Flags&net.FlagLoopback != 0 {
 			continue
 		}
+
 		// Skip interfaces without MAC address
 		if iface.HardwareAddr == nil || len(iface.HardwareAddr) == 0 {
 			continue
 		}
+
+		// Skip virtual interfaces by name prefix
+		isVirtual := false
+		ifaceName := strings.ToLower(iface.Name)
+		for _, prefix := range virtualPrefixes {
+			if strings.HasPrefix(ifaceName, prefix) {
+				isVirtual = true
+				break
+			}
+		}
+		if isVirtual {
+			continue
+		}
+
 		macAddrs = append(macAddrs, iface.HardwareAddr.String())
 	}
+
+	// Sort MAC addresses to ensure consistent order
+	sort.Strings(macAddrs)
+
 	return macAddrs
 }
