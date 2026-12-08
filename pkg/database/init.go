@@ -187,6 +187,8 @@ func seedPermissions(db *gorm.DB) error {
 		{"maintenance:manage", "管理维护记录", "operation", "maintenance", "增删改维护记录"},
 		{"port-bindings:view", "查看端口绑定", "menu", "port-bindings", "查看长期端口绑定列表"},
 		{"port-bindings:manage", "管理端口绑定", "operation", "port-bindings", "增删改端口绑定配置"},
+		{"access-control:view", "查看访问控制", "menu", "access-control", "查看区域与 IP 段访问控制"},
+		{"access-control:manage", "管理访问控制", "operation", "access-control", "修改区域与 IP 段黑白名单"},
 	}
 
 	for _, p := range permissions {
@@ -269,6 +271,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"machine-aliases:view", "machine-aliases:manage",
 			"port-ranges:view", "port-ranges:manage",
 			"port-bindings:view", "port-bindings:manage",
+			"access-control:view", "access-control:manage",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:manage", "projects:maintain",
 			"maintenance:view", "maintenance:manage",
@@ -279,6 +282,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"proxies:view", "proxies:manage",
 			"machine-aliases:view", "machine-aliases:manage",
 			"port-bindings:view", "port-bindings:manage",
+			"access-control:view", "access-control:manage",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:maintain",
 			"maintenance:view", "maintenance:manage",

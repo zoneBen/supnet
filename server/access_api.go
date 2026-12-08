@@ -35,29 +35,29 @@ func writeAccessJSON(w http.ResponseWriter, code int, msg string, data interface
 // GET /api/access/control
 func (svr *Service) GetAccessControl(w http.ResponseWriter, r *http.Request) {
 	if svr.accessCtrl == nil {
-		writeAccessJSON(w, 1, "access control unavailable", nil)
+		writeAccessJSON(w, 400, "access control unavailable", nil)
 		return
 	}
-	writeAccessJSON(w, 0, "", svr.accessCtrl.Snapshot())
+	writeAccessJSON(w, 200, "", svr.accessCtrl.Snapshot())
 }
 
 // UpdateAccessControl replaces the region/IP access rules.
 // PUT /api/access/control
 func (svr *Service) UpdateAccessControl(w http.ResponseWriter, r *http.Request) {
 	if svr.accessCtrl == nil {
-		writeAccessJSON(w, 1, "access control unavailable", nil)
+		writeAccessJSON(w, 400, "access control unavailable", nil)
 		return
 	}
 	var cfg v1.AccessControlConfig
 	if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
-		writeAccessJSON(w, 1, "invalid request body: "+err.Error(), nil)
+		writeAccessJSON(w, 400, "invalid request body: "+err.Error(), nil)
 		return
 	}
 	if err := svr.accessCtrl.Update(cfg); err != nil {
-		writeAccessJSON(w, 1, err.Error(), nil)
+		writeAccessJSON(w, 400, err.Error(), nil)
 		return
 	}
-	writeAccessJSON(w, 0, "", cfg)
+	writeAccessJSON(w, 200, "", cfg)
 }
 
 // LookupIP resolves the region of an IP address.
@@ -65,13 +65,13 @@ func (svr *Service) UpdateAccessControl(w http.ResponseWriter, r *http.Request) 
 func (svr *Service) LookupIP(w http.ResponseWriter, r *http.Request) {
 	ip := r.URL.Query().Get("ip")
 	if ip == "" {
-		writeAccessJSON(w, 1, "missing ip", nil)
+		writeAccessJSON(w, 400, "missing ip", nil)
 		return
 	}
 	loc, err := access.Lookup(ip)
 	if err != nil {
-		writeAccessJSON(w, 1, err.Error(), nil)
+		writeAccessJSON(w, 400, err.Error(), nil)
 		return
 	}
-	writeAccessJSON(w, 0, "", loc)
+	writeAccessJSON(w, 200, "", loc)
 }

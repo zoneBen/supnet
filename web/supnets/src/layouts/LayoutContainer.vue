@@ -50,6 +50,10 @@
           <component :is="LinkOutlined" />
           <span>长期端口管理</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('access-control:view')" key="/access-control" path="/access-control">
+          <component :is="SafetyCertificateOutlined" />
+          <span>访问控制</span>
+        </a-menu-item>
         <a-menu-item v-if="userStore.hasPermission('apps:view')" key="/apps" path="/apps">
           <component :is="AppstoreOutlined" />
           <span>应用管理</span>

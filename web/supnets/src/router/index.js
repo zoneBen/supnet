@@ -97,6 +97,12 @@ const routes = [
         name: 'MaintenanceRecords',
         component: () => import('@/pages/maintenance/MaintenanceRecordList.vue'),
         meta: { requiresAuth: true, permissions: ['maintenance:view'] }
+      },
+      {
+        path: 'access-control',
+        name: 'AccessControl',
+        component: () => import('@/pages/access-control/AccessControl.vue'),
+        meta: { requiresAuth: true, permissions: ['access-control:view'] }
       }
     ]
   },
