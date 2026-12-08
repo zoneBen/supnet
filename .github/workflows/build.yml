@@ -1,0 +1,126 @@
+name: build
+
+# 触发规则：
+#   1. 推送 v* 标签时自动构建并创建/更新 GitHub Release
+#   2. 在 Actions 页面手动触发（仅构建，上传为构建产物）
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '可选：覆盖写入二进制的版本号（默认 dev-<短提交>）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build ${{ matrix.goos }}/${{ matrix.goarch }}${{ matrix.suffix }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { goos: linux,   goarch: amd64 }
+          - { goos: linux,   goarch: arm64 }
+          - { goos: linux,   goarch: arm,    goarm: '7', suffix: v7 }
+          - { goos: windows, goarch: amd64,  ext: '.exe' }
+          - { goos: darwin,  goarch: amd64 }
+          - { goos: darwin,  goarch: arm64 }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Determine version
+        id: version
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.version }}" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="dev-${GITHUB_SHA:0:7}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: '0'
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "${{ matrix.goarm }}" ]; then
+            export GOARM="${{ matrix.goarm }}"
+          fi
+          EXT="${{ matrix.ext }}"
+          LDFLAGS="-s -w -X supnet/pkg/util/version.version=${VERSION}"
+          mkdir -p dist
+          go build -trimpath -buildvcs=false -tags frps -ldflags "$LDFLAGS" \
+            -o "dist/supnets${EXT}" ./cmd/supnets
+          go build -trimpath -buildvcs=false -tags frpc -ldflags "$LDFLAGS" \
+            -o "dist/supnetc${EXT}" ./cmd/supnetc
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          NAME="supnet_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.suffix }}"
+          DIR="pkg/${NAME}"
+          mkdir -p "$DIR"
+          cp dist/* "$DIR"/
+          cp -f supnets.toml supnetc.toml LICENSE README.md "$DIR"/ 2>/dev/null || true
+          if [ "${{ matrix.goos }}" = "windows" ]; then
+            ( cd pkg && zip -r "../dist/${NAME}.zip" "$NAME" >/dev/null )
+          else
+            tar -czf "dist/${NAME}.tar.gz" -C pkg "$NAME"
+          fi
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: supnet_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.suffix }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: create release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create / update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          gh release upload "$TAG" dist/*.tar.gz dist/*.zip --clobber
