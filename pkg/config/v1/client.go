@@ -126,6 +126,8 @@ type ClientTransportConfig struct {
 	HeartbeatTimeout int64 `json:"heartbeatTimeout,omitempty"`
 	// TLS specifies TLS settings for the connection to the server.
 	TLS TLSClientConfig `json:"tls,omitempty"`
+	// SM enables SM (国密) transport encryption to the server.
+	SM SMConfig `json:"sm,omitempty"`
 }
 
 func (c *ClientTransportConfig) Complete() {
@@ -146,6 +148,7 @@ func (c *ClientTransportConfig) Complete() {
 	}
 	c.QUIC.Complete()
 	c.TLS.Complete()
+	c.SM.Complete()
 }
 
 type TLSClientConfig struct {

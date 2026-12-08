@@ -76,6 +76,10 @@ type WebServerConfig struct {
 	AssetsDir string `json:"assetsDir,omitempty"`
 	// Enable golang pprof handlers.
 	PprofEnable bool `json:"pprofEnable,omitempty"`
+	// DisableTLS turns off the default HTTPS behaviour of the dashboard.
+	// By default the dashboard serves over HTTPS with a self-signed certificate
+	// that is generated on first start.
+	DisableTLS bool `json:"disableTLS,omitempty"`
 	// Enable TLS if TLSConfig is not nil.
 	TLS *TLSConfig `json:"tls,omitempty"`
 }
@@ -94,6 +98,23 @@ type TLSConfig struct {
 	// ServerName specifies the custom server name of tls certificate. By
 	// default, server name if same to ServerAddr.
 	ServerName string `json:"serverName,omitempty"`
+}
+
+// SMConfig controls SM (国密) encryption for the transport between supnetc and supnets.
+type SMConfig struct {
+	// Enable turns on SM4-GCM transport encryption with an SM3 derived key.
+	// Default is true.
+	Enable *bool `json:"enable,omitempty"`
+	// Secret overrides the auth token as the shared secret used to derive the
+	// session key. If empty, auth.token is used.
+	Secret string `json:"secret,omitempty"`
+}
+
+func (c *SMConfig) Complete() {
+	if c.Enable == nil {
+		enabled := true
+		c.Enable = &enabled
+	}
 }
 
 type LogConfig struct {

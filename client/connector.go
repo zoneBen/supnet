@@ -31,6 +31,7 @@ import (
 
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/transport"
+	"supnet/pkg/transport/sm"
 	netpkg "supnet/pkg/util/net"
 	"supnet/pkg/util/xlog"
 )
@@ -132,7 +133,8 @@ func (c *defaultConnectorImpl) Connect() (net.Conn, error) {
 		if err != nil {
 			return nil, err
 		}
-		return netpkg.QuicStreamToNetConn(stream, c.quicConn), nil
+		conn := netpkg.QuicStreamToNetConn(stream, c.quicConn)
+		return c.wrapSM(conn)
 	} else if c.muxSession != nil {
 		stream, err := c.muxSession.OpenStream()
 		if err != nil {
@@ -211,7 +213,27 @@ func (c *defaultConnectorImpl) realConnect() (net.Conn, error) {
 		net.JoinHostPort(c.cfg.ServerAddr, strconv.Itoa(c.cfg.ServerPort)),
 		dialOptions...,
 	)
-	return conn, err
+	if err != nil {
+		return nil, err
+	}
+	return c.wrapSM(conn)
+}
+
+// wrapSM applies SM transport encryption when enabled.
+func (c *defaultConnectorImpl) wrapSM(conn net.Conn) (net.Conn, error) {
+	if !lo.FromPtr(c.cfg.Transport.SM.Enable) {
+		return conn, nil
+	}
+	secret := c.cfg.Transport.SM.Secret
+	if secret == "" {
+		secret = c.cfg.Auth.Token
+	}
+	secured, err := sm.Client(conn, []byte(secret))
+	if err != nil {
+		_ = conn.Close()
+		return nil, err
+	}
+	return secured, nil
 }
 
 func (c *defaultConnectorImpl) Close() error {

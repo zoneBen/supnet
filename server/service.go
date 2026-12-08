@@ -43,6 +43,8 @@ import (
 	"supnet/pkg/services"
 	"supnet/pkg/ssh"
 	"supnet/pkg/transport"
+	"supnet/pkg/transport/sm"
+	"supnet/pkg/util/cert"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
 	netpkg "supnet/pkg/util/net"
@@ -173,6 +175,13 @@ type Service struct {
 }
 
 func NewService(cfg *v1.ServerConfig) (*Service, error) {
+	// Reuse a persisted transport certificate when one was initialized at
+	// install time; otherwise fall back to the in-memory random certificate.
+	if cfg.Transport.TLS.CertFile == "" && cert.Exists(cert.DefaultTransportCert, cert.DefaultTransportKey) {
+		cfg.Transport.TLS.CertFile = cert.DefaultTransportCert
+		cfg.Transport.TLS.KeyFile = cert.DefaultTransportKey
+	}
+
 	tlsConfig, err := transport.NewServerTLSConfig(
 		cfg.Transport.TLS.CertFile,
 		cfg.Transport.TLS.KeyFile,
@@ -183,6 +192,23 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 
 	var webServer *httppkg.Server
 	if cfg.WebServer.Port > 0 {
+		// HTTPS is on by default: generate a self-signed certificate on first
+		// start unless the operator explicitly disabled TLS.
+		if !cfg.WebServer.DisableTLS {
+			if cfg.WebServer.TLS == nil {
+				cfg.WebServer.TLS = &v1.TLSConfig{}
+			}
+			if cfg.WebServer.TLS.CertFile == "" {
+				cfg.WebServer.TLS.CertFile = cert.DefaultWebCert
+			}
+			if cfg.WebServer.TLS.KeyFile == "" {
+				cfg.WebServer.TLS.KeyFile = cert.DefaultWebKey
+			}
+			hosts := []string{cfg.WebServer.Addr, cfg.BindAddr}
+			if err := cert.EnsureSelfSigned(cfg.WebServer.TLS.CertFile, cfg.WebServer.TLS.KeyFile, hosts); err != nil {
+				return nil, err
+			}
+		}
 		ws, err := httppkg.NewServer(cfg.WebServer)
 		if err != nil {
 			return nil, err
@@ -246,20 +272,20 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 			TCPPortManager: ports.NewManager("tcp", cfg.ProxyBindAddr, cfg.AllowPorts),
 			UDPPortManager: ports.NewManager("udp", cfg.ProxyBindAddr, cfg.AllowPorts),
 		},
-		sshTunnelListener:   netpkg.NewInternalListener(),
-		httpVhostRouter:     vhost.NewRouters(),
-		authVerifier:        auth.NewAuthVerifier(cfg.Auth),
-		webServer:           webServer,
-		tlsConfig:           tlsConfig,
-		cfg:                 cfg,
-		ctx:                 context.Background(),
-		db:                  db,
-		userService:         userService,
-		userAPIService:      userAPIService,
-		portRangeService:    portRangeService,
-		portRangeAPIService: portRangeAPIService,
-		appService:          appService,
-		appAPIService:       appAPIService,
+		sshTunnelListener:           netpkg.NewInternalListener(),
+		httpVhostRouter:             vhost.NewRouters(),
+		authVerifier:                auth.NewAuthVerifier(cfg.Auth),
+		webServer:                   webServer,
+		tlsConfig:                   tlsConfig,
+		cfg:                         cfg,
+		ctx:                         context.Background(),
+		db:                          db,
+		userService:                 userService,
+		userAPIService:              userAPIService,
+		portRangeService:            portRangeService,
+		portRangeAPIService:         portRangeAPIService,
+		appService:                  appService,
+		appAPIService:               appAPIService,
 		projectService:              projectService,
 		projectAPIService:           projectAPIService,
 		maintenanceRecordService:    maintenanceRecordService,
@@ -628,6 +654,20 @@ func (svr *Service) HandleListener(l net.Listener, internal bool) {
 			log.Tracef("check TLS connection success, isTLS: %v custom: %v internal: %v", isTLS, custom, internal)
 		}
 
+		if !internal && lo.FromPtr(svr.cfg.Transport.SM.Enable) {
+			secret := svr.cfg.Transport.SM.Secret
+			if secret == "" {
+				secret = svr.cfg.Auth.Token
+			}
+			secured, serr := sm.Server(c, []byte(secret), true)
+			if serr != nil {
+				log.Warnf("SM handshake error from %s: %v", c.RemoteAddr().String(), serr)
+				c.Close()
+				continue
+			}
+			c = secured
+		}
+
 		// Start a new goroutine to handle connection.
 		go func(ctx context.Context, supnetconn net.Conn) {
 			if lo.FromPtr(svr.cfg.Transport.TCPMux) && !internal {
@@ -675,7 +715,21 @@ func (svr *Service) HandleQUICListener(l *quic.Listener) {
 					_ = supnetconn.CloseWithError(0, "")
 					return
 				}
-				go svr.handleConnection(ctx, netpkg.QuicStreamToNetConn(stream, supnetconn), false)
+				conn := netpkg.QuicStreamToNetConn(stream, supnetconn)
+				if lo.FromPtr(svr.cfg.Transport.SM.Enable) {
+					secret := svr.cfg.Transport.SM.Secret
+					if secret == "" {
+						secret = svr.cfg.Auth.Token
+					}
+					secured, serr := sm.Server(conn, []byte(secret), true)
+					if serr != nil {
+						log.Warnf("SM handshake error on QUIC stream: %v", serr)
+						conn.Close()
+						continue
+					}
+					conn = secured
+				}
+				go svr.handleConnection(ctx, conn, false)
 			}
 		}(context.Background(), c)
 	}

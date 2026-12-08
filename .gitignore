@@ -23,3 +23,7 @@ bin/
 .docker-tmp/
 *.log
 *.db
+
+# 本地生成的 TLS 证书
+conf/*.crt
+conf/*.key
