@@ -300,10 +300,10 @@ clean:
 # --- 原有目标的兼容性 ---
 
 file:
-	rm -rf ./assets/frps/static/*
-	rm -rf ./assets/frpc/static/*
-	cp -rf ./web/frps/dist/* ./assets/frps/static 2>/dev/null || true
-	cp -rf ./web/frpc/dist/* ./assets/frpc/static 2>/dev/null || true
+	@mkdir -p ./assets/supnets/static
+	@rm -rf ./assets/supnets/static/*
+	@cp -rf ./web/supnets/dist/* ./assets/supnets/static/
+	@echo "web assets copied to assets/supnets/static"
 
 fmt-more:
 	gofumpt -l -w . 2>/dev/null || true

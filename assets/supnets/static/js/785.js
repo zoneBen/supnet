@@ -1,4 +1,4 @@
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[462],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[785],{
 
 /***/ 8798
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
@@ -1340,6 +1340,51 @@ var DownOutlined_DownOutlined = function DownOutlined(props, context) {
 DownOutlined_DownOutlined.displayName = 'DownOutlined';
 DownOutlined_DownOutlined.inheritAttrs = false;
 /* harmony default export */ const icons_DownOutlined = (DownOutlined_DownOutlined);
+
+/***/ },
+
+/***/ 1591
+(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+
+// EXPORTS
+__webpack_require__.d(__webpack_exports__, {
+  A: () => (/* binding */ icons_DownloadOutlined)
+});
+
+// EXTERNAL MODULE: ./node_modules/vue/dist/vue.esm-bundler.js + 6 modules
+var vue_esm_bundler = __webpack_require__(1425);
+;// ./node_modules/@ant-design/icons-svg/es/asn/DownloadOutlined.js
+// This icon file is generated automatically.
+var DownloadOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M505.7 661a8 8 0 0012.6 0l112-141.7c4.1-5.2.4-12.9-6.3-12.9h-74.1V168c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v338.3H400c-6.7 0-10.4 7.7-6.3 12.9l112 141.8zM878 626h-60c-4.4 0-8 3.6-8 8v154H214V634c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v198c0 17.7 14.3 32 32 32h684c17.7 0 32-14.3 32-32V634c0-4.4-3.6-8-8-8z" } }] }, "name": "download", "theme": "outlined" };
+/* harmony default export */ const asn_DownloadOutlined = (DownloadOutlined);
+
+// EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/components/AntdIcon.js + 6 modules
+var AntdIcon = __webpack_require__(2961);
+;// ./node_modules/@ant-design/icons-vue/es/icons/DownloadOutlined.js
+
+
+function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? Object(arguments[i]) : {}; var ownKeys = Object.keys(source); if (typeof Object.getOwnPropertySymbols === 'function') { ownKeys = ownKeys.concat(Object.getOwnPropertySymbols(source).filter(function (sym) { return Object.getOwnPropertyDescriptor(source, sym).enumerable; })); } ownKeys.forEach(function (key) { _defineProperty(target, key, source[key]); }); } return target; }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+// GENERATE BY ./scripts/generate.ts
+// DON NOT EDIT IT MANUALLY
+
+
+
+var DownloadOutlined_DownloadOutlined = function DownloadOutlined(props, context) {
+  var p = _objectSpread({}, props, context.attrs);
+
+  return (0,vue_esm_bundler/* createVNode */.bF)(AntdIcon/* default */.A, _objectSpread({}, p, {
+    "icon": asn_DownloadOutlined
+  }), null);
+};
+
+DownloadOutlined_DownloadOutlined.displayName = 'DownloadOutlined';
+DownloadOutlined_DownloadOutlined.inheritAttrs = false;
+/* harmony default export */ const icons_DownloadOutlined = (DownloadOutlined_DownloadOutlined);
 
 /***/ },
 
@@ -10395,7 +10440,7 @@ empty_Empty.PRESENTED_IMAGE_SIMPLE = () => (0,vue_esm_bundler.h)(simple);
 
 /***/ },
 
-/***/ 1031
+/***/ 5826
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -97266,34 +97311,8 @@ function previewImage(file) {
     }
   });
 }
-;// ./node_modules/@ant-design/icons-svg/es/asn/DownloadOutlined.js
-// This icon file is generated automatically.
-var DownloadOutlined = { "icon": { "tag": "svg", "attrs": { "viewBox": "64 64 896 896", "focusable": "false" }, "children": [{ "tag": "path", "attrs": { "d": "M505.7 661a8 8 0 0012.6 0l112-141.7c4.1-5.2.4-12.9-6.3-12.9h-74.1V168c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v338.3H400c-6.7 0-10.4 7.7-6.3 12.9l112 141.8zM878 626h-60c-4.4 0-8 3.6-8 8v154H214V634c0-4.4-3.6-8-8-8h-60c-4.4 0-8 3.6-8 8v198c0 17.7 14.3 32 32 32h684c17.7 0 32-14.3 32-32V634c0-4.4-3.6-8-8-8z" } }] }, "name": "download", "theme": "outlined" };
-/* harmony default export */ const asn_DownloadOutlined = (DownloadOutlined);
-
-;// ./node_modules/@ant-design/icons-vue/es/icons/DownloadOutlined.js
-
-
-function DownloadOutlined_objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i] != null ? Object(arguments[i]) : {}; var ownKeys = Object.keys(source); if (typeof Object.getOwnPropertySymbols === 'function') { ownKeys = ownKeys.concat(Object.getOwnPropertySymbols(source).filter(function (sym) { return Object.getOwnPropertyDescriptor(source, sym).enumerable; })); } ownKeys.forEach(function (key) { DownloadOutlined_defineProperty(target, key, source[key]); }); } return target; }
-
-function DownloadOutlined_defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
-
-// GENERATE BY ./scripts/generate.ts
-// DON NOT EDIT IT MANUALLY
-
-
-
-var DownloadOutlined_DownloadOutlined = function DownloadOutlined(props, context) {
-  var p = DownloadOutlined_objectSpread({}, props, context.attrs);
-
-  return (0,vue_esm_bundler/* createVNode */.bF)(AntdIcon/* default */.A, DownloadOutlined_objectSpread({}, p, {
-    "icon": asn_DownloadOutlined
-  }), null);
-};
-
-DownloadOutlined_DownloadOutlined.displayName = 'DownloadOutlined';
-DownloadOutlined_DownloadOutlined.inheritAttrs = false;
-/* harmony default export */ const icons_DownloadOutlined = (DownloadOutlined_DownloadOutlined);
+// EXTERNAL MODULE: ./node_modules/@ant-design/icons-vue/es/icons/DownloadOutlined.js + 1 modules
+var DownloadOutlined = __webpack_require__(1591);
 ;// ./node_modules/ant-design-vue/es/upload/UploadList/ListItem.js
 
 
@@ -97445,7 +97464,7 @@ const ListItem_listItemProps = () => {
       const downloadIcon = showDownloadIcon && mergedStatus.value === 'done' ? actionIconRender({
         customIcon: customDownloadIcon ? customDownloadIcon({
           file
-        }) : (0,vue_esm_bundler/* createVNode */.bF)(icons_DownloadOutlined, null, null),
+        }) : (0,vue_esm_bundler/* createVNode */.bF)(DownloadOutlined/* default */.A, null, null),
         callback: () => onDownload(file),
         prefixCls,
         title: locale.downloadFile
@@ -140264,4 +140283,4 @@ function useRoute(_name) {
 /***/ }
 
 }]);
-//# sourceMappingURL=462.js.map
+//# sourceMappingURL=785.js.map
