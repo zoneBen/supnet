@@ -67,6 +67,10 @@ func (svr *Service) UpdateLicenseConfig(w http.ResponseWriter, r *http.Request) 
 		writeLicenseJSON(w, 500, err.Error(), nil)
 		return
 	}
+	if err := svr.reloadLicense(); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
 	saved, err := svr.licenseService.GetSetting()
 	if err != nil {
 		writeLicenseJSON(w, 500, err.Error(), nil)
@@ -128,6 +132,7 @@ func (svr *Service) CreateLicense(w http.ResponseWriter, r *http.Request) {
 		writeLicenseJSON(w, 500, err.Error(), nil)
 		return
 	}
+	_ = svr.reloadLicense()
 	writeLicenseJSON(w, 200, "", l)
 }
 
@@ -149,6 +154,7 @@ func (svr *Service) UpdateLicense(w http.ResponseWriter, r *http.Request) {
 		writeLicenseJSON(w, 500, err.Error(), nil)
 		return
 	}
+	_ = svr.reloadLicense()
 	writeLicenseJSON(w, 200, "", l)
 }
 
@@ -163,7 +169,48 @@ func (svr *Service) DeleteLicense(w http.ResponseWriter, r *http.Request) {
 		writeLicenseJSON(w, 500, err.Error(), nil)
 		return
 	}
+	if setting, err := svr.licenseService.GetSetting(); err == nil && setting != nil && setting.ActiveLicenseID == id {
+		setting.ActiveLicenseID = ""
+		_ = svr.licenseService.SaveSetting(setting)
+	}
+	_ = svr.reloadLicense()
 	writeLicenseJSON(w, 200, "", nil)
+}
+
+// ActivateLicense marks a license record as the active server license.
+// PUT /api/licenses/{id}/activate
+func (svr *Service) ActivateLicense(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
+		return
+	}
+	id := mux.Vars(r)["id"]
+	l, err := svr.licenseService.Get(id)
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	if l == nil {
+		writeLicenseJSON(w, 404, "许可证未找到", nil)
+		return
+	}
+	setting, err := svr.licenseService.GetSetting()
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	if setting == nil {
+		setting = &models.LicenseSetting{Key: "default", Enabled: true}
+	}
+	setting.ActiveLicenseID = id
+	if err := svr.licenseService.SaveSetting(setting); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	if err := svr.reloadLicense(); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", l)
 }
 
 // ImportLicense verifies a signed .sigil file and stores its limits.
@@ -173,8 +220,9 @@ func (svr *Service) ImportLicense(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		License string `json:"license"` // base64 or hex
-		Comment string `json:"comment"`
+		License  string `json:"license"` // base64 or hex
+		Comment  string `json:"comment"`
+		Activate bool   `json:"activate"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeLicenseJSON(w, 400, "无效的请求参数", nil)
@@ -215,6 +263,14 @@ func (svr *Service) ImportLicense(w http.ResponseWriter, r *http.Request) {
 		writeLicenseJSON(w, 500, err.Error(), nil)
 		return
 	}
+	if req.Activate || setting.ActiveLicenseID == "" {
+		setting.ActiveLicenseID = l.ID
+		if err := svr.licenseService.SaveSetting(setting); err != nil {
+			writeLicenseJSON(w, 500, err.Error(), nil)
+			return
+		}
+	}
+	_ = svr.reloadLicense()
 	writeLicenseJSON(w, 200, "", l)
 }
 

@@ -957,7 +957,7 @@ var routes = [{
     path: 'licenses',
     name: 'Licenses',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 414).then(__webpack_require__.bind(__webpack_require__, 5414));
+      return __webpack_require__.e(/* import() */ 386).then(__webpack_require__.bind(__webpack_require__, 3386));
     },
     meta: {
       requiresAuth: true,

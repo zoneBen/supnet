@@ -1,7 +1,7 @@
 "use strict";
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[414],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[386],{
 
-/***/ 6850
+/***/ 537
 (module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -17,20 +17,20 @@
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, `
-.license-page[data-v-ab083882] {
+.license-page[data-v-455ade8a] {
   padding: 24px;
 }
-.danger[data-v-ab083882] {
+.danger[data-v-455ade8a] {
   color: #cf1322;
 }
-`, "",{"version":3,"sources":["webpack://./src/pages/licenses/LicenseList.vue"],"names":[],"mappings":";AA+SA;EACE,aAAa;AACf;AACA;EACE,cAAc;AAChB","sourcesContent":["<template>\n  <div class=\"license-page\">\n    <a-card title=\"授权配置\" :bordered=\"false\">\n      <template #extra>\n        <a-button type=\"primary\" :loading=\"savingConfig\" @click=\"saveConfig\">保存配置</a-button>\n      </template>\n      <a-form layout=\"vertical\">\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"启用授权\">\n              <a-switch v-model:checked=\"config.enabled\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"强制要求许可证\">\n              <a-switch v-model:checked=\"config.requireLicense\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"默认最大客户端数\">\n              <a-input-number v-model:value=\"config.maxClientsDefault\" :min=\"0\" style=\"width: 100%\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"默认最大端口转发数\">\n              <a-input-number v-model:value=\"config.maxProxiesDefault\" :min=\"0\" style=\"width: 100%\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"12\">\n            <a-form-item label=\"可信签发公钥（SEC1 未压缩 hex）\">\n              <a-textarea v-model:value=\"config.trustedPublicKey\" :rows=\"2\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"可信 Key ID\">\n              <a-input v-model:value=\"config.trustedKeyId\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"Core SM3（可选固定）\">\n              <a-input v-model:value=\"config.coreSm3\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n      </a-form>\n    </a-card>\n\n    <a-card title=\"许可证\" :bordered=\"false\" style=\"margin-top: 16px\">\n      <template #extra>\n        <a-space>\n          <a-button @click=\"openCreate\">新增</a-button>\n          <a-button @click=\"openImport\">导入 .sigil</a-button>\n          <a-button :loading=\"loading\" @click=\"loadLicenses\">刷新</a-button>\n        </a-space>\n      </template>\n      <a-table :columns=\"columns\" :data-source=\"licenses\" :row-key=\"(r) => r.id\" size=\"middle\">\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'status'\">\n            <a-tag :color=\"record.status === 1 ? 'green' : 'red'\">\n              {{ record.status === 1 ? '启用' : '停用' }}\n            </a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'expires'\">\n            {{ record.expiresAt ? formatTime(record.expiresAt) : '永久' }}\n          </template>\n          <template v-else-if=\"column.key === 'action'\">\n            <a-space>\n              <a @click=\"openEdit(record)\">编辑</a>\n              <a-popconfirm title=\"删除该许可证？\" @confirm=\"remove(record.id)\">\n                <a class=\"danger\">删除</a>\n              </a-popconfirm>\n            </a-space>\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n\n    <a-modal v-model:open=\"editorOpen\" :title=\"editing ? '编辑许可证' : '新增许可证'\" @ok=\"submitEditor\" :confirm-loading=\"submitting\">\n      <a-form layout=\"vertical\">\n        <a-form-item label=\"许可证 ID\" required>\n          <a-input v-model:value=\"editor.id\" :disabled=\"editing\" />\n        </a-form-item>\n        <a-row :gutter=\"12\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"产品\">\n              <a-input v-model:value=\"editor.product\" />\n            </a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"状态\">\n              <a-select v-model:value=\"editor.status\">\n                <a-select-option :value=\"1\">启用</a-select-option>\n                <a-select-option :value=\"2\">停用</a-select-option>\n              </a-select>\n            </a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"12\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"最大客户端数\"><a-input-number v-model:value=\"editor.maxClients\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"最大端口转发数\"><a-input-number v-model:value=\"editor.maxProxies\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"12\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"生效时间戳\"><a-input-number v-model:value=\"editor.notBefore\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"过期时间戳（0=永久）\"><a-input-number v-model:value=\"editor.expiresAt\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n        </a-row>\n        <a-form-item label=\"机器码（可选）\"><a-input v-model:value=\"editor.machineCode\" /></a-form-item>\n        <a-form-item label=\"备注\"><a-input v-model:value=\"editor.comment\" /></a-form-item>\n      </a-form>\n    </a-modal>\n\n    <a-modal v-model:open=\"importOpen\" title=\"导入 .sigil 许可证\" @ok=\"submitImport\" :confirm-loading=\"importing\">\n      <a-form layout=\"vertical\">\n        <a-form-item label=\"sigil 内容（base64 或 hex）\" required>\n          <a-textarea v-model:value=\"importForm.license\" :rows=\"6\" placeholder=\"粘贴 .sigil 文件的 base64/hex 内容\" />\n        </a-form-item>\n        <a-form-item label=\"备注\"><a-input v-model:value=\"importForm.comment\" /></a-form-item>\n      </a-form>\n    </a-modal>\n  </div>\n</template>\n\n<script setup>\nimport { ref, reactive, onMounted } from 'vue';\nimport { message } from 'ant-design-vue';\nimport {\n  getLicenseConfig,\n  updateLicenseConfig,\n  listLicenses,\n  createLicense,\n  updateLicense,\n  deleteLicense,\n  importLicense\n} from '@/api/license';\n\nconst config = reactive({\n  enabled: false,\n  requireLicense: false,\n  trustedPublicKey: '',\n  trustedKeyId: '',\n  coreSm3: '',\n  maxClientsDefault: 0,\n  maxProxiesDefault: 0\n});\nconst licenses = ref([]);\nconst loading = ref(false);\nconst savingConfig = ref(false);\n\nconst editorOpen = ref(false);\nconst editing = ref(false);\nconst submitting = ref(false);\nconst editor = reactive({});\n\nconst importOpen = ref(false);\nconst importing = ref(false);\nconst importForm = reactive({ license: '', comment: '' });\n\nconst columns = [\n  { title: '许可证 ID', dataIndex: 'id', key: 'id', ellipsis: true },\n  { title: '产品', dataIndex: 'product', key: 'product', width: 120 },\n  { title: '最大客户端', dataIndex: 'maxClients', key: 'maxClients', width: 110 },\n  { title: '最大端口转发', dataIndex: 'maxProxies', key: 'maxProxies', width: 120 },\n  { title: '有效期', key: 'expires', width: 180 },\n  { title: '状态', key: 'status', width: 90 },\n  { title: '操作', key: 'action', width: 120 }\n];\n\nfunction formatTime(ts) {\n  if (!ts) return '-';\n  return new Date(ts * 1000).toLocaleString();\n}\n\nasync function loadConfig() {\n  try {\n    const cfg = await getLicenseConfig();\n    Object.assign(config, cfg || {});\n  } catch (err) {\n    message.error(err.message || '加载授权配置失败');\n  }\n}\n\nasync function saveConfig() {\n  savingConfig.value = true;\n  try {\n    await updateLicenseConfig({ ...config });\n    message.success('授权配置已保存');\n  } catch (err) {\n    message.error(err.message || '保存失败');\n  } finally {\n    savingConfig.value = false;\n  }\n}\n\nasync function loadLicenses() {\n  loading.value = true;\n  try {\n    licenses.value = await listLicenses();\n  } catch (err) {\n    message.error(err.message || '加载许可证失败');\n  } finally {\n    loading.value = false;\n  }\n}\n\nfunction resetEditor(data) {\n  Object.keys(editor).forEach((k) => delete editor[k]);\n  Object.assign(editor, {\n    id: '',\n    product: 'supnet',\n    status: 1,\n    maxClients: 0,\n    maxProxies: 0,\n    notBefore: 0,\n    expiresAt: 0,\n    machineCode: '',\n    comment: '',\n    ...data\n  });\n}\n\nfunction openCreate() {\n  editing.value = false;\n  resetEditor({});\n  editorOpen.value = true;\n}\n\nfunction openEdit(record) {\n  editing.value = true;\n  resetEditor(record);\n  editorOpen.value = true;\n}\n\nasync function submitEditor() {\n  if (!editor.id) {\n    message.warning('许可证 ID 不能为空');\n    return;\n  }\n  submitting.value = true;\n  try {\n    if (editing.value) {\n      await updateLicense(editor.id, { ...editor });\n    } else {\n      await createLicense({ ...editor });\n    }\n    message.success('已保存');\n    editorOpen.value = false;\n    await loadLicenses();\n  } catch (err) {\n    message.error(err.message || '保存失败');\n  } finally {\n    submitting.value = false;\n  }\n}\n\nasync function remove(id) {\n  try {\n    await deleteLicense(id);\n    message.success('已删除');\n    await loadLicenses();\n  } catch (err) {\n    message.error(err.message || '删除失败');\n  }\n}\n\nfunction openImport() {\n  importForm.license = '';\n  importForm.comment = '';\n  importOpen.value = true;\n}\n\nasync function submitImport() {\n  if (!importForm.license.trim()) {\n    message.warning('请粘贴 .sigil 内容');\n    return;\n  }\n  importing.value = true;\n  try {\n    await importLicense({ license: importForm.license.trim(), comment: importForm.comment });\n    message.success('导入成功');\n    importOpen.value = false;\n    await loadLicenses();\n  } catch (err) {\n    message.error(err.message || '导入失败');\n  } finally {\n    importing.value = false;\n  }\n}\n\nonMounted(async () => {\n  await Promise.all([loadConfig(), loadLicenses()]);\n});\n</script>\n\n<style scoped>\n.license-page {\n  padding: 24px;\n}\n.danger {\n  color: #cf1322;\n}\n</style>\n"],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./src/pages/licenses/LicenseList.vue"],"names":[],"mappings":";AAqUA;EACE,aAAa;AACf;AACA;EACE,cAAc;AAChB","sourcesContent":["<template>\n  <div class=\"license-page\">\n    <a-card title=\"授权配置\" :bordered=\"false\">\n      <template #extra>\n        <a-button type=\"primary\" :loading=\"savingConfig\" @click=\"saveConfig\">保存配置</a-button>\n      </template>\n      <a-form layout=\"vertical\">\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"启用授权\">\n              <a-switch v-model:checked=\"config.enabled\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"强制要求许可证\">\n              <a-switch v-model:checked=\"config.requireLicense\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"默认最大客户端数\">\n              <a-input-number v-model:value=\"config.maxClientsDefault\" :min=\"0\" style=\"width: 100%\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"默认最大端口转发数\">\n              <a-input-number v-model:value=\"config.maxProxiesDefault\" :min=\"0\" style=\"width: 100%\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"12\">\n            <a-form-item label=\"可信签发公钥（SEC1 未压缩 hex）\">\n              <a-textarea v-model:value=\"config.trustedPublicKey\" :rows=\"2\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"可信 Key ID\">\n              <a-input v-model:value=\"config.trustedKeyId\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"6\">\n            <a-form-item label=\"Core SM3（可选固定）\">\n              <a-input v-model:value=\"config.coreSm3\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n      </a-form>\n    </a-card>\n\n    <a-card title=\"许可证\" :bordered=\"false\" style=\"margin-top: 16px\">\n      <template #extra>\n        <a-space>\n          <a-button @click=\"openCreate\">新增</a-button>\n          <a-button @click=\"openImport\">导入 .sigil</a-button>\n          <a-button :loading=\"loading\" @click=\"loadLicenses\">刷新</a-button>\n        </a-space>\n      </template>\n      <a-table :columns=\"columns\" :data-source=\"licenses\" :row-key=\"(r) => r.id\" size=\"middle\">\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'status'\">\n            <a-tag :color=\"record.status === 1 ? 'green' : 'red'\">\n              {{ record.status === 1 ? '启用' : '停用' }}\n            </a-tag>\n            <a-tag v-if=\"config.activeLicenseId === record.id\" color=\"blue\">当前</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'expires'\">\n            {{ record.expiresAt ? formatTime(record.expiresAt) : '永久' }}\n          </template>\n          <template v-else-if=\"column.key === 'action'\">\n            <a-space>\n              <a v-if=\"config.activeLicenseId !== record.id\" @click=\"activate(record.id)\">设为当前</a>\n              <a @click=\"openEdit(record)\">编辑</a>\n              <a-popconfirm title=\"删除该许可证？\" @confirm=\"remove(record.id)\">\n                <a class=\"danger\">删除</a>\n              </a-popconfirm>\n            </a-space>\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n\n    <a-modal v-model:open=\"editorOpen\" :title=\"editing ? '编辑许可证' : '新增许可证'\" @ok=\"submitEditor\" :confirm-loading=\"submitting\">\n      <a-form layout=\"vertical\">\n        <a-form-item label=\"许可证 ID\" required>\n          <a-input v-model:value=\"editor.id\" :disabled=\"editing\" />\n        </a-form-item>\n        <a-row :gutter=\"12\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"产品\">\n              <a-input v-model:value=\"editor.product\" />\n            </a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"状态\">\n              <a-select v-model:value=\"editor.status\">\n                <a-select-option :value=\"1\">启用</a-select-option>\n                <a-select-option :value=\"2\">停用</a-select-option>\n              </a-select>\n            </a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"12\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"最大客户端数\"><a-input-number v-model:value=\"editor.maxClients\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"最大端口转发数\"><a-input-number v-model:value=\"editor.maxProxies\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"12\">\n          <a-col :span=\"12\">\n            <a-form-item label=\"生效时间戳\"><a-input-number v-model:value=\"editor.notBefore\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n          <a-col :span=\"12\">\n            <a-form-item label=\"过期时间戳（0=永久）\"><a-input-number v-model:value=\"editor.expiresAt\" :min=\"0\" style=\"width: 100%\" /></a-form-item>\n          </a-col>\n        </a-row>\n        <a-form-item label=\"机器码（可选）\"><a-input v-model:value=\"editor.machineCode\" /></a-form-item>\n        <a-form-item label=\"备注\"><a-input v-model:value=\"editor.comment\" /></a-form-item>\n      </a-form>\n    </a-modal>\n\n    <a-modal v-model:open=\"importOpen\" title=\"导入 .sigil 许可证\" @ok=\"submitImport\" :confirm-loading=\"importing\">\n      <a-form layout=\"vertical\">\n        <a-form-item label=\"sigil 内容（base64 或 hex）\" required>\n          <a-textarea v-model:value=\"importForm.license\" :rows=\"6\" placeholder=\"粘贴 .sigil 文件的 base64/hex 内容\" />\n        </a-form-item>\n        <a-form-item label=\"备注\"><a-input v-model:value=\"importForm.comment\" /></a-form-item>\n        <a-form-item label=\"导入后设为当前授权\">\n          <a-switch v-model:checked=\"importForm.activate\" />\n        </a-form-item>\n      </a-form>\n    </a-modal>\n  </div>\n</template>\n\n<script setup>\nimport { ref, reactive, onMounted } from 'vue';\nimport { message } from 'ant-design-vue';\nimport {\n  getLicenseConfig,\n  updateLicenseConfig,\n  listLicenses,\n  createLicense,\n  updateLicense,\n  deleteLicense,\n  importLicense,\n  activateLicense\n} from '@/api/license';\n\nconst config = reactive({\n  enabled: false,\n  requireLicense: false,\n  activeLicenseId: '',\n  trustedPublicKey: '',\n  trustedKeyId: '',\n  coreSm3: '',\n  maxClientsDefault: 0,\n  maxProxiesDefault: 0\n});\nconst licenses = ref([]);\nconst loading = ref(false);\nconst savingConfig = ref(false);\n\nconst editorOpen = ref(false);\nconst editing = ref(false);\nconst submitting = ref(false);\nconst editor = reactive({});\n\nconst importOpen = ref(false);\nconst importing = ref(false);\nconst importForm = reactive({ license: '', comment: '', activate: true });\n\nconst columns = [\n  { title: '许可证 ID', dataIndex: 'id', key: 'id', ellipsis: true },\n  { title: '产品', dataIndex: 'product', key: 'product', width: 120 },\n  { title: '最大客户端', dataIndex: 'maxClients', key: 'maxClients', width: 110 },\n  { title: '最大端口转发', dataIndex: 'maxProxies', key: 'maxProxies', width: 120 },\n  { title: '有效期', key: 'expires', width: 180 },\n  { title: '状态', key: 'status', width: 90 },\n  { title: '操作', key: 'action', width: 120 }\n];\n\nfunction formatTime(ts) {\n  if (!ts) return '-';\n  return new Date(ts * 1000).toLocaleString();\n}\n\nasync function loadConfig() {\n  try {\n    const cfg = await getLicenseConfig();\n    Object.assign(config, cfg || {});\n  } catch (err) {\n    message.error(err.message || '加载授权配置失败');\n  }\n}\n\nasync function saveConfig() {\n  savingConfig.value = true;\n  try {\n    await updateLicenseConfig({ ...config });\n    message.success('授权配置已保存');\n  } catch (err) {\n    message.error(err.message || '保存失败');\n  } finally {\n    savingConfig.value = false;\n  }\n}\n\nasync function loadLicenses() {\n  loading.value = true;\n  try {\n    licenses.value = await listLicenses();\n  } catch (err) {\n    message.error(err.message || '加载许可证失败');\n  } finally {\n    loading.value = false;\n  }\n}\n\nfunction resetEditor(data) {\n  Object.keys(editor).forEach((k) => delete editor[k]);\n  Object.assign(editor, {\n    id: '',\n    product: 'supnet',\n    status: 1,\n    maxClients: 0,\n    maxProxies: 0,\n    notBefore: 0,\n    expiresAt: 0,\n    machineCode: '',\n    comment: '',\n    ...data\n  });\n}\n\nfunction openCreate() {\n  editing.value = false;\n  resetEditor({});\n  editorOpen.value = true;\n}\n\nfunction openEdit(record) {\n  editing.value = true;\n  resetEditor(record);\n  editorOpen.value = true;\n}\n\nasync function submitEditor() {\n  if (!editor.id) {\n    message.warning('许可证 ID 不能为空');\n    return;\n  }\n  submitting.value = true;\n  try {\n    if (editing.value) {\n      await updateLicense(editor.id, { ...editor });\n    } else {\n      await createLicense({ ...editor });\n    }\n    message.success('已保存');\n    editorOpen.value = false;\n    await Promise.all([loadConfig(), loadLicenses()]);\n  } catch (err) {\n    message.error(err.message || '保存失败');\n  } finally {\n    submitting.value = false;\n  }\n}\n\nasync function remove(id) {\n  try {\n    await deleteLicense(id);\n    message.success('已删除');\n    await Promise.all([loadConfig(), loadLicenses()]);\n  } catch (err) {\n    message.error(err.message || '删除失败');\n  }\n}\n\nfunction openImport() {\n  importForm.license = '';\n  importForm.comment = '';\n  importForm.activate = true;\n  importOpen.value = true;\n}\n\nasync function activate(id) {\n  try {\n    await activateLicense(id);\n    message.success('已设为当前授权');\n    await Promise.all([loadConfig(), loadLicenses()]);\n  } catch (err) {\n    message.error(err.message || '启用失败');\n  }\n}\n\nasync function submitImport() {\n  if (!importForm.license.trim()) {\n    message.warning('请粘贴 .sigil 内容');\n    return;\n  }\n  importing.value = true;\n  try {\n    await importLicense({\n      license: importForm.license.trim(),\n      comment: importForm.comment,\n      activate: importForm.activate\n    });\n    message.success('导入成功');\n    importOpen.value = false;\n    await Promise.all([loadConfig(), loadLicenses()]);\n  } catch (err) {\n    message.error(err.message || '导入失败');\n  } finally {\n    importing.value = false;\n  }\n}\n\nonMounted(async () => {\n  await Promise.all([loadConfig(), loadLicenses()]);\n});\n</script>\n\n<style scoped>\n.license-page {\n  padding: 24px;\n}\n.danger {\n  color: #cf1322;\n}\n</style>\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
 
 /***/ },
 
-/***/ 5414
+/***/ 3386
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 // ESM COMPAT FLAG
@@ -184,6 +184,25 @@ function _importLicense() {
   }));
   return _importLicense.apply(this, arguments);
 }
+function activateLicense(_x7) {
+  return _activateLicense.apply(this, arguments);
+}
+function _activateLicense() {
+  _activateLicense = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8(id) {
+    var res;
+    return _regenerator().w(function (_context8) {
+      while (1) switch (_context8.n) {
+        case 0:
+          _context8.n = 1;
+          return request/* default */.A.put("/licenses/".concat(id, "/activate"));
+        case 1:
+          res = _context8.v;
+          return _context8.a(2, res.data);
+      }
+    }, _callee8);
+  }));
+  return _activateLicense.apply(this, arguments);
+}
 /* harmony default export */ const license = ({
   getLicenseConfig: getLicenseConfig,
   updateLicenseConfig: updateLicenseConfig,
@@ -191,7 +210,8 @@ function _importLicense() {
   createLicense: createLicense,
   updateLicense: updateLicense,
   deleteLicense: deleteLicense,
-  importLicense: importLicense
+  importLicense: importLicense,
+  activateLicense: activateLicense
 });
 ;// ./node_modules/babel-loader/lib/index.js??clonedRuleSet-1.use!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=script&setup=true&lang=js
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
@@ -215,6 +235,7 @@ var _hoisted_1 = {
   "class": "license-page"
 };
 var _hoisted_2 = ["onClick"];
+var _hoisted_3 = ["onClick"];
 
 
 
@@ -224,6 +245,7 @@ var _hoisted_2 = ["onClick"];
     var config = (0,vue_esm_bundler/* reactive */.Kh)({
       enabled: false,
       requireLicense: false,
+      activeLicenseId: '',
       trustedPublicKey: '',
       trustedKeyId: '',
       coreSm3: '',
@@ -241,7 +263,8 @@ var _hoisted_2 = ["onClick"];
     var importing = (0,vue_esm_bundler/* ref */.KR)(false);
     var importForm = (0,vue_esm_bundler/* reactive */.Kh)({
       license: '',
-      comment: ''
+      comment: '',
+      activate: true
     });
     var columns = [{
       title: '许可证 ID',
@@ -432,7 +455,7 @@ var _hoisted_2 = ["onClick"];
               message/* default */.Ay.success('已保存');
               editorOpen.value = false;
               _context5.n = 6;
-              return loadLicenses();
+              return Promise.all([loadConfig(), loadLicenses()]);
             case 6:
               _context5.n = 8;
               break;
@@ -466,7 +489,7 @@ var _hoisted_2 = ["onClick"];
             case 1:
               message/* default */.Ay.success('已删除');
               _context6.n = 2;
-              return loadLicenses();
+              return Promise.all([loadConfig(), loadLicenses()]);
             case 2:
               _context6.n = 4;
               break;
@@ -484,51 +507,83 @@ var _hoisted_2 = ["onClick"];
     function openImport() {
       importForm.license = '';
       importForm.comment = '';
+      importForm.activate = true;
       importOpen.value = true;
+    }
+    function activate(_x2) {
+      return _activate.apply(this, arguments);
+    }
+    function _activate() {
+      _activate = LicenseListvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/LicenseListvue_type_script_setup_true_lang_js_regenerator().m(function _callee7(id) {
+        var _t6;
+        return LicenseListvue_type_script_setup_true_lang_js_regenerator().w(function (_context7) {
+          while (1) switch (_context7.p = _context7.n) {
+            case 0:
+              _context7.p = 0;
+              _context7.n = 1;
+              return activateLicense(id);
+            case 1:
+              message/* default */.Ay.success('已设为当前授权');
+              _context7.n = 2;
+              return Promise.all([loadConfig(), loadLicenses()]);
+            case 2:
+              _context7.n = 4;
+              break;
+            case 3:
+              _context7.p = 3;
+              _t6 = _context7.v;
+              message/* default */.Ay.error(_t6.message || '启用失败');
+            case 4:
+              return _context7.a(2);
+          }
+        }, _callee7, null, [[0, 3]]);
+      }));
+      return _activate.apply(this, arguments);
     }
     function submitImport() {
       return _submitImport.apply(this, arguments);
     }
     function _submitImport() {
-      _submitImport = LicenseListvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/LicenseListvue_type_script_setup_true_lang_js_regenerator().m(function _callee7() {
-        var _t6;
-        return LicenseListvue_type_script_setup_true_lang_js_regenerator().w(function (_context7) {
-          while (1) switch (_context7.p = _context7.n) {
+      _submitImport = LicenseListvue_type_script_setup_true_lang_js_asyncToGenerator(/*#__PURE__*/LicenseListvue_type_script_setup_true_lang_js_regenerator().m(function _callee8() {
+        var _t7;
+        return LicenseListvue_type_script_setup_true_lang_js_regenerator().w(function (_context8) {
+          while (1) switch (_context8.p = _context8.n) {
             case 0:
               if (importForm.license.trim()) {
-                _context7.n = 1;
+                _context8.n = 1;
                 break;
               }
               message/* default */.Ay.warning('请粘贴 .sigil 内容');
-              return _context7.a(2);
+              return _context8.a(2);
             case 1:
               importing.value = true;
-              _context7.p = 2;
-              _context7.n = 3;
+              _context8.p = 2;
+              _context8.n = 3;
               return importLicense({
                 license: importForm.license.trim(),
-                comment: importForm.comment
+                comment: importForm.comment,
+                activate: importForm.activate
               });
             case 3:
               message/* default */.Ay.success('导入成功');
               importOpen.value = false;
-              _context7.n = 4;
-              return loadLicenses();
+              _context8.n = 4;
+              return Promise.all([loadConfig(), loadLicenses()]);
             case 4:
-              _context7.n = 6;
+              _context8.n = 6;
               break;
             case 5:
-              _context7.p = 5;
-              _t6 = _context7.v;
-              message/* default */.Ay.error(_t6.message || '导入失败');
+              _context8.p = 5;
+              _t7 = _context8.v;
+              message/* default */.Ay.error(_t7.message || '导入失败');
             case 6:
-              _context7.p = 6;
+              _context8.p = 6;
               importing.value = false;
-              return _context7.f(6);
+              return _context8.f(6);
             case 7:
-              return _context7.a(2);
+              return _context8.a(2);
           }
-        }, _callee7, null, [[2, 5, 6, 7]]);
+        }, _callee8, null, [[2, 5, 6, 7]]);
       }));
       return _submitImport.apply(this, arguments);
     }
@@ -572,7 +627,7 @@ var _hoisted_2 = ["onClick"];
             onClick: saveConfig
           }, {
             "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-              return _toConsumableArray(_cache[20] || (_cache[20] = [(0,vue_esm_bundler/* createTextVNode */.eW)("保存配置", -1 /* CACHED */)]));
+              return _toConsumableArray(_cache[21] || (_cache[21] = [(0,vue_esm_bundler/* createTextVNode */.eW)("保存配置", -1 /* CACHED */)]));
             }),
             _: 1 /* STABLE */
           }, 8 /* PROPS */, ["loading"])];
@@ -765,14 +820,14 @@ var _hoisted_2 = ["onClick"];
                 onClick: openCreate
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return _toConsumableArray(_cache[21] || (_cache[21] = [(0,vue_esm_bundler/* createTextVNode */.eW)("新增", -1 /* CACHED */)]));
+                  return _toConsumableArray(_cache[22] || (_cache[22] = [(0,vue_esm_bundler/* createTextVNode */.eW)("新增", -1 /* CACHED */)]));
                 }),
                 _: 1 /* STABLE */
               }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_button, {
                 onClick: openImport
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return _toConsumableArray(_cache[22] || (_cache[22] = [(0,vue_esm_bundler/* createTextVNode */.eW)("导入 .sigil", -1 /* CACHED */)]));
+                  return _toConsumableArray(_cache[23] || (_cache[23] = [(0,vue_esm_bundler/* createTextVNode */.eW)("导入 .sigil", -1 /* CACHED */)]));
                 }),
                 _: 1 /* STABLE */
               }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_button, {
@@ -780,7 +835,7 @@ var _hoisted_2 = ["onClick"];
                 onClick: loadLicenses
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return _toConsumableArray(_cache[23] || (_cache[23] = [(0,vue_esm_bundler/* createTextVNode */.eW)("刷新", -1 /* CACHED */)]));
+                  return _toConsumableArray(_cache[24] || (_cache[24] = [(0,vue_esm_bundler/* createTextVNode */.eW)("刷新", -1 /* CACHED */)]));
                 }),
                 _: 1 /* STABLE */
               }, 8 /* PROPS */, ["loading"])];
@@ -800,32 +855,46 @@ var _hoisted_2 = ["onClick"];
             bodyCell: (0,vue_esm_bundler/* withCtx */.k6)(function (_ref2) {
               var column = _ref2.column,
                 record = _ref2.record;
-              return [column.key === 'status' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_tag, {
-                key: 0,
+              return [column.key === 'status' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
+                key: 0
+              }, [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_tag, {
                 color: record.status === 1 ? 'green' : 'red'
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
                   return [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.status === 1 ? '启用' : '停用'), 1 /* TEXT */)];
                 }),
                 _: 2 /* DYNAMIC */
-              }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["color"])) : column.key === 'expires' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
+              }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["color"]), config.activeLicenseId === record.id ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_tag, {
+                key: 0,
+                color: "blue"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  return _toConsumableArray(_cache[25] || (_cache[25] = [(0,vue_esm_bundler/* createTextVNode */.eW)("当前", -1 /* CACHED */)]));
+                }),
+                _: 1 /* STABLE */
+              })) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true)], 64 /* STABLE_FRAGMENT */)) : column.key === 'expires' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)(vue_esm_bundler/* Fragment */.FK, {
                 key: 1
               }, [(0,vue_esm_bundler/* createTextVNode */.eW)((0,vue_esm_bundler/* toDisplayString */.v_)(record.expiresAt ? formatTime(record.expiresAt) : '永久'), 1 /* TEXT */)], 64 /* STABLE_FRAGMENT */)) : column.key === 'action' ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createBlock */.Wv)(_component_a_space, {
                 key: 2
               }, {
                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                  return [(0,vue_esm_bundler/* createElementVNode */.Lk)("a", {
+                  return [config.activeLicenseId !== record.id ? ((0,vue_esm_bundler/* openBlock */.uX)(), (0,vue_esm_bundler/* createElementBlock */.CE)("a", {
+                    key: 0,
+                    onClick: function onClick($event) {
+                      return activate(record.id);
+                    }
+                  }, "设为当前", 8 /* PROPS */, _hoisted_2)) : (0,vue_esm_bundler/* createCommentVNode */.Q3)("v-if", true), (0,vue_esm_bundler/* createElementVNode */.Lk)("a", {
                     onClick: function onClick($event) {
                       return openEdit(record);
                     }
-                  }, "编辑", 8 /* PROPS */, _hoisted_2), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_popconfirm, {
+                  }, "编辑", 8 /* PROPS */, _hoisted_3), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_popconfirm, {
                     title: "删除该许可证？",
                     onConfirm: function onConfirm($event) {
                       return remove(record.id);
                     }
                   }, {
                     "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                      return _toConsumableArray(_cache[24] || (_cache[24] = [(0,vue_esm_bundler/* createElementVNode */.Lk)("a", {
+                      return _toConsumableArray(_cache[26] || (_cache[26] = [(0,vue_esm_bundler/* createElementVNode */.Lk)("a", {
                         "class": "danger"
                       }, "删除", -1 /* CACHED */)]));
                     }),
@@ -909,14 +978,14 @@ var _hoisted_2 = ["onClick"];
                                 value: 1
                               }, {
                                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                                  return _toConsumableArray(_cache[25] || (_cache[25] = [(0,vue_esm_bundler/* createTextVNode */.eW)("启用", -1 /* CACHED */)]));
+                                  return _toConsumableArray(_cache[27] || (_cache[27] = [(0,vue_esm_bundler/* createTextVNode */.eW)("启用", -1 /* CACHED */)]));
                                 }),
                                 _: 1 /* STABLE */
                               }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_select_option, {
                                 value: 2
                               }, {
                                 "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                                  return _toConsumableArray(_cache[26] || (_cache[26] = [(0,vue_esm_bundler/* createTextVNode */.eW)("停用", -1 /* CACHED */)]));
+                                  return _toConsumableArray(_cache[28] || (_cache[28] = [(0,vue_esm_bundler/* createTextVNode */.eW)("停用", -1 /* CACHED */)]));
                                 }),
                                 _: 1 /* STABLE */
                               })];
@@ -1069,7 +1138,7 @@ var _hoisted_2 = ["onClick"];
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["open", "title", "confirm-loading"]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_modal, {
         open: importOpen.value,
-        "onUpdate:open": _cache[19] || (_cache[19] = function ($event) {
+        "onUpdate:open": _cache[20] || (_cache[20] = function ($event) {
           return importOpen.value = $event;
         }),
         title: "导入 .sigil 许可证",
@@ -1108,6 +1177,18 @@ var _hoisted_2 = ["onClick"];
                   }, null, 8 /* PROPS */, ["value"])];
                 }),
                 _: 1 /* STABLE */
+              }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_form_item, {
+                label: "导入后设为当前授权"
+              }, {
+                "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
+                  return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_switch, {
+                    checked: importForm.activate,
+                    "onUpdate:checked": _cache[19] || (_cache[19] = function ($event) {
+                      return importForm.activate = $event;
+                    })
+                  }, null, 8 /* PROPS */, ["checked"])];
+                }),
+                _: 1 /* STABLE */
               })];
             }),
             _: 1 /* STABLE */
@@ -1138,9 +1219,9 @@ var insertStyleElement_default = /*#__PURE__*/__webpack_require__.n(insertStyleE
 // EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleTagTransform.js
 var styleTagTransform = __webpack_require__(1113);
 var styleTagTransform_default = /*#__PURE__*/__webpack_require__.n(styleTagTransform);
-// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=ab083882&scoped=true&lang=css
-var LicenseListvue_type_style_index_0_id_ab083882_scoped_true_lang_css = __webpack_require__(6850);
-;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=ab083882&scoped=true&lang=css
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=455ade8a&scoped=true&lang=css
+var LicenseListvue_type_style_index_0_id_455ade8a_scoped_true_lang_css = __webpack_require__(537);
+;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=455ade8a&scoped=true&lang=css
 
       
       
@@ -1162,14 +1243,14 @@ options.setAttributes = (setAttributesWithoutAttributes_default());
 options.domAPI = (styleDomAPI_default());
 options.insertStyleElement = (insertStyleElement_default());
 
-var update = injectStylesIntoStyleTag_default()(LicenseListvue_type_style_index_0_id_ab083882_scoped_true_lang_css/* default */.A, options);
+var update = injectStylesIntoStyleTag_default()(LicenseListvue_type_style_index_0_id_455ade8a_scoped_true_lang_css/* default */.A, options);
 
 
 
 
-       /* harmony default export */ const licenses_LicenseListvue_type_style_index_0_id_ab083882_scoped_true_lang_css = (LicenseListvue_type_style_index_0_id_ab083882_scoped_true_lang_css/* default */.A && LicenseListvue_type_style_index_0_id_ab083882_scoped_true_lang_css/* default */.A.locals ? LicenseListvue_type_style_index_0_id_ab083882_scoped_true_lang_css/* default */.A.locals : undefined);
+       /* harmony default export */ const licenses_LicenseListvue_type_style_index_0_id_455ade8a_scoped_true_lang_css = (LicenseListvue_type_style_index_0_id_455ade8a_scoped_true_lang_css/* default */.A && LicenseListvue_type_style_index_0_id_455ade8a_scoped_true_lang_css/* default */.A.locals ? LicenseListvue_type_style_index_0_id_455ade8a_scoped_true_lang_css/* default */.A.locals : undefined);
 
-;// ./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=ab083882&scoped=true&lang=css
+;// ./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=455ade8a&scoped=true&lang=css
 
 // EXTERNAL MODULE: ./node_modules/vue-loader/dist/exportHelper.js
 var exportHelper = __webpack_require__(6262);
@@ -1180,11 +1261,11 @@ var exportHelper = __webpack_require__(6262);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(LicenseListvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-ab083882"]])
+const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(LicenseListvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-455ade8a"]])
 
 /* harmony default export */ const LicenseList = (__exports__);
 
 /***/ }
 
 }]);
-//# sourceMappingURL=414.chunk.js.map
+//# sourceMappingURL=386.chunk.js.map

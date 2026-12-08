@@ -34,6 +34,11 @@ export async function importLicense(payload) {
   return res.data;
 }
 
+export async function activateLicense(id) {
+  const res = await request.put(`/licenses/${id}/activate`);
+  return res.data;
+}
+
 export default {
   getLicenseConfig,
   updateLicenseConfig,
@@ -41,5 +46,6 @@ export default {
   createLicense,
   updateLicense,
   deleteLicense,
-  importLicense
+  importLicense,
+  activateLicense
 };

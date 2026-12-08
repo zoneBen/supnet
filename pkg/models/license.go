@@ -2,10 +2,12 @@ package models
 
 // LicenseSetting is the singleton licensing configuration.
 type LicenseSetting struct {
-	ID                uint   `gorm:"primaryKey" json:"id"`
-	Key               string `gorm:"uniqueIndex;not null" json:"key"`
-	Enabled           bool   `json:"enabled"`
-	RequireLicense    bool   `json:"requireLicense"`
+	ID             uint   `gorm:"primaryKey" json:"id"`
+	Key            string `gorm:"uniqueIndex;not null" json:"key"`
+	Enabled        bool   `json:"enabled"`
+	RequireLicense bool   `json:"requireLicense"`
+	// ActiveLicenseID selects the license record used for enforcement.
+	ActiveLicenseID   string `json:"activeLicenseId"`
 	TrustedPublicKey  string `json:"trustedPublicKey"`
 	TrustedKeyID      string `json:"trustedKeyId"`
 	CoreSM3           string `json:"coreSm3"`

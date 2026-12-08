@@ -103,6 +103,10 @@ type ServerConfig struct {
 
 	// AccessControl restricts clients by region and IP range.
 	AccessControl AccessControlConfig `json:"accessControl,omitempty"`
+
+	// LicenseFile optionally loads and activates a server license (.sigil) at
+	// startup. The license controls the maximum number of clients and proxies.
+	LicenseFile string `json:"licenseFile,omitempty"`
 }
 
 func (c *ServerConfig) Complete() {

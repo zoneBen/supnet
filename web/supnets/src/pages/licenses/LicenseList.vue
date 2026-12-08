@@ -61,12 +61,14 @@
             <a-tag :color="record.status === 1 ? 'green' : 'red'">
               {{ record.status === 1 ? '启用' : '停用' }}
             </a-tag>
+            <a-tag v-if="config.activeLicenseId === record.id" color="blue">当前</a-tag>
           </template>
           <template v-else-if="column.key === 'expires'">
             {{ record.expiresAt ? formatTime(record.expiresAt) : '永久' }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
+              <a v-if="config.activeLicenseId !== record.id" @click="activate(record.id)">设为当前</a>
               <a @click="openEdit(record)">编辑</a>
               <a-popconfirm title="删除该许可证？" @confirm="remove(record.id)">
                 <a class="danger">删除</a>
@@ -124,6 +126,9 @@
           <a-textarea v-model:value="importForm.license" :rows="6" placeholder="粘贴 .sigil 文件的 base64/hex 内容" />
         </a-form-item>
         <a-form-item label="备注"><a-input v-model:value="importForm.comment" /></a-form-item>
+        <a-form-item label="导入后设为当前授权">
+          <a-switch v-model:checked="importForm.activate" />
+        </a-form-item>
       </a-form>
     </a-modal>
   </div>
@@ -139,12 +144,14 @@ import {
   createLicense,
   updateLicense,
   deleteLicense,
-  importLicense
+  importLicense,
+  activateLicense
 } from '@/api/license';
 
 const config = reactive({
   enabled: false,
   requireLicense: false,
+  activeLicenseId: '',
   trustedPublicKey: '',
   trustedKeyId: '',
   coreSm3: '',
@@ -162,7 +169,7 @@ const editor = reactive({});
 
 const importOpen = ref(false);
 const importing = ref(false);
-const importForm = reactive({ license: '', comment: '' });
+const importForm = reactive({ license: '', comment: '', activate: true });
 
 const columns = [
   { title: '许可证 ID', dataIndex: 'id', key: 'id', ellipsis: true },
@@ -253,7 +260,7 @@ async function submitEditor() {
     }
     message.success('已保存');
     editorOpen.value = false;
-    await loadLicenses();
+    await Promise.all([loadConfig(), loadLicenses()]);
   } catch (err) {
     message.error(err.message || '保存失败');
   } finally {
@@ -265,7 +272,7 @@ async function remove(id) {
   try {
     await deleteLicense(id);
     message.success('已删除');
-    await loadLicenses();
+    await Promise.all([loadConfig(), loadLicenses()]);
   } catch (err) {
     message.error(err.message || '删除失败');
   }
@@ -274,7 +281,18 @@ async function remove(id) {
 function openImport() {
   importForm.license = '';
   importForm.comment = '';
+  importForm.activate = true;
   importOpen.value = true;
+}
+
+async function activate(id) {
+  try {
+    await activateLicense(id);
+    message.success('已设为当前授权');
+    await Promise.all([loadConfig(), loadLicenses()]);
+  } catch (err) {
+    message.error(err.message || '启用失败');
+  }
 }
 
 async function submitImport() {
@@ -284,10 +302,14 @@ async function submitImport() {
   }
   importing.value = true;
   try {
-    await importLicense({ license: importForm.license.trim(), comment: importForm.comment });
+    await importLicense({
+      license: importForm.license.trim(),
+      comment: importForm.comment,
+      activate: importForm.activate
+    });
     message.success('导入成功');
     importOpen.value = false;
-    await loadLicenses();
+    await Promise.all([loadConfig(), loadLicenses()]);
   } catch (err) {
     message.error(err.message || '导入失败');
   } finally {

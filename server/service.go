@@ -24,6 +24,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -37,7 +38,9 @@ import (
 	"supnet/pkg/auth"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/database"
+	"supnet/pkg/license"
 	modelmetrics "supnet/pkg/metrics"
+	"supnet/pkg/models"
 	"supnet/pkg/msg"
 	"supnet/pkg/nathole"
 	plugin "supnet/pkg/plugin/server"
@@ -180,9 +183,10 @@ type Service struct {
 	downloadMu    sync.Mutex
 	downloadTasks map[string]*DownloadTask
 
-	// 许可证接入客户端计数
+	// 服务端授权（全局限制客户端数与转发数）
 	licenseMu      sync.Mutex
-	licenseClients map[string]int
+	licenseSetting *models.LicenseSetting
+	activeLicense  *models.License
 
 	// 机器别名缓存，避免频繁查询数据库
 	machineAliasCache      map[string]string // machineCode -> alias
@@ -330,11 +334,16 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		authAPIService:              authAPIService,
 		machineAliasCache:           make(map[string]string),
 		downloadTasks:               make(map[string]*DownloadTask),
-		licenseClients:              make(map[string]int),
 	}
 
 	// 初始化机器别名缓存
 	svr.refreshMachineAliasCache()
+	if err := svr.reloadLicense(); err != nil {
+		return nil, err
+	}
+	if err := svr.loadLicenseFile(cfg.LicenseFile); err != nil {
+		return nil, err
+	}
 	if webServer != nil {
 		webServer.RouteRegister(svr.registerRouteHandlers)
 	}
@@ -544,71 +553,139 @@ func (svr *Service) idleReaperWorker(ctx context.Context) {
 	}
 }
 
-// checkAndAcquireLicense validates the client license against the database and
-// reserves a slot when the license limits concurrent clients.
-func (svr *Service) checkAndAcquireLicense(loginMsg *msg.Login) (bool, error) {
+// reloadLicense refreshes the cached server license from the database.
+func (svr *Service) reloadLicense() error {
 	if svr.licenseService == nil {
-		return false, nil
+		return nil
 	}
 	setting, err := svr.licenseService.GetSetting()
 	if err != nil {
-		return false, err
+		return err
 	}
-	if setting == nil || !setting.Enabled {
-		return false, nil
-	}
-	if loginMsg.LicenseID == "" {
-		if setting.RequireLicense {
-			return false, fmt.Errorf("license is required")
+	var active *models.License
+	if setting != nil && setting.Enabled && setting.ActiveLicenseID != "" {
+		l, getErr := svr.licenseService.Get(setting.ActiveLicenseID)
+		if getErr != nil {
+			return getErr
 		}
-		return false, nil
-	}
-	lic, err := svr.licenseService.Get(loginMsg.LicenseID)
-	if err != nil {
-		return false, err
-	}
-	if lic == nil {
-		return false, fmt.Errorf("unknown license: %s", loginMsg.LicenseID)
-	}
-	if !lic.IsValid(time.Now().Unix()) {
-		return false, fmt.Errorf("license %s is invalid or expired", loginMsg.LicenseID)
-	}
-	maxClients := lic.MaxClients
-	if maxClients == 0 {
-		maxClients = setting.MaxClientsDefault
-	}
-	if maxClients > 0 {
-		if err := svr.acquireLicenseSlot(loginMsg.LicenseID, maxClients); err != nil {
-			return false, err
+		if l != nil && l.IsValid(time.Now().Unix()) {
+			active = l
 		}
-		return true, nil
 	}
-	return false, nil
-}
-
-// acquireLicenseSlot reserves one client slot for a license.
-func (svr *Service) acquireLicenseSlot(licenseID string, max int) error {
 	svr.licenseMu.Lock()
-	defer svr.licenseMu.Unlock()
-	if svr.licenseClients[licenseID] >= max {
-		return fmt.Errorf("license %s has reached its client limit (%d)", licenseID, max)
-	}
-	svr.licenseClients[licenseID]++
+	svr.licenseSetting = setting
+	svr.activeLicense = active
+	svr.licenseMu.Unlock()
 	return nil
 }
 
-// releaseLicenseSlot frees a client slot for a license.
-func (svr *Service) releaseLicenseSlot(licenseID string) {
-	if licenseID == "" {
-		return
-	}
+func (svr *Service) licenseSnapshot() (*models.LicenseSetting, *models.License) {
 	svr.licenseMu.Lock()
 	defer svr.licenseMu.Unlock()
-	if n := svr.licenseClients[licenseID]; n <= 1 {
-		delete(svr.licenseClients, licenseID)
-	} else {
-		svr.licenseClients[licenseID] = n - 1
+	return svr.licenseSetting, svr.activeLicense
+}
+
+// clientLimitExceeded reports an error when the server license does not allow
+// another concurrent client. A reconnect that replaces an existing RunID does
+// not increase the client count and is therefore allowed.
+func (svr *Service) clientLimitExceeded(runID string) error {
+	setting, active := svr.licenseSnapshot()
+	if setting == nil || !setting.Enabled {
+		return nil
 	}
+	if active == nil {
+		if setting.RequireLicense {
+			return fmt.Errorf("server license is required but not active")
+		}
+		return nil
+	}
+	if runID != "" {
+		if _, ok := svr.ctlManager.GetByID(runID); ok {
+			return nil
+		}
+	}
+	maxClients := active.MaxClients
+	if maxClients == 0 {
+		maxClients = setting.MaxClientsDefault
+	}
+	if maxClients <= 0 {
+		return nil
+	}
+	if count := len(svr.ctlManager.GetAllControls()); count >= maxClients {
+		return fmt.Errorf("server license allows at most %d concurrent clients", maxClients)
+	}
+	return nil
+}
+
+// proxyLimitExceeded reports an error when the server license does not allow
+// another proxy/port forward. Re-registering an existing proxy name is not a
+// new forward and is allowed through (it will be rejected by the duplicate
+// name check if applicable).
+func (svr *Service) proxyLimitExceeded(name string) error {
+	setting, active := svr.licenseSnapshot()
+	if setting == nil || !setting.Enabled {
+		return nil
+	}
+	if active == nil {
+		if setting.RequireLicense {
+			return fmt.Errorf("server license is required but not active")
+		}
+		return nil
+	}
+	if name != "" && svr.pxyManager.Exist(name) {
+		return nil
+	}
+	maxProxies := active.MaxProxies
+	if maxProxies == 0 {
+		maxProxies = setting.MaxProxiesDefault
+	}
+	if maxProxies <= 0 {
+		return nil
+	}
+	if count := svr.pxyManager.Count(); count >= maxProxies {
+		return fmt.Errorf("server license allows at most %d proxies", maxProxies)
+	}
+	return nil
+}
+
+// loadLicenseFile verifies a .sigil file, stores it and marks it active.
+func (svr *Service) loadLicenseFile(path string) error {
+	if path == "" || svr.licenseService == nil {
+		return nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read license file: %w", err)
+	}
+	setting, err := svr.licenseService.GetSetting()
+	if err != nil {
+		return err
+	}
+	if setting == nil || setting.TrustedPublicKey == "" {
+		return fmt.Errorf("trusted issuer public key is not configured")
+	}
+	info, err := license.VerifyBytes(data, setting.TrustedPublicKey)
+	if err != nil {
+		return fmt.Errorf("verify license: %w", err)
+	}
+	l := &models.License{
+		ID:         info.LicenseID,
+		Product:    info.Product,
+		Modules:    strings.Join(info.Modules, ","),
+		MaxClients: info.MaxClients,
+		MaxProxies: info.MaxProxies,
+		NotBefore:  info.NotBefore,
+		ExpiresAt:  info.ExpiresAt,
+		Status:     1,
+	}
+	if err := svr.licenseService.Upsert(l); err != nil {
+		return err
+	}
+	setting.ActiveLicenseID = l.ID
+	if err := svr.licenseService.SaveSetting(setting); err != nil {
+		return err
+	}
+	return svr.reloadLicense()
 }
 
 // BroadcastProxyConfig sends proxy config to all connected clients
@@ -916,21 +993,16 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, inter
 		return err
 	}
 
-	licensed := false
 	if !internal {
-		acquired, licErr := svr.checkAndAcquireLicense(loginMsg)
-		if licErr != nil {
-			return licErr
+		if err := svr.clientLimitExceeded(loginMsg.RunID); err != nil {
+			xl.Warnf("reject client %s: %v", ctlConn.RemoteAddr().String(), err)
+			return err
 		}
-		licensed = acquired
 	}
 
 	// TODO(fatedier): use SessionContext
 	ctl, err := NewControl(ctx, svr.rc, svr.pxyManager, svr.pluginManager, authVerifier, ctlConn, !internal, loginMsg, svr.cfg, svr)
 	if err != nil {
-		if licensed {
-			svr.releaseLicenseSlot(loginMsg.LicenseID)
-		}
 		xl.Warnf("create new controller error: %v", err)
 		// don't return detailed errors to client
 		return fmt.Errorf("unexpected error when creating new controller")

@@ -21,13 +21,4 @@ localIP = "192.168.0.82"
 localPort = 22
 remotePort = 62608
 
-# Sigil 授权（详见 docs/LICENSING.md）
-# [license]
-# enable = true
-# file = "/etc/supnet/supnetc.sigil"
-# 可选：改用 Go 侧 SM2 验签（不推荐同时设置 coreFile）
-# issuerPublicKey = "04..."
-# 生产环境固定 Core 哈希
-# coreSM3 = "..."
-
 

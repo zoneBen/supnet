@@ -19,6 +19,16 @@ allowPorts = [
     { single = 9999 }
 ]
 
+# 服务端授权（可选）：启动时验签 .sigil 并自动设为当前授权
+# licenseFile = "/etc/supnet/supnets.sigil"
+
+# 区域 / IP 段访问控制（也可在控制台配置，配置会持久化到数据库）
+# [accessControl]
+# enable = false
+# whitelistMode = false
+# regionAllow = ["中国"]
+# cidrDeny = ["8.8.8.0/24"]
+
 # [[httpPlugins]]
 # name = "user-manager"
 # addr = "127.0.0.1:6080"

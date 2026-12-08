@@ -418,6 +418,13 @@ func (pm *Manager) Add(name string, pxy Proxy) error {
 	return nil
 }
 
+// Count returns the number of registered proxies.
+func (pm *Manager) Count() int {
+	pm.mu.RLock()
+	defer pm.mu.RUnlock()
+	return len(pm.pxys)
+}
+
 func (pm *Manager) Exist(name string) bool {
 	pm.mu.RLock()
 	defer pm.mu.RUnlock()

@@ -356,9 +356,6 @@ func (ctl *Control) worker() {
 	}
 
 	metrics.Server.CloseClient()
-	if ctl.service != nil && ctl.loginMsg != nil {
-		ctl.service.releaseLicenseSlot(ctl.loginMsg.LicenseID)
-	}
 	xl.Infof("client exit success")
 	// TODO 退出处理
 	close(ctl.doneCh)
@@ -382,6 +379,18 @@ func (ctl *Control) registerMsgHandlers() {
 func (ctl *Control) handleNewProxy(m msg.Message) {
 	xl := ctl.xl
 	inMsg := m.(*msg.NewProxy)
+
+	if ctl.service != nil {
+		if err := ctl.service.proxyLimitExceeded(inMsg.ProxyName); err != nil {
+			xl.Warnf("reject new proxy [%s]: %v", inMsg.ProxyName, err)
+			_ = ctl.msgDispatcher.Send(&msg.NewProxyResp{
+				ProxyName: inMsg.ProxyName,
+				Error: util.GenerateResponseErrorString(fmt.Sprintf("new proxy [%s] error", inMsg.ProxyName),
+					err, lo.FromPtr(ctl.serverCfg.DetailedErrorsToClient)),
+			})
+			return
+		}
+	}
 
 	content := &plugin.NewProxyContent{
 		User: plugin.UserInfo{
