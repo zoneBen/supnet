@@ -105,6 +105,11 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/port-bindings/{id}", svr.DeletePortBinding).Methods("DELETE")
 	subRouter.HandleFunc("/port-bindings/{id}/toggle", svr.TogglePortBinding).Methods("PUT")
 
+	// 区域 / IP 段访问控制
+	subRouter.HandleFunc("/access/control", svr.GetAccessControl).Methods("GET")
+	subRouter.HandleFunc("/access/control", svr.UpdateAccessControl).Methods("PUT")
+	subRouter.HandleFunc("/access/lookup", svr.LookupIP).Methods("GET")
+
 	// metrics
 	if svr.cfg.EnablePrometheus {
 		subRouter.Handle("/metrics", promhttp.Handler())

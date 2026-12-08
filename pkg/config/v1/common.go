@@ -100,6 +100,24 @@ type TLSConfig struct {
 	ServerName string `json:"serverName,omitempty"`
 }
 
+// AccessControlConfig restricts which regions and IP ranges may connect.
+type AccessControlConfig struct {
+	// Enable turns on access control. When false every client is allowed.
+	Enable bool `json:"enable,omitempty"`
+	// WhitelistMode denies clients that do not match any allow rule.
+	WhitelistMode bool `json:"whitelistMode,omitempty"`
+	// DenyPrivate denies loopback and private addresses as well. Default false
+	// so local administration is not locked out.
+	DenyPrivate bool `json:"denyPrivate,omitempty"`
+	// RegionAllow / RegionDeny match a prefix of "country-area", e.g.
+	// "中国", "中国-江苏", "美国-加利福尼亚".
+	RegionAllow []string `json:"regionAllow,omitempty"`
+	RegionDeny  []string `json:"regionDeny,omitempty"`
+	// CIDRAllow / CIDRDeny are standard CIDR ranges.
+	CIDRAllow []string `json:"cidrAllow,omitempty"`
+	CIDRDeny  []string `json:"cidrDeny,omitempty"`
+}
+
 // SMConfig controls SM (国密) encryption for the transport between supnetc and supnets.
 type SMConfig struct {
 	// Enable turns on SM4-GCM transport encryption with an SM3 derived key.

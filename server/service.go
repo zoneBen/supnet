@@ -33,6 +33,7 @@ import (
 	"supnet/golib/crypto"
 	"supnet/golib/net/mux"
 
+	"supnet/pkg/access"
 	"supnet/pkg/auth"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/database"
@@ -119,6 +120,9 @@ type Service struct {
 
 	// web server for dashboard UI and apis
 	webServer *httppkg.Server
+
+	// 区域 / IP 段访问控制
+	accessCtrl *access.Controller
 
 	// 数据库连接
 	db *gorm.DB
@@ -263,6 +267,11 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	// 初始化 JWT 密钥
 	serverauth.InitJWT(cfg.WebServer.Password)
 
+	accessCtrl, err := access.New(cfg.AccessControl)
+	if err != nil {
+		return nil, err
+	}
+
 	svr := &Service{
 		ctlManager:    NewControlManager(),
 		pxyManager:    proxy.NewManager(),
@@ -276,6 +285,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		httpVhostRouter:             vhost.NewRouters(),
 		authVerifier:                auth.NewAuthVerifier(cfg.Auth),
 		webServer:                   webServer,
+		accessCtrl:                  accessCtrl,
 		tlsConfig:                   tlsConfig,
 		cfg:                         cfg,
 		ctx:                         context.Background(),
@@ -610,6 +620,17 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn, interna
 	// TODO 流量处理入口
 	switch m := rawMsg.(type) {
 	case *msg.Login:
+		if svr.accessCtrl != nil {
+			if ok, reason := svr.accessCtrl.Allowed(conn.RemoteAddr().String()); !ok {
+				xl.Warnf("reject client %s: %s", conn.RemoteAddr().String(), reason)
+				_ = msg.WriteMsg(conn, &msg.LoginResp{
+					Version: version.Full(),
+					Error:   "access denied: " + reason,
+				})
+				conn.Close()
+				return
+			}
+		}
 		// server plugin hook
 		content := &plugin.LoginContent{
 			Login:         *m,

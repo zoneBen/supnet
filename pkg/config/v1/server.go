@@ -100,6 +100,9 @@ type ServerConfig struct {
 	AllowPorts []types.PortsRange `json:"allowPorts,omitempty"`
 
 	HTTPPlugins []HTTPPluginOptions `json:"httpPlugins,omitempty"`
+
+	// AccessControl restricts clients by region and IP range.
+	AccessControl AccessControlConfig `json:"accessControl,omitempty"`
 }
 
 func (c *ServerConfig) Complete() {
