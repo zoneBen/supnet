@@ -66,14 +66,37 @@ SupNet 在标准 Sigil Payload 上扩展了两个字段（也可放在 `metadata
 
 supnetc 启动时验签；失败（签名错误、过期、未生效、机器码不匹配、Key ID 不受信）将**拒绝启动**并输出原因。这是失败关闭（fail-closed）策略。
 
-## 4. 安全要求
+## 4. 服务端持久化（数据库）
+
+服务端将授权配置、许可证记录与访问控制配置持久化到 SQLite：
+
+| 表 | 说明 |
+|----|------|
+| `license_settings` | 单例配置：启用开关、是否强制、可信签发公钥 / Key ID、Core SM3、默认限额 |
+| `licenses` | 已签发许可证：ID、产品、模块、`max_clients`、`max_proxies`、生效/过期时间、机器码、状态 |
+| `access_control_settings` | 区域与 IP 段黑白名单配置（JSON） |
+
+首次启动会写入默认 `license_settings`，其中可信公钥/Key ID 与发布版 `sigil_core.wasm` 一致（Key ID `429ad1bcd6cfa1c3`）。
+
+相关接口（需 `licenses:view` / `licenses:manage` 权限）：
+
+- `GET/PUT /api/license/config` — 读取/保存授权配置
+- `GET/POST /api/licenses` — 许可证列表/新增
+- `GET/PUT/DELETE /api/licenses/{id}` — 许可证详情/修改/删除
+- `POST /api/licenses/import` — 提交 base64/hex 的 `.sigil`，服务端用可信公钥验签后入库
+
+登录时，服务端按 DB 中的许可证记录校验（存在性、状态、有效期），并以记录中的 `max_clients` 限制同一许可证的并发客户端数；客户端上报的 `max_clients` 不作为依据。`requireLicense` 为真时，未携带许可证的客户端将被拒绝。
+
+访问控制在「访问控制」页面保存时会同步写入 `access_control_settings`，重启后自动恢复。
+
+## 5. 安全要求
 
 - 签发私钥不得进入代码仓库或客户端安装包。
 - 生产环境固定 `coreSM3`，并使用自己的 `SIGIL_TRUSTED_PUBKEYS` 重建 Core。
 - `device.secret` 与 `sigil.state` 必须一起备份；丢失后配额状态不可恢复。
 - 使用率为按次/配额计费时，请通过 Go API 的 `Status` 定期推进状态。
 
-## 5. 当前限制
+## 6. 当前限制
 
 - `max_proxies` 在客户端启动时校验配置中的代理数量；运行时通过 `ProxyConfigSync` 动态追加的代理暂未计入。
 - Go 验签路径只校验签名、有效期与限额字段，不包含 Sigil Core 的配额状态机；需要配额计费时请使用 `useCore`。

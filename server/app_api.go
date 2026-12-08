@@ -3,10 +3,10 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
 	serverauth "supnet/server/auth"
-	"strconv"
 
 	"github.com/gorilla/mux"
 )

@@ -8,8 +8,8 @@ import (
 	"github.com/gorilla/mux"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
-	serverauth "supnet/server/auth"
 	"supnet/pkg/util/log"
+	serverauth "supnet/server/auth"
 )
 
 // ListPortBindings 获取端口绑定列表
@@ -61,12 +61,12 @@ func (svr *Service) ListPortBindings(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Response struct {
-		Code     int                    `json:"code"`
-		Msg      string                 `json:"msg"`
-		Data     []*models.PortBinding  `json:"data"`
-		Total    int64                  `json:"total"`
-		Page     int                    `json:"page"`
-		PageSize int                    `json:"pageSize"`
+		Code     int                   `json:"code"`
+		Msg      string                `json:"msg"`
+		Data     []*models.PortBinding `json:"data"`
+		Total    int64                 `json:"total"`
+		Page     int                   `json:"page"`
+		PageSize int                   `json:"pageSize"`
 	}
 
 	page := query.Page
@@ -125,9 +125,9 @@ func (svr *Service) CreatePortBinding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Response struct {
-		Code int                  `json:"code"`
-		Msg  string               `json:"msg"`
-		Data *models.PortBinding  `json:"data"`
+		Code int                 `json:"code"`
+		Msg  string              `json:"msg"`
+		Data *models.PortBinding `json:"data"`
 	}
 
 	resp := Response{
@@ -174,9 +174,9 @@ func (svr *Service) GetPortBinding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Response struct {
-		Code int                  `json:"code"`
-		Msg  string               `json:"msg"`
-		Data *models.PortBinding  `json:"data"`
+		Code int                 `json:"code"`
+		Msg  string              `json:"msg"`
+		Data *models.PortBinding `json:"data"`
 	}
 
 	resp := Response{
@@ -232,9 +232,9 @@ func (svr *Service) UpdatePortBinding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Response struct {
-		Code int                  `json:"code"`
-		Msg  string               `json:"msg"`
-		Data *models.PortBinding  `json:"data"`
+		Code int                 `json:"code"`
+		Msg  string              `json:"msg"`
+		Data *models.PortBinding `json:"data"`
 	}
 
 	resp := Response{
@@ -339,9 +339,9 @@ func (svr *Service) TogglePortBinding(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Response struct {
-		Code int                  `json:"code"`
-		Msg  string               `json:"msg"`
-		Data *models.PortBinding  `json:"data"`
+		Code int                 `json:"code"`
+		Msg  string              `json:"msg"`
+		Data *models.PortBinding `json:"data"`
 	}
 
 	resp := Response{

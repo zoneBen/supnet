@@ -9,8 +9,8 @@ import (
 	"github.com/gorilla/mux"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
-	serverauth "supnet/server/auth"
 	"supnet/pkg/util/log"
+	serverauth "supnet/server/auth"
 )
 
 // ListMachineAliases 获取机器码别名列表
@@ -53,9 +53,9 @@ func (svr *Service) ListMachineAliases(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Response struct {
-		Code  int                  `json:"code"`
-		Msg   string               `json:"msg"`
-		Data  []*models.MachineAlias `json:"data"`
+		Code int                    `json:"code"`
+		Msg  string                 `json:"msg"`
+		Data []*models.MachineAlias `json:"data"`
 	}
 
 	resp := Response{
@@ -108,8 +108,8 @@ func (svr *Service) CreateMachineAlias(w http.ResponseWriter, r *http.Request) {
 	go svr.refreshMachineAliasCache()
 
 	type Response struct {
-		Code int                `json:"code"`
-		Msg  string             `json:"msg"`
+		Code int                  `json:"code"`
+		Msg  string               `json:"msg"`
 		Data *models.MachineAlias `json:"data"`
 	}
 
@@ -171,8 +171,8 @@ func (svr *Service) UpdateMachineAlias(w http.ResponseWriter, r *http.Request) {
 	go svr.refreshMachineAliasCache()
 
 	type Response struct {
-		Code int                `json:"code"`
-		Msg  string             `json:"msg"`
+		Code int                  `json:"code"`
+		Msg  string               `json:"msg"`
 		Data *models.MachineAlias `json:"data"`
 	}
 

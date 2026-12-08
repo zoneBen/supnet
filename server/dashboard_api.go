@@ -110,6 +110,16 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/access/control", svr.UpdateAccessControl).Methods("PUT")
 	subRouter.HandleFunc("/access/lookup", svr.LookupIP).Methods("GET")
 
+	// 授权配置与许可证管理
+	subRouter.HandleFunc("/license/config", svr.GetLicenseConfig).Methods("GET")
+	subRouter.HandleFunc("/license/config", svr.UpdateLicenseConfig).Methods("PUT")
+	subRouter.HandleFunc("/licenses", svr.ListLicenses).Methods("GET")
+	subRouter.HandleFunc("/licenses", svr.CreateLicense).Methods("POST")
+	subRouter.HandleFunc("/licenses/import", svr.ImportLicense).Methods("POST")
+	subRouter.HandleFunc("/licenses/{id}", svr.GetLicense).Methods("GET")
+	subRouter.HandleFunc("/licenses/{id}", svr.UpdateLicense).Methods("PUT")
+	subRouter.HandleFunc("/licenses/{id}", svr.DeleteLicense).Methods("DELETE")
+
 	// metrics
 	if svr.cfg.EnablePrometheus {
 		subRouter.Handle("/metrics", promhttp.Handler())

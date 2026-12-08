@@ -123,6 +123,10 @@ type Service struct {
 
 	// 区域 / IP 段访问控制
 	accessCtrl *access.Controller
+	// 访问控制配置持久化
+	accessSettingService *services.AccessSettingService
+	// 授权配置与许可证记录
+	licenseService *services.LicenseService
 
 	// 数据库连接
 	db *gorm.DB
@@ -275,7 +279,19 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	// 初始化 JWT 密钥
 	serverauth.InitJWT(cfg.WebServer.Password)
 
-	accessCtrl, err := access.New(cfg.AccessControl)
+	accessSettingService := services.NewAccessSettingService(db)
+	licenseService := services.NewLicenseService(db)
+
+	// 访问控制配置优先使用数据库中的持久化值，首次启动时写入默认配置。
+	accessCfg := cfg.AccessControl
+	if saved, ok, loadErr := accessSettingService.Load(); loadErr != nil {
+		return nil, loadErr
+	} else if ok {
+		accessCfg = saved
+	} else if saveErr := accessSettingService.Save(accessCfg); saveErr != nil {
+		return nil, saveErr
+	}
+	accessCtrl, err := access.New(accessCfg)
 	if err != nil {
 		return nil, err
 	}
@@ -294,6 +310,8 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		authVerifier:                auth.NewAuthVerifier(cfg.Auth),
 		webServer:                   webServer,
 		accessCtrl:                  accessCtrl,
+		accessSettingService:        accessSettingService,
+		licenseService:              licenseService,
 		tlsConfig:                   tlsConfig,
 		cfg:                         cfg,
 		ctx:                         context.Background(),
@@ -524,6 +542,48 @@ func (svr *Service) idleReaperWorker(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// checkAndAcquireLicense validates the client license against the database and
+// reserves a slot when the license limits concurrent clients.
+func (svr *Service) checkAndAcquireLicense(loginMsg *msg.Login) (bool, error) {
+	if svr.licenseService == nil {
+		return false, nil
+	}
+	setting, err := svr.licenseService.GetSetting()
+	if err != nil {
+		return false, err
+	}
+	if setting == nil || !setting.Enabled {
+		return false, nil
+	}
+	if loginMsg.LicenseID == "" {
+		if setting.RequireLicense {
+			return false, fmt.Errorf("license is required")
+		}
+		return false, nil
+	}
+	lic, err := svr.licenseService.Get(loginMsg.LicenseID)
+	if err != nil {
+		return false, err
+	}
+	if lic == nil {
+		return false, fmt.Errorf("unknown license: %s", loginMsg.LicenseID)
+	}
+	if !lic.IsValid(time.Now().Unix()) {
+		return false, fmt.Errorf("license %s is invalid or expired", loginMsg.LicenseID)
+	}
+	maxClients := lic.MaxClients
+	if maxClients == 0 {
+		maxClients = setting.MaxClientsDefault
+	}
+	if maxClients > 0 {
+		if err := svr.acquireLicenseSlot(loginMsg.LicenseID, maxClients); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
+	return false, nil
 }
 
 // acquireLicenseSlot reserves one client slot for a license.
@@ -857,11 +917,12 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, inter
 	}
 
 	licensed := false
-	if !internal && loginMsg.LicenseID != "" && loginMsg.MaxClients > 0 {
-		if err := svr.acquireLicenseSlot(loginMsg.LicenseID, loginMsg.MaxClients); err != nil {
-			return err
+	if !internal {
+		acquired, licErr := svr.checkAndAcquireLicense(loginMsg)
+		if licErr != nil {
+			return licErr
 		}
-		licensed = true
+		licensed = acquired
 	}
 
 	// TODO(fatedier): use SessionContext

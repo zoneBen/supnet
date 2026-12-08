@@ -28,6 +28,9 @@ func InitDatabase(db *gorm.DB) error {
 		&models.ProjectDeviceApp{},
 		&models.MaintenanceRecord{},
 		&models.PortBinding{},
+		&models.LicenseSetting{},
+		&models.License{},
+		&models.AccessControlSetting{},
 	); err != nil {
 		return err
 	}
@@ -40,7 +43,35 @@ func InitDatabase(db *gorm.DB) error {
 		return err
 	}
 
+	if err := seedLicenseSetting(db); err != nil {
+		return err
+	}
+
 	return nil
+}
+
+// seedLicenseSetting creates the default licensing configuration. The
+// trusted public key is the one baked into the released sigil_core.wasm.
+func seedLicenseSetting(db *gorm.DB) error {
+	const releasePublicKey = "04039d0bd7f4de1d80042a14e4f77a358ad7123230263bc3422ddb57e31feda112a0fd9e61dfe044c20b36b497ebc084394631315bc46ef9871cc50647ec6c0472"
+	const releaseKeyID = "429ad1bcd6cfa1c3"
+	var count int64
+	if err := db.Model(&models.LicenseSetting{}).Where("key = ?", "default").Count(&count).Error; err != nil {
+		return err
+	}
+	if count > 0 {
+		return nil
+	}
+	now := time.Now().Unix()
+	return db.Create(&models.LicenseSetting{
+		Key:              "default",
+		Enabled:          true,
+		RequireLicense:   false,
+		TrustedPublicKey: releasePublicKey,
+		TrustedKeyID:     releaseKeyID,
+		CreatedAt:        now,
+		UpdatedAt:        now,
+	}).Error
 }
 
 // backfillMissingIDs 为历史数据中缺少主键 ID 的记录补全 UUID，并同步修复关联表中的外键引用。
@@ -191,6 +222,8 @@ func seedPermissions(db *gorm.DB) error {
 		{"access-control:manage", "管理访问控制", "operation", "access-control", "修改区域与 IP 段黑白名单"},
 		{"downloads:view", "查看下载任务", "menu", "downloads", "查看内置下载任务列表"},
 		{"downloads:manage", "发起下载", "operation", "downloads", "向客户端下发文件下载任务"},
+		{"licenses:view", "查看许可证", "menu", "licenses", "查看授权配置与许可证列表"},
+		{"licenses:manage", "管理许可证", "operation", "licenses", "修改授权配置、导入与删除许可证"},
 	}
 
 	for _, p := range permissions {
@@ -275,6 +308,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"port-bindings:view", "port-bindings:manage",
 			"access-control:view", "access-control:manage",
 			"downloads:view", "downloads:manage",
+			"licenses:view", "licenses:manage",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:manage", "projects:maintain",
 			"maintenance:view", "maintenance:manage",
@@ -287,6 +321,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"port-bindings:view", "port-bindings:manage",
 			"access-control:view", "access-control:manage",
 			"downloads:view", "downloads:manage",
+			"licenses:view", "licenses:manage",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:maintain",
 			"maintenance:view", "maintenance:manage",

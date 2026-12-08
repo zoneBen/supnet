@@ -58,6 +58,10 @@
           <component :is="DownloadOutlined" />
           <span>文件下载</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('licenses:view')" key="/licenses" path="/licenses">
+          <component :is="LockOutlined" />
+          <span>许可证</span>
+        </a-menu-item>
         <a-menu-item v-if="userStore.hasPermission('apps:view')" key="/apps" path="/apps">
           <component :is="AppstoreOutlined" />
           <span>应用管理</span>

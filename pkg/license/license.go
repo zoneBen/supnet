@@ -234,6 +234,13 @@ func (v *Verifier) Status(ctx context.Context) (*Info, *coreResponse, error) {
 	return info, resp, nil
 }
 
+// VerifyBytes validates a .sigil file against an issuer public key without the
+// Wasm core. It is used by the server when importing licenses.
+func VerifyBytes(licenseBytes []byte, issuerPublicKeyHex string) (*Info, error) {
+	v := &Verifier{cfg: Config{IssuerPublicKey: issuerPublicKeyHex}}
+	return v.verifyGo(licenseBytes)
+}
+
 // verifyGo validates a license with SM2/SM3 in Go, without the Wasm core.
 func (v *Verifier) verifyGo(licenseBytes []byte) (*Info, error) {
 	if len(licenseBytes) < 85 || string(licenseBytes[:6]) != licenseMagic {

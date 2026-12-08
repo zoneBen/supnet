@@ -18,9 +18,9 @@ func NewAppService(db *gorm.DB) *AppService {
 }
 
 type AppListResult struct {
-	Data  []*models.App
-	Total int64
-	Page  int
+	Data     []*models.App
+	Total    int64
+	Page     int
 	PageSize int
 }
 

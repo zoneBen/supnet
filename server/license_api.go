@@ -1,0 +1,264 @@
+// Copyright 2026 The supnet Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package server
+
+import (
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/gorilla/mux"
+
+	"supnet/pkg/license"
+	"supnet/pkg/models"
+	serverauth "supnet/server/auth"
+)
+
+func writeLicenseJSON(w http.ResponseWriter, code int, msg string, data interface{}) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"code": code,
+		"msg":  msg,
+		"data": data,
+	})
+}
+
+// GetLicenseConfig returns the persisted licensing configuration.
+// GET /api/license/config
+func (svr *Service) GetLicenseConfig(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
+		return
+	}
+	setting, err := svr.licenseService.GetSetting()
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", setting)
+}
+
+// UpdateLicenseConfig saves the licensing configuration.
+// PUT /api/license/config
+func (svr *Service) UpdateLicenseConfig(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
+		return
+	}
+	var setting models.LicenseSetting
+	if err := json.NewDecoder(r.Body).Decode(&setting); err != nil {
+		writeLicenseJSON(w, 400, "无效的请求参数", nil)
+		return
+	}
+	if err := svr.licenseService.SaveSetting(&setting); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	saved, err := svr.licenseService.GetSetting()
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", saved)
+}
+
+// ListLicenses returns all persisted license records.
+// GET /api/licenses
+func (svr *Service) ListLicenses(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
+		return
+	}
+	list, err := svr.licenseService.List()
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", list)
+}
+
+// GetLicense returns one license record.
+// GET /api/licenses/{id}
+func (svr *Service) GetLicense(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
+		return
+	}
+	id := mux.Vars(r)["id"]
+	l, err := svr.licenseService.Get(id)
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	if l == nil {
+		writeLicenseJSON(w, 404, "许可证未找到", nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", l)
+}
+
+// CreateLicense creates a license record.
+// POST /api/licenses
+func (svr *Service) CreateLicense(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
+		return
+	}
+	var l models.License
+	if err := json.NewDecoder(r.Body).Decode(&l); err != nil {
+		writeLicenseJSON(w, 400, "无效的请求参数", nil)
+		return
+	}
+	if strings.TrimSpace(l.ID) == "" {
+		writeLicenseJSON(w, 400, "许可证 ID 不能为空", nil)
+		return
+	}
+	svr.applyLicenseDefaults(&l)
+	if err := svr.licenseService.Upsert(&l); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", l)
+}
+
+// UpdateLicense updates a license record.
+// PUT /api/licenses/{id}
+func (svr *Service) UpdateLicense(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
+		return
+	}
+	id := mux.Vars(r)["id"]
+	var l models.License
+	if err := json.NewDecoder(r.Body).Decode(&l); err != nil {
+		writeLicenseJSON(w, 400, "无效的请求参数", nil)
+		return
+	}
+	l.ID = id
+	svr.applyLicenseDefaults(&l)
+	if err := svr.licenseService.Upsert(&l); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", l)
+}
+
+// DeleteLicense removes a license record.
+// DELETE /api/licenses/{id}
+func (svr *Service) DeleteLicense(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
+		return
+	}
+	id := mux.Vars(r)["id"]
+	if err := svr.licenseService.Delete(id); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", nil)
+}
+
+// ImportLicense verifies a signed .sigil file and stores its limits.
+// POST /api/licenses/import
+func (svr *Service) ImportLicense(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
+		return
+	}
+	var req struct {
+		License string `json:"license"` // base64 or hex
+		Comment string `json:"comment"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeLicenseJSON(w, 400, "无效的请求参数", nil)
+		return
+	}
+	raw, err := decodeLicenseInput(req.License)
+	if err != nil {
+		writeLicenseJSON(w, 400, err.Error(), nil)
+		return
+	}
+	setting, err := svr.licenseService.GetSetting()
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	if setting == nil || setting.TrustedPublicKey == "" {
+		writeLicenseJSON(w, 400, "尚未配置可信签发公钥", nil)
+		return
+	}
+	info, err := license.VerifyBytes(raw, setting.TrustedPublicKey)
+	if err != nil {
+		writeLicenseJSON(w, 400, "许可证验签失败: "+err.Error(), nil)
+		return
+	}
+	l := &models.License{
+		ID:         info.LicenseID,
+		Product:    info.Product,
+		Modules:    strings.Join(info.Modules, ","),
+		MaxClients: info.MaxClients,
+		MaxProxies: info.MaxProxies,
+		NotBefore:  info.NotBefore,
+		ExpiresAt:  info.ExpiresAt,
+		Status:     1,
+		Comment:    req.Comment,
+	}
+	svr.applyLicenseDefaults(l)
+	if err := svr.licenseService.Upsert(l); err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeLicenseJSON(w, 200, "", l)
+}
+
+func (svr *Service) applyLicenseDefaults(l *models.License) {
+	if l.Status == 0 {
+		l.Status = 1
+	}
+	if l.MaxClients == 0 || l.MaxProxies == 0 {
+		if setting, err := svr.licenseService.GetSetting(); err == nil && setting != nil {
+			if l.MaxClients == 0 {
+				l.MaxClients = setting.MaxClientsDefault
+			}
+			if l.MaxProxies == 0 {
+				l.MaxProxies = setting.MaxProxiesDefault
+			}
+		}
+	}
+	if l.CreatedAt == 0 {
+		l.CreatedAt = time.Now().Unix()
+	}
+}
+
+func decodeLicenseInput(s string) ([]byte, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return nil, errEmptyLicense
+	}
+	if b, err := base64.StdEncoding.DecodeString(s); err == nil {
+		return b, nil
+	}
+	if b, err := base64.RawStdEncoding.DecodeString(s); err == nil {
+		return b, nil
+	}
+	if b, err := hex.DecodeString(s); err == nil {
+		return b, nil
+	}
+	return nil, errBadLicenseEncoding
+}
+
+var (
+	errEmptyLicense       = &licenseInputError{"许可证内容为空"}
+	errBadLicenseEncoding = &licenseInputError{"许可证需为 base64 或 hex 编码"}
+)
+
+type licenseInputError struct{ msg string }
+
+func (e *licenseInputError) Error() string { return e.msg }

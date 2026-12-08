@@ -57,6 +57,12 @@ func (svr *Service) UpdateAccessControl(w http.ResponseWriter, r *http.Request) 
 		writeAccessJSON(w, 400, err.Error(), nil)
 		return
 	}
+	if svr.accessSettingService != nil {
+		if err := svr.accessSettingService.Save(cfg); err != nil {
+			writeAccessJSON(w, 500, "persist failed: "+err.Error(), nil)
+			return
+		}
+	}
 	writeAccessJSON(w, 200, "", cfg)
 }
 

@@ -10,8 +10,8 @@ import (
 	"gorm.io/gorm"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
-	serverauth "supnet/server/auth"
 	"supnet/pkg/util/log"
+	serverauth "supnet/server/auth"
 )
 
 // UserAPIService 用户管理 API 服务
@@ -75,11 +75,11 @@ func (s *UserAPIService) ListUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := map[string]interface{}{
-		"code":    200,
-		"msg":     "success",
-		"data":    users,
-		"total":   total,
-		"page":    page,
+		"code":     200,
+		"msg":      "success",
+		"data":     users,
+		"total":    total,
+		"page":     page,
 		"pageSize": pageSize,
 	}
 	json.NewEncoder(w).Encode(resp)
@@ -94,13 +94,13 @@ func (s *UserAPIService) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req struct {
-		LoginName  string   `json:"loginName"`
-		Password   string   `json:"password"`
-		RealName   string   `json:"realName"`
-		Phone      string   `json:"phone"`
-		ValidFrom  int64    `json:"validFrom"`
-		ValidTo    int64    `json:"validTo"`
-		RoleIDs    []string `json:"roleIds"`
+		LoginName string   `json:"loginName"`
+		Password  string   `json:"password"`
+		RealName  string   `json:"realName"`
+		Phone     string   `json:"phone"`
+		ValidFrom int64    `json:"validFrom"`
+		ValidTo   int64    `json:"validTo"`
+		RoleIDs   []string `json:"roleIds"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, `{"code":400,"msg":"参数错误"}`, http.StatusBadRequest)
@@ -400,10 +400,10 @@ func (s *UserAPIService) CreateRole(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req struct {
-		Code            string   `json:"code"`
-		Name            string   `json:"name"`
-		Description     string   `json:"description"`
-		PermissionIDs   []string `json:"permissionIds"`
+		Code          string   `json:"code"`
+		Name          string   `json:"name"`
+		Description   string   `json:"description"`
+		PermissionIDs []string `json:"permissionIds"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, `{"code":400,"msg":"参数错误"}`, http.StatusBadRequest)
@@ -584,10 +584,10 @@ func (s *UserAPIService) GetRolePermissions(w http.ResponseWriter, r *http.Reque
 	}
 
 	resp := map[string]interface{}{
-		"code":            200,
-		"msg":             "success",
-		"data":            permissions,
-		"permissionIds":   ids,
+		"code":          200,
+		"msg":           "success",
+		"data":          permissions,
+		"permissionIds": ids,
 	}
 	json.NewEncoder(w).Encode(resp)
 }

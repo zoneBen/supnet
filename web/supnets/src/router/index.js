@@ -109,6 +109,12 @@ const routes = [
         name: 'Downloads',
         component: () => import('@/pages/downloads/DownloadList.vue'),
         meta: { requiresAuth: true, permissions: ['downloads:view'] }
+      },
+      {
+        path: 'licenses',
+        name: 'Licenses',
+        component: () => import('@/pages/licenses/LicenseList.vue'),
+        meta: { requiresAuth: true, permissions: ['licenses:view'] }
       }
     ]
   },

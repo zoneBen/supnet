@@ -117,13 +117,13 @@ func (s *MaintenanceRecordService) CreateOrUpdateToday(projectID, projectName, m
 
 	// 创建新记录
 	record := &models.MaintenanceRecord{
-		ProjectID:       projectID,
-		ProjectName:     projectName,
-		MaintainerID:    maintainerID,
-		MaintainerName:  maintainerName,
-		Status:          0,
+		ProjectID:         projectID,
+		ProjectName:       projectName,
+		MaintainerID:      maintainerID,
+		MaintainerName:    maintainerName,
+		Status:            0,
 		ResolutionOpinion: 0,
-		MaintenanceDate: today,
+		MaintenanceDate:   today,
 	}
 
 	return s.Create(record)

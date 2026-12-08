@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	serverauth "supnet/server/auth"
 	"supnet/pkg/services"
+	serverauth "supnet/server/auth"
 
 	"github.com/gorilla/mux"
 )
@@ -183,6 +183,6 @@ func (s *PortRangeAPIService) Delete(w http.ResponseWriter, r *http.Request) {
 
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"code": 200,
-		"msg": "删除成功",
+		"msg":  "删除成功",
 	})
 }

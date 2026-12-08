@@ -10,10 +10,10 @@ import (
 )
 
 var (
-	ErrPortBindingNotFound       = errors.New("port binding not found")
-	ErrProxyNameAlreadyExists    = errors.New("proxy name already exists")
-	ErrRemotePortAlreadyUsed     = errors.New("remote port already used by another enabled binding")
-	ErrInvalidExpiredAt          = errors.New("invalid expired time")
+	ErrPortBindingNotFound    = errors.New("port binding not found")
+	ErrProxyNameAlreadyExists = errors.New("proxy name already exists")
+	ErrRemotePortAlreadyUsed  = errors.New("remote port already used by another enabled binding")
+	ErrInvalidExpiredAt       = errors.New("invalid expired time")
 )
 
 // PortBindingService 端口绑定服务

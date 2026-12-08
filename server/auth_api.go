@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
-	"supnet/server/auth"
 	httppkg "supnet/pkg/util/http"
+	"supnet/server/auth"
 )
 
 type AuthAPIService struct {
@@ -40,9 +40,9 @@ type loginUserInfo struct {
 }
 
 type loginResponse struct {
-	Token       string         `json:"token"`
-	User        loginUserInfo  `json:"user"`
-	Permissions []string       `json:"permissions"`
+	Token       string        `json:"token"`
+	User        loginUserInfo `json:"user"`
+	Permissions []string      `json:"permissions"`
 }
 
 func (s *AuthAPIService) Login(w http.ResponseWriter, r *http.Request) {

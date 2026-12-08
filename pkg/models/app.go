@@ -23,7 +23,7 @@ type AppPort struct {
 	Name        string `gorm:"not null" json:"name"`
 	Description string `gorm:"size:200" json:"description"`
 	ProxyType   string `gorm:"not null" json:"proxyType"` // tcp, udp, http, https, stcp, xtcp
-	Port        int    `gorm:"not null" json:"port"` // 本地端口
+	Port        int    `gorm:"not null" json:"port"`      // 本地端口
 	SortOrder   int    `gorm:"default:0" json:"sortOrder"`
 	CreatedAt   int64  `json:"createdAt"`
 	UpdatedAt   int64  `json:"updatedAt"`
