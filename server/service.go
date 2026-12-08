@@ -172,6 +172,10 @@ type Service struct {
 	// Shell 会话管理
 	shellSessions sync.Map // key: clientID+sessionID, value: *ShellSession
 
+	// 下载任务管理
+	downloadMu    sync.Mutex
+	downloadTasks map[string]*DownloadTask
+
 	// 机器别名缓存，避免频繁查询数据库
 	machineAliasCache      map[string]string // machineCode -> alias
 	machineAliasCacheMutex sync.RWMutex
@@ -303,6 +307,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		portBindingService:          portBindingService,
 		authAPIService:              authAPIService,
 		machineAliasCache:           make(map[string]string),
+		downloadTasks:               make(map[string]*DownloadTask),
 	}
 
 	// 初始化机器别名缓存

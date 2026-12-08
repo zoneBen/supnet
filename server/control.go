@@ -117,31 +117,31 @@ func (cm *ControlManager) Close() error {
 }
 
 type Control struct {
-	rc               *controller.ResourceController
-	pxyManager       *proxy.Manager
-	pluginManager    *plugin.Manager
-	authVerifier     auth.Verifier
-	msgTransporter   transport.MessageTransporter
-	msgDispatcher    *msg.Dispatcher
-	loginMsg         *msg.Login
-	conn             net.Conn
-	workConnCh       chan net.Conn
-	proxies          map[string]proxy.Proxy
-	poolCount        int
-	portsUsedNum     int
-	lastPing         atomic.Value
-	lastActive       atomic.Value
-	connectTime      time.Time
-	runID            string
-	mu               sync.RWMutex
-	serverCfg        *v1.ServerConfig
-	xl               *xlog.Logger
-	ctx              context.Context
-	doneCh           chan struct{}
+	rc             *controller.ResourceController
+	pxyManager     *proxy.Manager
+	pluginManager  *plugin.Manager
+	authVerifier   auth.Verifier
+	msgTransporter transport.MessageTransporter
+	msgDispatcher  *msg.Dispatcher
+	loginMsg       *msg.Login
+	conn           net.Conn
+	workConnCh     chan net.Conn
+	proxies        map[string]proxy.Proxy
+	poolCount      int
+	portsUsedNum   int
+	lastPing       atomic.Value
+	lastActive     atomic.Value
+	connectTime    time.Time
+	runID          string
+	mu             sync.RWMutex
+	serverCfg      *v1.ServerConfig
+	xl             *xlog.Logger
+	ctx            context.Context
+	doneCh         chan struct{}
 	// Shell会话管理
-	shellSessions    sync.Map  // key: sessionID, value: chan struct{} (用于取消会话)
+	shellSessions sync.Map // key: sessionID, value: chan struct{} (用于取消会话)
 	// Service 引用，用于访问全局状态
-	service          *Service
+	service *Service
 }
 
 // TODO(fatedier): Referencing the implementation of supnetc, encapsulate the input parameters as SessionContext.
@@ -373,6 +373,7 @@ func (ctl *Control) registerMsgHandlers() {
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellClose{}, ctl.handleShellClose)
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellInput{}, ctl.handleShellInput)
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellResize{}, ctl.handleShellResize)
+	ctl.msgDispatcher.RegisterHandler(&msg.DownloadResp{}, msg.AsyncHandler(ctl.handleDownloadResp))
 }
 
 func (ctl *Control) handleNewProxy(m msg.Message) {
@@ -676,10 +677,10 @@ func (ctl *Control) autoDeployPortBindings() {
 	var proxies []msg.NewProxy
 	for _, binding := range bindings {
 		newProxy := msg.NewProxy{
-			ProxyName: binding.ProxyName,
-			ProxyType: binding.ProxyType,
-			LocalIP:   binding.LocalIP,
-			LocalPort: binding.LocalPort,
+			ProxyName:  binding.ProxyName,
+			ProxyType:  binding.ProxyType,
+			LocalIP:    binding.LocalIP,
+			LocalPort:  binding.LocalPort,
 			RemotePort: binding.RemotePort,
 		}
 

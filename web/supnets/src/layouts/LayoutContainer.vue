@@ -54,6 +54,10 @@
           <component :is="SafetyCertificateOutlined" />
           <span>访问控制</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('downloads:view')" key="/downloads" path="/downloads">
+          <component :is="DownloadOutlined" />
+          <span>文件下载</span>
+        </a-menu-item>
         <a-menu-item v-if="userStore.hasPermission('apps:view')" key="/apps" path="/apps">
           <component :is="AppstoreOutlined" />
           <span>应用管理</span>
@@ -209,6 +213,7 @@ import {
   TagsOutlined,
   ApartmentOutlined,
   LinkOutlined,
+  DownloadOutlined,
   AppstoreOutlined,
   ProjectOutlined,
   FileTextOutlined,

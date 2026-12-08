@@ -103,6 +103,12 @@ const routes = [
         name: 'AccessControl',
         component: () => import('@/pages/access-control/AccessControl.vue'),
         meta: { requiresAuth: true, permissions: ['access-control:view'] }
+      },
+      {
+        path: 'downloads',
+        name: 'Downloads',
+        component: () => import('@/pages/downloads/DownloadList.vue'),
+        meta: { requiresAuth: true, permissions: ['downloads:view'] }
       }
     ]
   },

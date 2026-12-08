@@ -139,6 +139,11 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/clients/{id}/shell/input", svr.SendShellInput).Methods("POST")
 	subRouter.HandleFunc("/clients/{id}/shell/resize", svr.ResizeShell).Methods("POST")
 
+	// 内置下载引擎接口
+	subRouter.HandleFunc("/downloads", svr.ListDownloads).Methods("GET")
+	subRouter.HandleFunc("/downloads/{taskId}", svr.GetDownload).Methods("GET")
+	subRouter.HandleFunc("/clients/{id}/download", svr.StartDownload).Methods("POST")
+
 	// 静态文件和视图（不需要鉴权，登录页也在这里加载）
 	helper.Router.Handle("/favicon.ico", http.FileServer(helper.AssetsFS))
 

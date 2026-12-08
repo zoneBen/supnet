@@ -31,25 +31,26 @@ import (
 	"golang.org/x/text/encoding/simplifiedchinese"
 	"golang.org/x/text/transform"
 
+	"supnet/client/download"
 	"supnet/client/proxy"
 	"supnet/client/visitor"
 	"supnet/pkg/auth"
-	"supnet/pkg/util/machine"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"
 	"supnet/pkg/transport"
+	"supnet/pkg/util/machine"
 	netpkg "supnet/pkg/util/net"
 	"supnet/pkg/util/wait"
 	"supnet/pkg/util/xlog"
 )
 
 type SessionContext struct {
-	Common         *v1.ClientCommonConfig
-	RunID          string
-	Conn           net.Conn
-	ConnEncrypted  bool
-	AuthSetter     auth.Setter
-	Connector      Connector
+	Common        *v1.ClientCommonConfig
+	RunID         string
+	Conn          net.Conn
+	ConnEncrypted bool
+	AuthSetter    auth.Setter
+	Connector     Connector
 }
 
 type ShellSession struct {
@@ -66,16 +67,16 @@ type ShellSession struct {
 }
 
 type Control struct {
-	ctx             context.Context
-	xl              *xlog.Logger
-	sessionCtx      *SessionContext
-	pm              *proxy.Manager
-	vm              *visitor.Manager
-	doneCh          chan struct{}
-	lastPong        atomic.Value
-	msgTransporter  transport.MessageTransporter
-	msgDispatcher   *msg.Dispatcher
-	shellSessions   sync.Map // map[string]*ShellSession
+	ctx            context.Context
+	xl             *xlog.Logger
+	sessionCtx     *SessionContext
+	pm             *proxy.Manager
+	vm             *visitor.Manager
+	doneCh         chan struct{}
+	lastPong       atomic.Value
+	msgTransporter transport.MessageTransporter
+	msgDispatcher  *msg.Dispatcher
+	shellSessions  sync.Map // map[string]*ShellSession
 }
 
 func NewControl(ctx context.Context, sessionCtx *SessionContext) (*Control, error) {
@@ -602,6 +603,71 @@ func (ctl *Control) registerMsgHandlers() {
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellExecReq{}, msg.AsyncHandler(ctl.handleShellExecReq))
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellInput{}, msg.AsyncHandler(ctl.handleShellInput))
 	ctl.msgDispatcher.RegisterHandler(&msg.ShellResize{}, msg.AsyncHandler(ctl.handleShellResize))
+	ctl.msgDispatcher.RegisterHandler(&msg.DownloadReq{}, msg.AsyncHandler(ctl.handleDownloadReq))
+}
+
+// handleDownloadReq performs a server-issued file download and reports progress.
+func (ctl *Control) handleDownloadReq(m msg.Message) {
+	in := m.(*msg.DownloadReq)
+	xl := ctl.xl
+	taskID := in.TaskID
+	if taskID == "" {
+		taskID = fmt.Sprintf("%s_%d", ctl.sessionCtx.RunID, time.Now().UnixNano())
+	}
+	xl.Infof("收到下载请求: taskID=%s url=%s path=%s", taskID, in.URL, in.SavePath)
+
+	timeout := time.Duration(in.Timeout) * time.Second
+	if timeout <= 0 {
+		timeout = 10 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(ctl.ctx, timeout)
+	defer cancel()
+
+	send := func(resp *msg.DownloadResp) {
+		resp.TaskID = taskID
+		if err := ctl.msgDispatcher.Send(resp); err != nil {
+			xl.Warnf("发送下载状态失败: %v", err)
+		}
+	}
+
+	send(&msg.DownloadResp{Status: "running"})
+	lastSent := time.Now()
+	res, err := download.Run(ctx, download.Options{
+		URL:      in.URL,
+		SavePath: in.SavePath,
+		SHA256:   in.SHA256,
+		Progress: func(received, total int64) {
+			now := time.Now()
+			if now.Sub(lastSent) < 500*time.Millisecond && (total <= 0 || received < total) {
+				return
+			}
+			lastSent = now
+			progress := 0
+			if total > 0 {
+				progress = int(received * 100 / total)
+			}
+			send(&msg.DownloadResp{
+				Status:   "running",
+				Progress: progress,
+				Received: received,
+				Total:    total,
+			})
+		},
+	})
+	if err != nil {
+		xl.Warnf("下载失败: taskID=%s err=%v", taskID, err)
+		send(&msg.DownloadResp{Status: "failed", Error: err.Error()})
+		return
+	}
+	xl.Infof("下载完成: taskID=%s size=%d", taskID, res.Size)
+	send(&msg.DownloadResp{
+		Status:   "success",
+		Progress: 100,
+		Received: res.Size,
+		Total:    res.Size,
+		Path:     in.SavePath,
+		SHA256:   res.SHA256,
+	})
 }
 
 func (ctl *Control) heartbeatWorker() {

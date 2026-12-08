@@ -47,6 +47,8 @@ const (
 	TypeShellClose         = 'e'
 	TypeShellInput         = 'f'
 	TypeShellResize        = 'g'
+	TypeDownloadReq        = 'j'
+	TypeDownloadResp       = 'k'
 )
 
 var msgTypeMap = map[byte]interface{}{
@@ -76,6 +78,8 @@ var msgTypeMap = map[byte]interface{}{
 	TypeShellClose:         ShellClose{},
 	TypeShellInput:         ShellInput{},
 	TypeShellResize:        ShellResize{},
+	TypeDownloadReq:        DownloadReq{},
+	TypeDownloadResp:       DownloadResp{},
 }
 
 var TypeNameNatHoleResp = reflect.TypeOf(&NatHoleResp{}).Elem().Name()
@@ -329,4 +333,26 @@ type NatHoleSid struct {
 type NatHoleReport struct {
 	Sid     string `json:"sid,omitempty"`
 	Success bool   `json:"success,omitempty"`
+}
+
+// DownloadReq asks a client to download a file from a URL to a local path.
+type DownloadReq struct {
+	RunID    string `json:"run_id,omitempty"`
+	TaskID   string `json:"task_id,omitempty"`
+	URL      string `json:"url,omitempty"`
+	SavePath string `json:"save_path,omitempty"`
+	SHA256   string `json:"sha256,omitempty"`
+	Timeout  int    `json:"timeout,omitempty"` // seconds
+}
+
+// DownloadResp reports download progress and the final result.
+type DownloadResp struct {
+	TaskID   string `json:"task_id,omitempty"`
+	Status   string `json:"status,omitempty"` // running | success | failed
+	Progress int    `json:"progress,omitempty"`
+	Received int64  `json:"received,omitempty"`
+	Total    int64  `json:"total,omitempty"`
+	Path     string `json:"path,omitempty"`
+	SHA256   string `json:"sha256,omitempty"`
+	Error    string `json:"error,omitempty"`
 }
