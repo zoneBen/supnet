@@ -70,6 +70,69 @@ func TestIssueVerifyAndStatus(t *testing.T) {
 	}
 }
 
+// TestWasmWithReleaseKey verifies a license through the embedded Sigil Core.
+// It requires the issuer key trusted by the released core, supplied via
+// environment variables and never committed to the repository:
+//
+//	SIGIL_TEST_KEY=<private key hex> SIGIL_TEST_PUB=<public key hex> \
+//	SIGIL_TEST_ID=<key id hex> go test ./pkg/license/
+func TestWasmWithReleaseKey(t *testing.T) {
+	key := os.Getenv("SIGIL_TEST_KEY")
+	if key == "" {
+		t.Skip("SIGIL_TEST_KEY not set; skipping wasm verification")
+	}
+	if wantPub := os.Getenv("SIGIL_TEST_PUB"); wantPub != "" {
+		pub, err := PublicKeyHex(key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if pub != wantPub {
+			t.Fatalf("public key mismatch")
+		}
+	}
+	if wantID := os.Getenv("SIGIL_TEST_ID"); wantID != "" {
+		id, err := KeyID(key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if id != wantID {
+			t.Fatalf("key id mismatch: got %s", id)
+		}
+	}
+
+	payload := []byte(`{"fmt":1,"license_id":"WASM-2026-0001","product":"supnet","issued_at":0,"not_before":0,"modules":["supnet"],"machine":{"mode":"none"},"metadata":{"supnet":{"max_clients":2,"max_proxies":4}}}`)
+	lic, err := Issue(payload, key)
+	if err != nil {
+		t.Fatalf("issue: %v", err)
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "wasm.sigil")
+	if err := os.WriteFile(path, lic, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx := context.Background()
+	v, err := New(ctx, Config{LicenseFile: path, UseCore: true})
+	if err != nil {
+		t.Fatalf("new verifier: %v", err)
+	}
+	defer v.Close(ctx)
+
+	info, _, err := v.Verify(ctx)
+	if err != nil {
+		t.Fatalf("wasm verify: %v", err)
+	}
+	if info.MaxClients != 2 || info.MaxProxies != 4 {
+		t.Fatalf("limits: clients=%d proxies=%d", info.MaxClients, info.MaxProxies)
+	}
+	if _, _, err := v.Status(ctx); err != nil {
+		t.Fatalf("wasm status: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "sigil.state")); err != nil {
+		t.Fatalf("state file not written: %v", err)
+	}
+}
+
 func TestTamperedLicenseRejected(t *testing.T) {
 	payload := []byte(`{"fmt":1,"license_id":"TEST-2026-0002","product":"supnet","modules":["supnet"],"not_before":0,"machine":{"mode":"none"}}`)
 	lic, err := Issue(payload, devKey)
