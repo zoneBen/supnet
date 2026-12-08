@@ -22,6 +22,7 @@ import (
 	"reflect"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/time/rate"
@@ -61,6 +62,9 @@ type Proxy interface {
 	GetLocalIP() string
 	GetLocalPort() int
 	GetRemotePort() int
+	// IsIdle reports whether the proxy has had no active user connection for
+	// longer than timeout. A non-positive timeout always returns false.
+	IsIdle(timeout time.Duration) bool
 }
 
 type BaseProxy struct {
@@ -81,6 +85,48 @@ type BaseProxy struct {
 	mu            sync.RWMutex
 	xl            *xlog.Logger
 	ctx           context.Context
+	// idle tracking
+	activeConns    int64
+	lastActiveNano int64
+}
+
+func (pxy *BaseProxy) markActive() {
+	atomic.AddInt64(&pxy.activeConns, 1)
+	atomic.StoreInt64(&pxy.lastActiveNano, time.Now().UnixNano())
+}
+
+func (pxy *BaseProxy) markInactive() {
+	if atomic.AddInt64(&pxy.activeConns, -1) < 0 {
+		atomic.StoreInt64(&pxy.activeConns, 0)
+	}
+	atomic.StoreInt64(&pxy.lastActiveNano, time.Now().UnixNano())
+}
+
+// IsIdle reports whether no user connection has been active for timeout.
+func (pxy *BaseProxy) IsIdle(timeout time.Duration) bool {
+	if timeout <= 0 {
+		return false
+	}
+	if atomic.LoadInt64(&pxy.activeConns) > 0 {
+		return false
+	}
+	last := atomic.LoadInt64(&pxy.lastActiveNano)
+	if last == 0 {
+		return false
+	}
+	return time.Since(time.Unix(0, last)) > timeout
+}
+
+// trackedConn decrements the proxy's active connection counter on Close.
+type trackedConn struct {
+	net.Conn
+	pxy  *BaseProxy
+	once sync.Once
+}
+
+func (c *trackedConn) Close() error {
+	c.once.Do(c.pxy.markInactive)
+	return c.Conn.Close()
 }
 
 func (pxy *BaseProxy) GetRemotePort() int {
@@ -184,7 +230,8 @@ func (pxy *BaseProxy) GetWorkConnFromPool(src, dst net.Addr) (workConn net.Conn,
 		xl.Errorf("try to get work connection failed in the end")
 		return
 	}
-	return
+	pxy.markActive()
+	return &trackedConn{Conn: workConn, pxy: pxy}, nil
 }
 
 // startCommonTCPListenersHandler start a goroutine handler for each listener.
@@ -325,6 +372,8 @@ func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
 		LocalIP:       options.LocalIP,
 		LocalPort:     options.LocalPort,
 		RemotePort:    options.RemotePort,
+
+		lastActiveNano: time.Now().UnixNano(),
 	}
 
 	factory := proxyFactoryRegistry[reflect.TypeOf(configurer)]
@@ -351,9 +400,13 @@ func NewManager() *Manager {
 	}
 }
 func (pm *Manager) GetPxys() map[string]Proxy {
-	pm.mu.Lock()
-	defer pm.mu.Unlock()
-	return pm.pxys
+	pm.mu.RLock()
+	defer pm.mu.RUnlock()
+	out := make(map[string]Proxy, len(pm.pxys))
+	for k, v := range pm.pxys {
+		out[k] = v
+	}
+	return out
 }
 func (pm *Manager) Add(name string, pxy Proxy) error {
 	pm.mu.Lock()

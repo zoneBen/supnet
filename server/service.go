@@ -470,6 +470,42 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	return svr, nil
 }
 
+// idleReaperWorker periodically reclaims the ports of proxies that have had no
+// user connection for longer than ProxyIdleTimeout.
+func (svr *Service) idleReaperWorker(ctx context.Context) {
+	timeout := time.Duration(svr.cfg.ProxyIdleTimeout) * time.Second
+	if timeout <= 0 {
+		return
+	}
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			for name, pxy := range svr.pxyManager.GetPxys() {
+				if pxy.GetUsedPortsNum() <= 0 || !pxy.IsIdle(timeout) {
+					continue
+				}
+				var runID string
+				if lm := pxy.GetLoginMsg(); lm != nil {
+					runID = lm.RunID
+				}
+				ctl, ok := svr.ctlManager.GetByID(runID)
+				if !ok {
+					continue
+				}
+				if err := ctl.CloseProxy(&msg.CloseProxy{ProxyName: name}); err != nil {
+					log.Warnf("reclaim idle proxy [%s] failed: %v", name, err)
+					continue
+				}
+				log.Infof("reclaimed idle proxy [%s] after %s without user connections", name, timeout)
+			}
+		}
+	}
+}
+
 // BroadcastProxyConfig sends proxy config to all connected clients
 func (svr *Service) BroadcastProxyConfig(syncMsg *msg.ProxyConfigSync) {
 	ctls := svr.ctlManager.GetAllControls()
@@ -497,6 +533,8 @@ func (svr *Service) Run(ctx context.Context) {
 			}
 		}()
 	}
+
+	go svr.idleReaperWorker(ctx)
 
 	go svr.HandleListener(svr.sshTunnelListener, true)
 

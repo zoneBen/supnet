@@ -84,6 +84,10 @@ type ServerConfig struct {
 	// MaxPortsPerClient specifies the maximum number of ports a single client
 	// may proxy to. If this value is 0, no limit will be applied.
 	MaxPortsPerClient int64 `json:"maxPortsPerClient,omitempty"`
+	// ProxyIdleTimeout specifies how long (in seconds) a temporary port proxy
+	// may stay without any user connection before its port is reclaimed.
+	// Default is 300 seconds. Set 0 to disable reclamation.
+	ProxyIdleTimeout int64 `json:"proxyIdleTimeout,omitempty"`
 	// UserConnTimeout specifies the maximum time to wait for a work
 	// connection. By default, this value is 10.
 	UserConnTimeout int64 `json:"userConnTimeout,omitempty"`
@@ -118,6 +122,9 @@ func (c *ServerConfig) Complete() {
 	c.VhostHTTPTimeout = util.EmptyOr(c.VhostHTTPTimeout, 60)
 	c.DetailedErrorsToClient = util.EmptyOr(c.DetailedErrorsToClient, lo.ToPtr(true))
 	c.UserConnTimeout = util.EmptyOr(c.UserConnTimeout, 10)
+	if c.ProxyIdleTimeout == 0 {
+		c.ProxyIdleTimeout = 300
+	}
 	c.UDPPacketSize = util.EmptyOr(c.UDPPacketSize, 1500)
 	c.NatHoleAnalysisDataReserveHours = util.EmptyOr(c.NatHoleAnalysisDataReserveHours, 7*24)
 }
