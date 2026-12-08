@@ -1,0 +1,26 @@
+{
+  "fmt": 1,
+  "license_id": "SUPNET-2026-0001",
+  "product": "supnet",
+  "issued_at": 1765200000,
+  "not_before": 1765200000,
+  "expires_at": 1893456000,
+  "modules": ["supnet"],
+  "machine": {
+    "mode": "none"
+  },
+  "max_clients": 10,
+  "max_proxies": 20,
+  "limits": {
+    "max_resets": 3,
+    "max_clock_skew_secs": 300
+  },
+  "metadata": {
+    "customer": "示例客户",
+    "note": "请使用自己的签发密钥重新签发",
+    "supnet": {
+      "max_clients": 10,
+      "max_proxies": 20
+    }
+  }
+}
