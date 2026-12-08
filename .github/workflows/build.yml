@@ -80,26 +80,34 @@ jobs:
             -o "dist/supnetc${EXT}" ./cmd/supnetc
 
       - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          NAME="supnet_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.suffix }}"
+          NAME="supnet_${VERSION}_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.suffix }}"
           DIR="pkg/${NAME}"
           mkdir -p "$DIR"
           cp dist/* "$DIR"/
           cp -f supnets.toml supnetc.toml LICENSE README.md "$DIR"/ 2>/dev/null || true
+          chmod 0755 "$DIR"/supnets* 2>/dev/null || true
           if [ "${{ matrix.goos }}" = "windows" ]; then
-            ( cd pkg && zip -r "../dist/${NAME}.zip" "$NAME" >/dev/null )
+            ( cd pkg && zip -X -r "../dist/${NAME}.zip" "$NAME" >/dev/null )
+            ARCHIVE="${NAME}.zip"
           else
-            tar -czf "dist/${NAME}.tar.gz" -C pkg "$NAME"
+            tar --sort=name --owner=0 --group=0 --numeric-owner \
+              --mtime='UTC 2020-01-01' -czf "dist/${NAME}.tar.gz" -C pkg "$NAME"
+            ARCHIVE="${NAME}.tar.gz"
           fi
+          ( cd dist && sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256" )
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: supnet_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.suffix }}
+          name: supnet_${{ steps.version.outputs.version }}_${{ matrix.goos }}_${{ matrix.goarch }}${{ matrix.suffix }}
           path: |
             dist/*.tar.gz
             dist/*.zip
+            dist/*.sha256
           if-no-files-found: error
 
   release:
@@ -114,6 +122,12 @@ jobs:
           path: dist
           merge-multiple: true
 
+      - name: Generate checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum *.tar.gz *.zip > SHA256SUMS
+
       - name: Create / update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -123,4 +137,4 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           gh release view "$TAG" >/dev/null 2>&1 || \
             gh release create "$TAG" --title "$TAG" --generate-notes
-          gh release upload "$TAG" dist/*.tar.gz dist/*.zip --clobber
+          gh release upload "$TAG" dist/*.tar.gz dist/*.zip dist/SHA256SUMS --clobber
