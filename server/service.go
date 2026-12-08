@@ -176,6 +176,10 @@ type Service struct {
 	downloadMu    sync.Mutex
 	downloadTasks map[string]*DownloadTask
 
+	// 许可证接入客户端计数
+	licenseMu      sync.Mutex
+	licenseClients map[string]int
+
 	// 机器别名缓存，避免频繁查询数据库
 	machineAliasCache      map[string]string // machineCode -> alias
 	machineAliasCacheMutex sync.RWMutex
@@ -308,6 +312,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		authAPIService:              authAPIService,
 		machineAliasCache:           make(map[string]string),
 		downloadTasks:               make(map[string]*DownloadTask),
+		licenseClients:              make(map[string]int),
 	}
 
 	// 初始化机器别名缓存
@@ -518,6 +523,31 @@ func (svr *Service) idleReaperWorker(ctx context.Context) {
 				log.Infof("reclaimed idle proxy [%s] after %s without user connections", name, timeout)
 			}
 		}
+	}
+}
+
+// acquireLicenseSlot reserves one client slot for a license.
+func (svr *Service) acquireLicenseSlot(licenseID string, max int) error {
+	svr.licenseMu.Lock()
+	defer svr.licenseMu.Unlock()
+	if svr.licenseClients[licenseID] >= max {
+		return fmt.Errorf("license %s has reached its client limit (%d)", licenseID, max)
+	}
+	svr.licenseClients[licenseID]++
+	return nil
+}
+
+// releaseLicenseSlot frees a client slot for a license.
+func (svr *Service) releaseLicenseSlot(licenseID string) {
+	if licenseID == "" {
+		return
+	}
+	svr.licenseMu.Lock()
+	defer svr.licenseMu.Unlock()
+	if n := svr.licenseClients[licenseID]; n <= 1 {
+		delete(svr.licenseClients, licenseID)
+	} else {
+		svr.licenseClients[licenseID] = n - 1
 	}
 }
 
@@ -826,9 +856,20 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, inter
 		return err
 	}
 
+	licensed := false
+	if !internal && loginMsg.LicenseID != "" && loginMsg.MaxClients > 0 {
+		if err := svr.acquireLicenseSlot(loginMsg.LicenseID, loginMsg.MaxClients); err != nil {
+			return err
+		}
+		licensed = true
+	}
+
 	// TODO(fatedier): use SessionContext
 	ctl, err := NewControl(ctx, svr.rc, svr.pxyManager, svr.pluginManager, authVerifier, ctlConn, !internal, loginMsg, svr.cfg, svr)
 	if err != nil {
+		if licensed {
+			svr.releaseLicenseSlot(loginMsg.LicenseID)
+		}
 		xl.Warnf("create new controller error: %v", err)
 		// don't return detailed errors to client
 		return fmt.Errorf("unexpected error when creating new controller")

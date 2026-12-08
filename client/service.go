@@ -29,11 +29,12 @@ import (
 
 	"supnet/client/proxy"
 	"supnet/pkg/auth"
-	"supnet/pkg/util/machine"
 	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/license"
 	"supnet/pkg/msg"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
+	"supnet/pkg/util/machine"
 	netpkg "supnet/pkg/util/net"
 	"supnet/pkg/util/version"
 	"supnet/pkg/util/wait"
@@ -129,6 +130,9 @@ type Service struct {
 
 	connectorCreator func(context.Context, *v1.ClientCommonConfig) Connector
 	handleWorkConnCb func(*v1.ProxyBaseConfig, net.Conn, *msg.StartWorkConn) bool
+
+	// licenseInfo is populated when license verification is enabled.
+	licenseInfo *license.Info
 }
 
 func NewService(options ServiceOptions) (*Service, error) {
@@ -156,6 +160,34 @@ func NewService(options ServiceOptions) (*Service, error) {
 	}
 	if webServer != nil {
 		webServer.RouteRegister(s.registerRouteHandlers)
+	}
+
+	if options.Common != nil && lo.FromPtr(options.Common.License.Enable) {
+		lc := options.Common.License
+		ctx := context.Background()
+		verifier, err := license.New(ctx, license.Config{
+			LicenseFile:     lc.File,
+			IssuerPublicKey: lc.IssuerPublicKey,
+			StateFile:       lc.StateFile,
+			AnchorFile:      lc.AnchorFile,
+			SecretFile:      lc.SecretFile,
+			UseCore:         lc.UseCore,
+			CoreFile:        lc.CoreFile,
+			CoreSM3:         lc.CoreSM3,
+			MachineID:       lc.MachineID,
+		})
+		if err != nil {
+			return nil, err
+		}
+		info, _, verifyErr := verifier.Verify(ctx)
+		verifier.Close(ctx)
+		if verifyErr != nil {
+			return nil, fmt.Errorf("license verification failed: %w", verifyErr)
+		}
+		s.licenseInfo = info
+		if info.MaxProxies > 0 && len(options.ProxyCfgs) > info.MaxProxies {
+			return nil, fmt.Errorf("license allows at most %d proxies, but %d are configured", info.MaxProxies, len(options.ProxyCfgs))
+		}
 	}
 	return s, nil
 }
@@ -245,19 +277,23 @@ func (svr *Service) login() (conn net.Conn, connector Connector, err error) {
 		return
 	}
 	loginMsg := &msg.Login{
-		Arch:         runtime.GOARCH,
-		Os:           runtime.GOOS,
-		PoolCount:    svr.common.Transport.PoolCount,
-		User:         svr.common.User,
-		Version:      version.Full(),
-		Timestamp:    time.Now().Unix(),
-		RunID:        svr.runID,
-		Metas:        svr.common.Metadatas,
-		MachineCode:  machine.GenerateMachineCode(),
-		NetworkInfo:  machine.GetNetworkInfo(),
+		Arch:        runtime.GOARCH,
+		Os:          runtime.GOOS,
+		PoolCount:   svr.common.Transport.PoolCount,
+		User:        svr.common.User,
+		Version:     version.Full(),
+		Timestamp:   time.Now().Unix(),
+		RunID:       svr.runID,
+		Metas:       svr.common.Metadatas,
+		MachineCode: machine.GenerateMachineCode(),
+		NetworkInfo: machine.GetNetworkInfo(),
 	}
 	if svr.clientSpec != nil {
 		loginMsg.ClientSpec = *svr.clientSpec
+	}
+	if svr.licenseInfo != nil {
+		loginMsg.LicenseID = svr.licenseInfo.LicenseID
+		loginMsg.MaxClients = svr.licenseInfo.MaxClients
 	}
 
 	// Add auth

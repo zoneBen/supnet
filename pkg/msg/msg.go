@@ -111,6 +111,8 @@ type Login struct {
 	PoolCount    int               `json:"pool_count,omitempty"`
 	MachineCode  string            `json:"machineCode,omitempty"`
 	NetworkInfo  *NetworkInfo      `json:"networkInfo,omitempty"`
+	LicenseID    string            `json:"license_id,omitempty"`
+	MaxClients   int               `json:"max_clients,omitempty"`
 }
 
 type NetworkInterface struct {

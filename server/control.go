@@ -356,6 +356,9 @@ func (ctl *Control) worker() {
 	}
 
 	metrics.Server.CloseClient()
+	if ctl.service != nil && ctl.loginMsg != nil {
+		ctl.service.releaseLicenseSlot(ctl.loginMsg.LicenseID)
+	}
 	xl.Infof("client exit success")
 	// TODO 退出处理
 	close(ctl.doneCh)

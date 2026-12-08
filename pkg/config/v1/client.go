@@ -61,6 +61,7 @@ type ClientCommonConfig struct {
 	Log       LogConfig             `json:"log,omitempty"`
 	WebServer WebServerConfig       `json:"webServer,omitempty"`
 	Transport ClientTransportConfig `json:"transport,omitempty"`
+	License   LicenseConfig         `json:"license,omitempty"`
 
 	// UDPPacketSize specifies the udp packet size
 	// By default, this value is 1500
@@ -82,6 +83,7 @@ func (c *ClientCommonConfig) Complete() {
 	c.Log.Complete()
 	c.Transport.Complete()
 	c.WebServer.Complete()
+	c.License.Complete()
 
 	c.UDPPacketSize = util.EmptyOr(c.UDPPacketSize, 1500)
 }
@@ -149,6 +151,34 @@ func (c *ClientTransportConfig) Complete() {
 	c.QUIC.Complete()
 	c.TLS.Complete()
 	c.SM.Complete()
+}
+
+// LicenseConfig enables Sigil license verification and limit enforcement.
+type LicenseConfig struct {
+	// Enable turns on license verification. Defaults to true when File is set.
+	Enable *bool `json:"enable,omitempty"`
+	// File is the path to the .sigil license.
+	File string `json:"file,omitempty"`
+	// IssuerPublicKey is the SEC1 uncompressed hex public key used to verify
+	// the license signature (Go verification path).
+	IssuerPublicKey string `json:"issuerPublicKey,omitempty"`
+	// Optional state files for the Sigil Core quota engine.
+	StateFile  string `json:"stateFile,omitempty"`
+	AnchorFile string `json:"anchorFile,omitempty"`
+	SecretFile string `json:"secretFile,omitempty"`
+	// UseCore enables verification through sigil_core.wasm instead of Go.
+	UseCore  bool   `json:"useCore,omitempty"`
+	CoreFile string `json:"coreFile,omitempty"`
+	CoreSM3  string `json:"coreSM3,omitempty"`
+	// MachineID is sent for strict/flexible hardware binding licenses.
+	MachineID string `json:"machineId,omitempty"`
+}
+
+func (c *LicenseConfig) Complete() {
+	if c.Enable == nil {
+		enabled := c.File != ""
+		c.Enable = &enabled
+	}
 }
 
 type TLSClientConfig struct {
