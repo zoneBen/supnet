@@ -4,7 +4,8 @@ kcpBindPort = 62103
 transport.maxPoolCount = 5
 webServer.addr = "127.0.0.1"
 webServer.port = 62106
-webServer.assetsDir = "/home/mrcong/works2/spunet/web/supnets/dist"
+# 留空使用二进制内嵌的前端资源；仅在需要调试前端时才指向磁盘目录
+# webServer.assetsDir = "./web/supnets/dist"
 webServer.user = "admin"
 webServer.password = "admin"
 webServer.pprofEnable = false

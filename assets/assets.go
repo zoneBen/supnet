@@ -17,6 +17,9 @@ package assets
 import (
 	"io/fs"
 	"net/http"
+	"os"
+
+	"supnet/pkg/util/log"
 )
 
 var (
@@ -30,14 +33,19 @@ var (
 )
 
 // if path is empty, load assets in memory
-// or set FileSystem using disk files
+// or set FileSystem using disk files.
+// When path is set but not accessible, fall back to the embedded assets so the
+// binary stays self-contained.
 func Load(path string) {
 	prefixPath = path
 	if prefixPath != "" {
-		FileSystem = http.Dir(prefixPath)
-	} else {
-		FileSystem = http.FS(content)
+		if info, err := os.Stat(prefixPath); err == nil && info.IsDir() {
+			FileSystem = http.Dir(prefixPath)
+			return
+		}
+		log.Warnf("assets dir %q is not accessible, using embedded assets", prefixPath)
 	}
+	FileSystem = http.FS(content)
 }
 
 func Register(fileSystem fs.FS) {
