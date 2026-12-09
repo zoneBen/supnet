@@ -113,7 +113,7 @@ func (svr *Service) LookupIP(w http.ResponseWriter, r *http.Request) {
 // ListClientAccess returns the machine-code admission records.
 // GET /api/access/clients
 func (svr *Service) ListClientAccess(w http.ResponseWriter, r *http.Request) {
-	if !serverauth.RequirePermission(w, r, "access-control:view") {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
 		return
 	}
 	if svr.clientAccessService == nil {
@@ -131,7 +131,7 @@ func (svr *Service) ListClientAccess(w http.ResponseWriter, r *http.Request) {
 // CreateClientAccess creates or updates a machine-code admission record.
 // POST /api/access/clients
 func (svr *Service) CreateClientAccess(w http.ResponseWriter, r *http.Request) {
-	if !serverauth.RequirePermission(w, r, "access-control:manage") {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
 		return
 	}
 	if svr.clientAccessService == nil {
@@ -166,7 +166,7 @@ func (svr *Service) CreateClientAccess(w http.ResponseWriter, r *http.Request) {
 // UpdateClientAccess changes the state of an admission record.
 // PUT /api/access/clients/{id}
 func (svr *Service) UpdateClientAccess(w http.ResponseWriter, r *http.Request) {
-	if !serverauth.RequirePermission(w, r, "access-control:manage") {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
 		return
 	}
 	if svr.clientAccessService == nil {
@@ -202,7 +202,7 @@ func (svr *Service) UpdateClientAccess(w http.ResponseWriter, r *http.Request) {
 // DeleteClientAccess removes an admission record.
 // DELETE /api/access/clients/{id}
 func (svr *Service) DeleteClientAccess(w http.ResponseWriter, r *http.Request) {
-	if !serverauth.RequirePermission(w, r, "access-control:manage") {
+	if !serverauth.RequirePermission(w, r, "licenses:manage") {
 		return
 	}
 	if svr.clientAccessService == nil {

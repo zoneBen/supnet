@@ -53,6 +53,27 @@ export async function activateLicense(id) {
   return res.data;
 }
 
+// 客户端准入记录（以机器码为计数凭证）
+export async function listClientAccess() {
+  const res = await request.get('/access/clients');
+  return res.data || [];
+}
+
+export async function createClientAccess(data) {
+  const res = await request.post('/access/clients', data);
+  return res.data || {};
+}
+
+export async function updateClientAccess(id, data) {
+  const res = await request.put(`/access/clients/${id}`, data);
+  return res.data || {};
+}
+
+export async function deleteClientAccess(id) {
+  const res = await request.delete(`/access/clients/${id}`);
+  return res.data || {};
+}
+
 export default {
   getLicenseStatus,
   getMachineCode,
@@ -64,5 +85,9 @@ export default {
   updateLicense,
   deleteLicense,
   importLicense,
-  activateLicense
+  activateLicense,
+  listClientAccess,
+  createClientAccess,
+  updateClientAccess,
+  deleteClientAccess
 };
