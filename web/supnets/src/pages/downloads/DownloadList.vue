@@ -1,7 +1,7 @@
 <template>
   <div class="download-page">
     <a-card title="下发下载任务" :bordered="false">
-      <a-form layout="vertical" @finish="submit">
+      <a-form :model="form" layout="vertical" @finish="submit">
         <a-row :gutter="16">
           <a-col :xs="24" :md="8">
             <a-form-item label="目标客户端" required>
