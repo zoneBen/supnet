@@ -18,7 +18,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
-	"fmt"
 	"reflect"
 )
 
@@ -33,7 +32,6 @@ func (msgCtl *MsgCtl) unpack(typeByte byte, buffer []byte, msgIn Message) (msg M
 	} else {
 		msg = msgIn
 	}
-	fmt.Println(string(buffer))
 	err = json.Unmarshal(buffer, &msg)
 	return
 }
