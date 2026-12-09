@@ -640,12 +640,19 @@ const formatTraffic = (bytes) => {
   return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
 };
 
+// lastHeartbeatMs is an elapsed duration from the server, not a timestamp.
 const formatLastHeartbeat = (ms) => {
-  if (!ms) return '-';
-  const diff = Date.now() - ms;
-  if (diff < 60000) return Math.floor(diff / 1000) + ' 秒前';
-  if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
-  return Math.floor(diff / 3600000) + ' 小时前';
+  if (ms === undefined || ms === null) return '-';
+  const elapsed = Number(ms);
+  if (!Number.isFinite(elapsed) || elapsed < 0) return '-';
+  if (elapsed < 1000) return '刚刚';
+  const seconds = Math.floor(elapsed / 1000);
+  if (seconds < 60) return seconds + ' 秒前';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return minutes + ' 分钟前';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + ' 小时前';
+  return Math.floor(hours / 24) + ' 天前';
 };
 
 const fetchClientDetail = async () => {

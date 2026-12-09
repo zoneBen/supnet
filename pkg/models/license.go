@@ -1,5 +1,12 @@
 package models
 
+// Default quotas applied when no authorization has been imported. They keep an
+// unlicensed deployment usable while bounding resource consumption.
+const (
+	DefaultMaxClients = 20
+	DefaultMaxProxies = 100
+)
+
 // LicenseSetting is the singleton licensing configuration.
 type LicenseSetting struct {
 	ID             uint   `gorm:"primaryKey" json:"id"`

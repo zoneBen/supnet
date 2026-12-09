@@ -10,7 +10,13 @@ export async function listConnectionAudits(params = {}) {
   return res.data || { list: [], total: 0, page: 1, pageSize: 20 };
 }
 
+export async function listClientAccessAudits(params = {}) {
+  const res = await request.get('/audit/client-access', { params });
+  return res.data || { list: [], total: 0, page: 1, pageSize: 20 };
+}
+
 export default {
   listLoginAudits,
-  listConnectionAudits
+  listConnectionAudits,
+  listClientAccessAudits
 };

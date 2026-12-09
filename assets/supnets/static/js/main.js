@@ -837,7 +837,7 @@ var routes = [{
     path: 'clients/:id',
     name: 'ClientDetail',
     component: function component() {
-      return Promise.all(/* import() */[__webpack_require__.e(660), __webpack_require__.e(615), __webpack_require__.e(267)]).then(__webpack_require__.bind(__webpack_require__, 7267));
+      return Promise.all(/* import() */[__webpack_require__.e(660), __webpack_require__.e(615), __webpack_require__.e(591)]).then(__webpack_require__.bind(__webpack_require__, 2591));
     },
     meta: {
       requiresAuth: true,
@@ -947,7 +947,7 @@ var routes = [{
     path: 'access-control',
     name: 'AccessControl',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 889).then(__webpack_require__.bind(__webpack_require__, 2889));
+      return __webpack_require__.e(/* import() */ 408).then(__webpack_require__.bind(__webpack_require__, 8408));
     },
     meta: {
       requiresAuth: true,
@@ -967,7 +967,7 @@ var routes = [{
     path: 'licenses',
     name: 'Licenses',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 778).then(__webpack_require__.bind(__webpack_require__, 7778));
+      return __webpack_require__.e(/* import() */ 786).then(__webpack_require__.bind(__webpack_require__, 7405));
     },
     meta: {
       requiresAuth: true,
@@ -977,7 +977,7 @@ var routes = [{
     path: 'audit',
     name: 'Audit',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 374).then(__webpack_require__.bind(__webpack_require__, 9374));
+      return __webpack_require__.e(/* import() */ 375).then(__webpack_require__.bind(__webpack_require__, 9756));
     },
     meta: {
       requiresAuth: true,

@@ -27,6 +27,37 @@ const (
 	AuditConnInterrupted = "interrupted"
 )
 
+// Audit client access result values.
+const (
+	AuditClientAccessAllowed = 1
+	AuditClientAccessDenied  = 2
+)
+
+// Audit client access categories.
+const (
+	AuditAccessCategoryIP        = "ip-access"
+	AuditAccessCategoryBlacklist = "blacklist"
+	AuditAccessCategoryQuota     = "quota"
+	AuditAccessCategoryLicense   = "license"
+)
+
+// AuditClientAccess records a supnetc admission decision. Denied entries are
+// what administrators use to see why a client was not allowed in.
+type AuditClientAccess struct {
+	ID          string `gorm:"primaryKey" json:"id"`
+	MachineCode string `gorm:"index" json:"machineCode"`
+	RunID       string `gorm:"index" json:"runId"`
+	Hostname    string `json:"hostname"`
+	IP          string `gorm:"index" json:"ip"`
+	Location    string `json:"location"`
+	Category    string `gorm:"index" json:"category"`
+	Result      int    `gorm:"index" json:"result"` // 1 allowed, 2 denied
+	Reason      string `json:"reason"`
+	CreatedAt   int64  `gorm:"index" json:"createdAt"`
+}
+
+func (AuditClientAccess) TableName() string { return "audit_client_access" }
+
 // AuditLogin records every dashboard login attempt.
 type AuditLogin struct {
 	ID        string `gorm:"primaryKey" json:"id"`

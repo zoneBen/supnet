@@ -139,6 +139,45 @@ func (r *Recorder) LogLogin(userID, loginName, ip, userAgent string, success boo
 	})
 }
 
+// ClientAccessInfo describes a supnetc admission decision.
+type ClientAccessInfo struct {
+	MachineCode string
+	RunID       string
+	Hostname    string
+	IP          string
+	Category    string
+	Reason      string
+	Allowed     bool
+}
+
+// LogClientAccess records a client admission decision. Only denials are
+// persisted by callers, but the method supports both for completeness.
+func (r *Recorder) LogClientAccess(info ClientAccessInfo) {
+	if r == nil || r.db == nil {
+		return
+	}
+	ip := NormalizeIP(info.IP)
+	result := models.AuditClientAccessDenied
+	if info.Allowed {
+		result = models.AuditClientAccessAllowed
+	}
+	entry := &models.AuditClientAccess{
+		ID:          uuid.New().String(),
+		MachineCode: truncate(info.MachineCode, 128),
+		RunID:       truncate(info.RunID, 128),
+		Hostname:    truncate(info.Hostname, 128),
+		IP:          ip,
+		Location:    ResolveLocation(ip),
+		Category:    truncate(info.Category, 32),
+		Result:      result,
+		Reason:      truncate(info.Reason, 512),
+		CreatedAt:   time.Now().Unix(),
+	}
+	r.enqueue(func() {
+		_ = r.db.Create(entry).Error
+	})
+}
+
 // ConnectionInfo describes an established relay connection.
 type ConnectionInfo struct {
 	RunID       string

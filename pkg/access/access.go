@@ -147,24 +147,36 @@ func (c *Controller) Allowed(ipStr string) (bool, string) {
 	if !cfg.Enable {
 		return true, ""
 	}
-	if !cfg.DenyPrivate && (ip.IsLoopback() || ip.IsPrivate()) {
-		return true, ""
-	}
+
+	// Explicit deny rules always win, including for private and loopback
+	// addresses. Previously the private-address shortcut ran first, so an
+	// enabled deny list silently accepted every LAN client.
 	if contains(deny, ip) {
 		return false, "ip range denied"
+	}
+	var (
+		loc        geoip.Location
+		locationOK bool
+	)
+	if len(cfg.RegionDeny) > 0 || len(cfg.RegionAllow) > 0 {
+		var err error
+		loc, err = lookup(ip)
+		locationOK = err == nil
+		if locationOK && matchRegion(cfg.RegionDeny, loc) {
+			return false, "region denied: " + loc.String()
+		}
 	}
 	if contains(allow, ip) {
 		return true, ""
 	}
-
-	loc, err := lookup(ip)
-	if err == nil {
-		if matchRegion(cfg.RegionDeny, loc) {
-			return false, "region denied: " + loc.String()
+	if ip.IsLoopback() || ip.IsPrivate() {
+		if cfg.DenyPrivate {
+			return false, "private address denied"
 		}
-		if matchRegion(cfg.RegionAllow, loc) {
-			return true, ""
-		}
+		return true, ""
+	}
+	if locationOK && matchRegion(cfg.RegionAllow, loc) {
+		return true, ""
 	}
 
 	if cfg.WhitelistMode {

@@ -129,8 +129,8 @@
             <div v-if="record.machineCode" class="license-code">{{ record.machineCode }}</div>
           </template>
           <template v-else-if="column.key === 'limits'">
-            <div>{{ record.maxClients || '不限' }} 客户端</div>
-            <div class="muted">{{ record.maxProxies || '不限' }} 转发</div>
+            <div>{{ record.maxClients || config.maxClientsDefault || 20 }} 客户端</div>
+            <div class="muted">{{ record.maxProxies || config.maxProxiesDefault || 100 }} 转发</div>
           </template>
           <template v-else-if="column.key === 'expires'">
             <div>{{ record.expiresAt ? formatTime(record.expiresAt) : '永久' }}</div>
@@ -189,7 +189,10 @@ const status = reactive({
   machineCode: '',
   profile: {},
   connectedClients: 0,
-  activeProxies: 0
+  activeProxies: 0,
+  effectiveMaxClients: 0,
+  effectiveMaxProxies: 0,
+  limitsEnabled: true
 });
 
 const config = computed(() => status.config || {});
@@ -205,8 +208,16 @@ const activeLicense = computed(() => {
 });
 const authorized = computed(() => Boolean(activeLicense.value) && activeLicense.value.status === 1 && !isExpired(activeLicense.value));
 const effectiveLicense = computed(() => (authorized.value ? activeLicense.value : null));
-const maxClients = computed(() => effectiveLicense.value?.maxClients || config.value.maxClientsDefault || 0);
-const maxProxies = computed(() => effectiveLicense.value?.maxProxies || config.value.maxProxiesDefault || 0);
+const maxClients = computed(() => {
+  if (status.limitsEnabled === false) return 0;
+  if (status.effectiveMaxClients > 0) return status.effectiveMaxClients;
+  return effectiveLicense.value?.maxClients || config.value.maxClientsDefault || 0;
+});
+const maxProxies = computed(() => {
+  if (status.limitsEnabled === false) return 0;
+  if (status.effectiveMaxProxies > 0) return status.effectiveMaxProxies;
+  return effectiveLicense.value?.maxProxies || config.value.maxProxiesDefault || 0;
+});
 
 const columns = [
   { title: '许可证', key: 'id', ellipsis: true },
@@ -245,6 +256,9 @@ async function loadStatus() {
   status.profile = data.profile || {};
   status.connectedClients = data.connectedClients || 0;
   status.activeProxies = data.activeProxies || 0;
+  status.effectiveMaxClients = data.effectiveMaxClients || 0;
+  status.effectiveMaxProxies = data.effectiveMaxProxies || 0;
+  status.limitsEnabled = data.limitsEnabled !== false;
 }
 
 async function loadLicenses() {

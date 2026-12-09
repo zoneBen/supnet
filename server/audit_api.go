@@ -62,6 +62,57 @@ func auditQueryLike(r *http.Request, key string) string {
 	return strings.TrimSpace(r.URL.Query().Get(key))
 }
 
+// ListAuditClientAccess returns supnetc admission decisions, including clients
+// rejected by region/IP access control, the blacklist, or the client quota.
+// GET /api/audit/client-access
+func (svr *Service) ListAuditClientAccess(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "audit:view") {
+		return
+	}
+	if svr.db == nil {
+		writeAuditJSON(w, 500, "数据库未初始化", nil)
+		return
+	}
+	page, pageSize := auditPageParams(r)
+	query := svr.db.Model(&models.AuditClientAccess{})
+
+	if v := auditQueryLike(r, "machineCode"); v != "" {
+		query = query.Where("machine_code LIKE ?", "%"+v+"%")
+	}
+	if v := auditQueryLike(r, "ip"); v != "" {
+		query = query.Where("ip LIKE ?", "%"+v+"%")
+	}
+	if v := auditQueryLike(r, "category"); v != "" {
+		query = query.Where("category = ?", v)
+	}
+	if v := auditQueryInt(r, "result"); v > 0 {
+		query = query.Where("result = ?", v)
+	}
+	if v := auditQueryInt64(r, "start"); v > 0 {
+		query = query.Where("created_at >= ?", v)
+	}
+	if v := auditQueryInt64(r, "end"); v > 0 {
+		query = query.Where("created_at <= ?", v)
+	}
+
+	var total int64
+	if err := query.Count(&total).Error; err != nil {
+		writeAuditJSON(w, 500, err.Error(), nil)
+		return
+	}
+	list := make([]models.AuditClientAccess, 0, pageSize)
+	if err := query.Order("created_at DESC").Offset((page - 1) * pageSize).Limit(pageSize).Find(&list).Error; err != nil {
+		writeAuditJSON(w, 500, err.Error(), nil)
+		return
+	}
+	writeAuditJSON(w, 200, "", map[string]interface{}{
+		"list":     list,
+		"total":    total,
+		"page":     page,
+		"pageSize": pageSize,
+	})
+}
+
 // ListAuditLogins returns dashboard login audit entries.
 // GET /api/audit/logins
 func (svr *Service) ListAuditLogins(w http.ResponseWriter, r *http.Request) {

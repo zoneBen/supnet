@@ -2,11 +2,19 @@ package machine
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
+// isolateMachineIDFile keeps tests away from the real user home directory.
+func isolateMachineIDFile(t *testing.T) {
+	t.Helper()
+	t.Setenv(MachineIDEnvVar, filepath.Join(t.TempDir(), machineIDFileName))
+}
+
 func TestGenerateMachineCode(t *testing.T) {
+	isolateMachineIDFile(t)
 	// Clean up any existing persisted machine code
 	cleanupTestMachineID(t)
 	defer cleanupTestMachineID(t)
@@ -31,6 +39,7 @@ func TestGenerateMachineCode(t *testing.T) {
 }
 
 func TestMachineCodePersistence(t *testing.T) {
+	isolateMachineIDFile(t)
 	// Clean up any existing persisted machine code
 	cleanupTestMachineID(t)
 	defer cleanupTestMachineID(t)
@@ -87,6 +96,7 @@ func TestGetPhysicalMACAddresses(t *testing.T) {
 }
 
 func TestLoadPersistedMachineCode(t *testing.T) {
+	isolateMachineIDFile(t)
 	cleanupTestMachineID(t)
 	defer cleanupTestMachineID(t)
 

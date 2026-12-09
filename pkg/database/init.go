@@ -31,8 +31,10 @@ func InitDatabase(db *gorm.DB) error {
 		&models.LicenseSetting{},
 		&models.License{},
 		&models.AccessControlSetting{},
+		&models.ClientAccess{},
 		&models.AuditLogin{},
 		&models.AuditConnection{},
+		&models.AuditClientAccess{},
 	); err != nil {
 		return err
 	}
@@ -62,17 +64,37 @@ func seedLicenseSetting(db *gorm.DB) error {
 		return err
 	}
 	if count > 0 {
+		// Backfill limits introduced after the settings row was first created.
+		var existing models.LicenseSetting
+		if err := db.Where("key = ?", "default").First(&existing).Error; err != nil {
+			return err
+		}
+		changed := false
+		if existing.MaxClientsDefault <= 0 {
+			existing.MaxClientsDefault = models.DefaultMaxClients
+			changed = true
+		}
+		if existing.MaxProxiesDefault <= 0 {
+			existing.MaxProxiesDefault = models.DefaultMaxProxies
+			changed = true
+		}
+		if changed {
+			existing.UpdatedAt = time.Now().Unix()
+			return db.Save(&existing).Error
+		}
 		return nil
 	}
 	now := time.Now().Unix()
 	return db.Create(&models.LicenseSetting{
-		Key:              "default",
-		Enabled:          true,
-		RequireLicense:   false,
-		TrustedPublicKey: releasePublicKey,
-		TrustedKeyID:     releaseKeyID,
-		CreatedAt:        now,
-		UpdatedAt:        now,
+		Key:               "default",
+		Enabled:           true,
+		RequireLicense:    false,
+		TrustedPublicKey:  releasePublicKey,
+		TrustedKeyID:      releaseKeyID,
+		MaxClientsDefault: models.DefaultMaxClients,
+		MaxProxiesDefault: models.DefaultMaxProxies,
+		CreatedAt:         now,
+		UpdatedAt:         now,
 	}).Error
 }
 

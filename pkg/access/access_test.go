@@ -36,6 +36,38 @@ func TestPrivateAllowed(t *testing.T) {
 	}
 }
 
+func TestExplicitCIDRDenyOverridesPrivateExemption(t *testing.T) {
+	c, err := New(v1.AccessControlConfig{
+		Enable:   true,
+		CIDRDeny: []string{"192.168.1.0/24"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, reason := c.Allowed("192.168.1.10:7000"); ok {
+		t.Fatalf("expected private IP in deny CIDR to be rejected, got %s", reason)
+	}
+	if ok, reason := c.Allowed("10.0.0.5:7000"); !ok {
+		t.Fatalf("private IP outside deny CIDR should still be allowed, got %s", reason)
+	}
+}
+
+func TestDenyPrivateRejectsPrivateAndLoopback(t *testing.T) {
+	c, err := New(v1.AccessControlConfig{Enable: true, DenyPrivate: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, reason := c.Allowed("192.168.1.10:7000"); ok {
+		t.Fatalf("expected private IP to be rejected, got %s", reason)
+	}
+	if ok, reason := c.Allowed("127.0.0.1:7000"); ok {
+		t.Fatalf("expected loopback to be rejected, got %s", reason)
+	}
+	if ok, reason := c.Allowed("8.8.8.8:7000"); !ok {
+		t.Fatalf("public IP should still be allowed, got %s", reason)
+	}
+}
+
 func TestRegionWhitelist(t *testing.T) {
 	c, err := New(v1.AccessControlConfig{
 		Enable:        true,

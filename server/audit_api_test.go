@@ -22,7 +22,7 @@ func setupAuditAPITest(t *testing.T) *Service {
 	sqlDB, err := db.DB()
 	require.NoError(t, err)
 	sqlDB.SetMaxOpenConns(1)
-	require.NoError(t, db.AutoMigrate(&models.AuditLogin{}, &models.AuditConnection{}))
+	require.NoError(t, db.AutoMigrate(&models.AuditLogin{}, &models.AuditConnection{}, &models.AuditClientAccess{}))
 	return &Service{db: db}
 }
 
@@ -101,4 +101,36 @@ func TestListAuditConnectionsFilters(t *testing.T) {
 	require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &response))
 	require.Len(t, response.Data.List, 1)
 	assert.Equal(t, "conn-1", response.Data.List[0].ID)
+}
+
+func TestListAuditClientAccessFilters(t *testing.T) {
+	svr := setupAuditAPITest(t)
+	require.NoError(t, svr.db.Create(&models.AuditClientAccess{
+		ID:          "access-1",
+		MachineCode: "machine-a",
+		IP:          "203.0.113.9",
+		Category:    models.AuditAccessCategoryQuota,
+		Result:      models.AuditClientAccessDenied,
+		CreatedAt:   100,
+	}).Error)
+	require.NoError(t, svr.db.Create(&models.AuditClientAccess{
+		ID:          "access-2",
+		MachineCode: "machine-b",
+		IP:          "203.0.113.10",
+		Category:    models.AuditAccessCategoryIP,
+		Result:      models.AuditClientAccessDenied,
+		CreatedAt:   200,
+	}).Error)
+
+	recorder := auditRequest(t, svr.ListAuditClientAccess, "/api/audit/client-access?category=quota")
+	assert.Equal(t, http.StatusOK, recorder.Code)
+
+	var response struct {
+		Data struct {
+			List []models.AuditClientAccess `json:"list"`
+		} `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(recorder.Body.Bytes(), &response))
+	require.Len(t, response.Data.List, 1)
+	assert.Equal(t, "access-1", response.Data.List[0].ID)
 }

@@ -133,6 +133,11 @@ type Service struct {
 	// 授权配置与许可证记录
 	licenseService *services.LicenseService
 
+	// 客户端准入记录（以机器码为计数凭证）
+	clientAccessService *services.ClientAccessService
+	// 串行化客户端准入与注册，避免并发登录同时通过额度校验
+	loginMu sync.Mutex
+
 	// 登录与连接审计
 	auditRecorder *audit.Recorder
 
@@ -298,6 +303,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 
 	accessSettingService := services.NewAccessSettingService(db)
 	licenseService := services.NewLicenseService(db)
+	clientAccessService := services.NewClientAccessService(db)
 
 	// 访问控制配置优先使用数据库中的持久化值，首次启动时写入默认配置。
 	accessCfg := cfg.AccessControl
@@ -329,6 +335,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		accessCtrl:                  accessCtrl,
 		accessSettingService:        accessSettingService,
 		licenseService:              licenseService,
+		clientAccessService:         clientAccessService,
 		auditRecorder:               auditRecorder,
 		tlsConfig:                   tlsConfig,
 		cfg:                         cfg,
@@ -649,65 +656,58 @@ func (svr *Service) licenseSnapshot() (*models.LicenseSetting, *models.License) 
 	return svr.licenseSetting, svr.activeLicense
 }
 
-// clientLimitExceeded reports an error when the server license does not allow
-// another concurrent client. A reconnect that replaces an existing RunID does
-// not increase the client count and is therefore allowed.
-func (svr *Service) clientLimitExceeded(runID string) error {
+// effectiveLicenseLimits returns the enforced client and proxy quotas together
+// with whether the license configuration is enabled. A deployment without an
+// imported authorization falls back to the product defaults (20 clients and
+// 100 proxies) instead of being unlimited.
+func (svr *Service) effectiveLicenseLimits() (maxClients, maxProxies int, requireLicense, enabled bool) {
 	setting, active := svr.licenseSnapshot()
-	if setting == nil || !setting.Enabled {
-		return nil
+	if setting == nil {
+		return models.DefaultMaxClients, models.DefaultMaxProxies, false, true
 	}
-	if active == nil {
-		if setting.RequireLicense {
-			return fmt.Errorf("server license is required but not active")
-		}
-		return nil
+	if !setting.Enabled {
+		return 0, 0, false, false
 	}
-	if runID != "" {
-		if _, ok := svr.ctlManager.GetByID(runID); ok {
-			return nil
-		}
-	}
-	maxClients := active.MaxClients
-	if maxClients == 0 {
-		maxClients = setting.MaxClientsDefault
+	enabled = true
+	requireLicense = setting.RequireLicense
+	if active != nil {
+		maxClients = active.MaxClients
+		maxProxies = active.MaxProxies
 	}
 	if maxClients <= 0 {
-		return nil
+		maxClients = setting.MaxClientsDefault
 	}
-	if count := len(svr.ctlManager.GetAllControls()); count >= maxClients {
-		return fmt.Errorf("server license allows at most %d concurrent clients", maxClients)
+	if maxProxies <= 0 {
+		maxProxies = setting.MaxProxiesDefault
 	}
-	return nil
+	if maxClients <= 0 {
+		maxClients = models.DefaultMaxClients
+	}
+	if maxProxies <= 0 {
+		maxProxies = models.DefaultMaxProxies
+	}
+	return
 }
 
-// proxyLimitExceeded reports an error when the server license does not allow
-// another proxy/port forward. Re-registering an existing proxy name is not a
-// new forward and is allowed through (it will be rejected by the duplicate
-// name check if applicable).
+// proxyLimitExceeded reports an error when the server does not allow another
+// proxy/port forward. Re-registering an existing proxy name is not a new
+// forward and is allowed through (it will be rejected by the duplicate name
+// check if applicable).
 func (svr *Service) proxyLimitExceeded(name string) error {
-	setting, active := svr.licenseSnapshot()
-	if setting == nil || !setting.Enabled {
+	maxProxies, _, requireLicense, enabled := svr.effectiveLicenseLimits()
+	if !enabled {
 		return nil
 	}
-	if active == nil {
-		if setting.RequireLicense {
+	if requireLicense {
+		if _, active := svr.licenseSnapshot(); active == nil {
 			return fmt.Errorf("server license is required but not active")
 		}
-		return nil
 	}
 	if name != "" && svr.pxyManager.Exist(name) {
 		return nil
 	}
-	maxProxies := active.MaxProxies
-	if maxProxies == 0 {
-		maxProxies = setting.MaxProxiesDefault
-	}
-	if maxProxies <= 0 {
-		return nil
-	}
-	if count := svr.pxyManager.Count(); count >= maxProxies {
-		return fmt.Errorf("server license allows at most %d proxies", maxProxies)
+	if maxProxies > 0 && svr.pxyManager.Count() >= maxProxies {
+		return fmt.Errorf("server allows at most %d proxies", maxProxies)
 	}
 	return nil
 }
@@ -870,8 +870,11 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn, interna
 	switch m := rawMsg.(type) {
 	case *msg.Login:
 		if svr.accessCtrl != nil {
-			if ok, reason := svr.accessCtrl.Allowed(conn.RemoteAddr().String()); !ok {
-				xl.Warnf("reject client %s: %s", conn.RemoteAddr().String(), reason)
+			remoteAddr := conn.RemoteAddr().String()
+			if ok, reason := svr.accessCtrl.Allowed(remoteAddr); !ok {
+				xl.Warnf("reject client %s: %s", remoteAddr, reason)
+				svr.observeClient(m, remoteAddr)
+				svr.recordClientAccessDenied(m, remoteAddr, models.AuditAccessCategoryIP, reason)
 				_ = msg.WriteMsg(conn, &msg.LoginResp{
 					Version: version.Full(),
 					Error:   "access denied: " + reason,
@@ -1070,21 +1073,30 @@ func (svr *Service) RegisterControl(ctlConn net.Conn, loginMsg *msg.Login, inter
 		return err
 	}
 
+	// Serialize admission and registration so concurrent logins cannot both
+	// pass the quota check and exceed the limit.
+	svr.loginMu.Lock()
 	if !internal {
-		if err := svr.clientLimitExceeded(loginMsg.RunID); err != nil {
-			xl.Warnf("reject client %s: %v", ctlConn.RemoteAddr().String(), err)
-			return err
+		remoteAddr := ctlConn.RemoteAddr().String()
+		if _, admissionErr := svr.admitClient(loginMsg, remoteAddr); admissionErr != nil {
+			svr.loginMu.Unlock()
+			svr.recordClientAccessDenied(loginMsg, remoteAddr, clientAdmissionCategory(admissionErr), admissionErr.Error())
+			xl.Warnf("reject client %s: %v", remoteAddr, admissionErr)
+			return admissionErr
 		}
 	}
 
 	// TODO(fatedier): use SessionContext
 	ctl, err := NewControl(ctx, svr.rc, svr.pxyManager, svr.pluginManager, authVerifier, ctlConn, !internal, loginMsg, svr.cfg, svr)
 	if err != nil {
+		svr.loginMu.Unlock()
 		xl.Warnf("create new controller error: %v", err)
 		// don't return detailed errors to client
 		return fmt.Errorf("unexpected error when creating new controller")
 	}
-	if oldCtl := svr.ctlManager.Add(loginMsg.RunID, ctl); oldCtl != nil {
+	oldCtl := svr.ctlManager.Add(loginMsg.RunID, ctl)
+	svr.loginMu.Unlock()
+	if oldCtl != nil {
 		oldCtl.WaitClosed()
 	}
 

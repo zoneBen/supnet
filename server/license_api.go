@@ -61,17 +61,21 @@ func (svr *Service) GetLicenseStatus(w http.ResponseWriter, r *http.Request) {
 		setting = s
 	}
 	profile := machine.ServerMachineProfile()
+	effectiveMaxClients, effectiveMaxProxies, _, limitsEnabled := svr.effectiveLicenseLimits()
 	writeLicenseJSON(w, 200, "", map[string]interface{}{
-		"config":           setting,
-		"active":           active,
-		"machineCode":      profile.MachineCode,
-		"hostname":         profile.Hostname,
-		"os":               profile.OS,
-		"arch":             profile.Arch,
-		"profile":          profile,
-		"connectedClients": len(svr.ctlManager.GetAllControls()),
-		"activeProxies":    svr.pxyManager.Count(),
-		"now":              time.Now().Unix(),
+		"config":              setting,
+		"active":              active,
+		"machineCode":         profile.MachineCode,
+		"hostname":            profile.Hostname,
+		"os":                  profile.OS,
+		"arch":                profile.Arch,
+		"profile":             profile,
+		"connectedClients":    svr.countQuotaClients(),
+		"activeProxies":       svr.pxyManager.Count(),
+		"effectiveMaxClients": effectiveMaxClients,
+		"effectiveMaxProxies": effectiveMaxProxies,
+		"limitsEnabled":       limitsEnabled,
+		"now":                 time.Now().Unix(),
 	})
 }
 
@@ -401,6 +405,12 @@ func (svr *Service) applyLicenseDefaults(l *models.License) {
 			if l.MaxProxies == 0 {
 				l.MaxProxies = setting.MaxProxiesDefault
 			}
+		}
+		if l.MaxClients == 0 {
+			l.MaxClients = models.DefaultMaxClients
+		}
+		if l.MaxProxies == 0 {
+			l.MaxProxies = models.DefaultMaxProxies
 		}
 	}
 	if l.CreatedAt == 0 {

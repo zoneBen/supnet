@@ -142,6 +142,63 @@
           </a-table>
         </a-card>
       </a-tab-pane>
+
+      <a-tab-pane key="clientAccess">
+        <template #tab>
+          <span class="tab-label"><SafetyCertificateOutlined /> 准入审计</span>
+        </template>
+
+        <a-card :bordered="false" class="audit-card">
+          <div class="filters">
+            <a-input v-model:value="accessQuery.machineCode" placeholder="机器码" allow-clear style="width: 220px" @press-enter="searchAccess" />
+            <a-input v-model:value="accessQuery.ip" placeholder="客户端 IP" allow-clear style="width: 160px" @press-enter="searchAccess" />
+            <a-select v-model:value="accessQuery.category" placeholder="限制类型" allow-clear style="width: 150px" @change="searchAccess">
+              <a-select-option value="ip-access">访问控制</a-select-option>
+              <a-select-option value="blacklist">黑名单</a-select-option>
+              <a-select-option value="quota">客户端额度</a-select-option>
+              <a-select-option value="license">授权校验</a-select-option>
+            </a-select>
+            <a-range-picker v-model:value="accessQuery.range" style="width: 250px" @change="searchAccess" />
+            <a-button type="primary" @click="searchAccess">查询</a-button>
+            <a-button @click="resetAccess">重置</a-button>
+          </div>
+
+          <a-table
+            :columns="accessColumns"
+            :data-source="accessRows"
+            :loading="accessLoading"
+            :row-key="(r) => r.id"
+            :pagination="accessPagination"
+            :scroll="{ x: 1200 }"
+            size="middle"
+            @change="onAccessTableChange"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'time'">{{ formatTime(record.createdAt) }}</template>
+              <template v-else-if="column.key === 'identity'">
+                <div class="mono">{{ record.machineCode || '-' }}</div>
+                <div class="muted">{{ record.hostname || '-' }}</div>
+                <div class="muted mono">{{ record.runId || '-' }}</div>
+              </template>
+              <template v-else-if="column.key === 'ip'">
+                <div class="mono">{{ record.ip || '-' }}</div>
+                <div class="muted">{{ record.location || '-' }}</div>
+              </template>
+              <template v-else-if="column.key === 'category'">
+                <a-tag :color="accessCategoryColor(record.category)">{{ accessCategoryText(record.category) }}</a-tag>
+              </template>
+              <template v-else-if="column.key === 'result'">
+                <a-tag :color="record.result === 1 ? 'green' : 'red'">
+                  {{ record.result === 1 ? '允许' : '拒绝' }}
+                </a-tag>
+              </template>
+              <template v-else-if="column.key === 'reason'">
+                <span class="muted">{{ record.reason || '-' }}</span>
+              </template>
+            </template>
+          </a-table>
+        </a-card>
+      </a-tab-pane>
     </a-tabs>
   </div>
 </template>
@@ -152,17 +209,21 @@ import { message } from 'ant-design-vue';
 import {
   ReloadOutlined,
   LoginOutlined,
-  SwapOutlined
+  SwapOutlined,
+  SafetyCertificateOutlined
 } from '@ant-design/icons-vue';
-import { listLoginAudits, listConnectionAudits } from '@/api/audit';
+import { listLoginAudits, listConnectionAudits, listClientAccessAudits } from '@/api/audit';
 
 const activeTab = ref('logins');
 const loginLoading = ref(false);
 const connectionLoading = ref(false);
+const accessLoading = ref(false);
 const loginRows = ref([]);
 const connRows = ref([]);
+const accessRows = ref([]);
 const loginTotal = ref(0);
 const connTotal = ref(0);
+const accessTotal = ref(0);
 
 const loginQuery = reactive({
   page: 1,
@@ -181,6 +242,15 @@ const connQuery = reactive({
   proxyName: '',
   proxyType: undefined,
   status: undefined,
+  range: null
+});
+
+const accessQuery = reactive({
+  page: 1,
+  pageSize: 20,
+  machineCode: '',
+  ip: '',
+  category: undefined,
   range: null
 });
 
@@ -205,6 +275,15 @@ const connColumns = [
   { title: '状态', key: 'status', width: 110 }
 ];
 
+const accessColumns = [
+  { title: '时间', key: 'time', width: 180, fixed: 'left' },
+  { title: '客户端', key: 'identity', width: 280 },
+  { title: 'IP / 归属地', key: 'ip', width: 190 },
+  { title: '限制类型', key: 'category', width: 130 },
+  { title: '结果', key: 'result', width: 90 },
+  { title: '原因', key: 'reason' }
+];
+
 const loginPagination = computed(() => ({
   current: loginQuery.page,
   pageSize: loginQuery.pageSize,
@@ -217,6 +296,14 @@ const connPagination = computed(() => ({
   current: connQuery.page,
   pageSize: connQuery.pageSize,
   total: connTotal.value,
+  showSizeChanger: true,
+  showTotal: (total) => `共 ${total} 条`
+}));
+
+const accessPagination = computed(() => ({
+  current: accessQuery.page,
+  pageSize: accessQuery.pageSize,
+  total: accessTotal.value,
   showSizeChanger: true,
   showTotal: (total) => `共 ${total} 条`
 }));
@@ -271,6 +358,26 @@ async function loadConnections() {
   }
 }
 
+async function loadClientAccess() {
+  accessLoading.value = true;
+  try {
+    const data = await listClientAccessAudits({
+      page: accessQuery.page,
+      pageSize: accessQuery.pageSize,
+      machineCode: accessQuery.machineCode || undefined,
+      ip: accessQuery.ip || undefined,
+      category: accessQuery.category,
+      ...rangeParams(accessQuery.range)
+    });
+    accessRows.value = data.list || [];
+    accessTotal.value = data.total || 0;
+  } catch (err) {
+    message.error(err.message || '加载准入审计失败');
+  } finally {
+    accessLoading.value = false;
+  }
+}
+
 function searchLogins() {
   loginQuery.page = 1;
   loadLogins();
@@ -279,6 +386,11 @@ function searchLogins() {
 function searchConns() {
   connQuery.page = 1;
   loadConnections();
+}
+
+function searchAccess() {
+  accessQuery.page = 1;
+  loadClientAccess();
 }
 
 function resetLogins() {
@@ -299,6 +411,14 @@ function resetConns() {
   searchConns();
 }
 
+function resetAccess() {
+  accessQuery.machineCode = '';
+  accessQuery.ip = '';
+  accessQuery.category = undefined;
+  accessQuery.range = null;
+  searchAccess();
+}
+
 function onLoginTableChange(pagination) {
   loginQuery.page = pagination.current;
   loginQuery.pageSize = pagination.pageSize;
@@ -311,11 +431,19 @@ function onConnTableChange(pagination) {
   loadConnections();
 }
 
+function onAccessTableChange(pagination) {
+  accessQuery.page = pagination.current;
+  accessQuery.pageSize = pagination.pageSize;
+  loadClientAccess();
+}
+
 function refreshAll() {
   if (activeTab.value === 'logins') {
     loadLogins();
-  } else {
+  } else if (activeTab.value === 'connections') {
     loadConnections();
+  } else {
+    loadClientAccess();
   }
 }
 
@@ -324,6 +452,8 @@ function onTabChange(key) {
     loadConnections();
   } else if (key === 'logins' && loginRows.value.length === 0) {
     loadLogins();
+  } else if (key === 'clientAccess' && accessRows.value.length === 0) {
+    loadClientAccess();
   }
 }
 
@@ -368,6 +498,24 @@ function connStatusText(status) {
 
 function connStatusColor(status) {
   return { active: 'processing', closed: 'green', interrupted: 'red' }[status] || 'default';
+}
+
+function accessCategoryText(category) {
+  return {
+    'ip-access': '访问控制',
+    blacklist: '黑名单',
+    quota: '客户端额度',
+    license: '授权校验'
+  }[category] || category || '-';
+}
+
+function accessCategoryColor(category) {
+  return {
+    'ip-access': 'orange',
+    blacklist: 'red',
+    quota: 'gold',
+    license: 'purple'
+  }[category] || 'default';
 }
 
 onMounted(loadLogins);
