@@ -28,6 +28,7 @@ import (
 	"golang.org/x/time/rate"
 	libio "supnet/golib/io"
 
+	"supnet/pkg/audit"
 	"supnet/pkg/config/types"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"
@@ -78,6 +79,7 @@ type BaseProxy struct {
 	limiter       *rate.Limiter
 	userInfo      plugin.UserInfo
 	loginMsg      *msg.Login
+	clientAddr    string
 	configurer    v1.ProxyConfigurer
 	LocalIP       string
 	LocalPort     int
@@ -161,6 +163,43 @@ func (pxy *BaseProxy) GetUserInfo() plugin.UserInfo {
 
 func (pxy *BaseProxy) GetLoginMsg() *msg.Login {
 	return pxy.loginMsg
+}
+
+// startAuditConnection creates an audit record for an established user
+// connection. It returns nil when auditing is not configured.
+func (pxy *BaseProxy) startAuditConnection(sourceAddr string) *audit.Connection {
+	recorder := audit.Default()
+	if recorder == nil {
+		return nil
+	}
+	cfg := pxy.GetConfigurer().GetBaseConfig()
+	hostname := ""
+	machineCode := ""
+	clientUser := ""
+	if pxy.loginMsg != nil {
+		hostname = pxy.loginMsg.Hostname
+		machineCode = pxy.loginMsg.MachineCode
+		clientUser = pxy.loginMsg.User
+	}
+	if user := pxy.GetUserInfo().User; user != "" {
+		clientUser = user
+	}
+	localIP := pxy.LocalIP
+	if localIP == "" {
+		localIP = "127.0.0.1"
+	}
+	return recorder.StartConnection(audit.ConnectionInfo{
+		RunID:       pxy.userInfo.RunID,
+		ClientName:  hostname,
+		MachineCode: machineCode,
+		ClientUser:  clientUser,
+		ClientAddr:  pxy.clientAddr,
+		ProxyName:   cfg.Name,
+		ProxyType:   cfg.Type,
+		SourceAddr:  sourceAddr,
+		TargetAddr:  localIP,
+		TargetPort:  pxy.LocalPort,
+	})
 }
 
 func (pxy *BaseProxy) GetLimiter() *rate.Limiter {
@@ -325,11 +364,19 @@ func (pxy *BaseProxy) handleUserTCPConnection(userConn net.Conn) {
 
 	name := pxy.GetName()
 	proxyType := cfg.Type
+	auditConn := pxy.startAuditConnection(userConn.RemoteAddr().String())
 	metrics.Server.OpenConnection(name, proxyType)
-	inCount, outCount, _ := libio.Join(local, userConn)
+	inCount, outCount, joinErrs := libio.Join(local, userConn)
 	metrics.Server.CloseConnection(name, proxyType)
 	metrics.Server.AddTrafficIn(name, proxyType, inCount)
 	metrics.Server.AddTrafficOut(name, proxyType, outCount)
+	if auditConn != nil {
+		errMsg := ""
+		if len(joinErrs) > 0 {
+			errMsg = joinErrs[0].Error()
+		}
+		auditConn.Finish(inCount, outCount, errMsg)
+	}
 	xl.Debugf("join connections closed")
 }
 
@@ -344,6 +391,7 @@ type Options struct {
 	LocalIP            string
 	LocalPort          int
 	RemotePort         int
+	ClientAddr         string
 }
 
 func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
@@ -368,6 +416,7 @@ func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
 		ctx:           xlog.NewContext(ctx, xl),
 		userInfo:      options.UserInfo,
 		loginMsg:      options.LoginMsg,
+		clientAddr:    options.ClientAddr,
 		configurer:    configurer,
 		LocalIP:       options.LocalIP,
 		LocalPort:     options.LocalPort,

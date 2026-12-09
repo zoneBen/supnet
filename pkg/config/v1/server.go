@@ -107,6 +107,26 @@ type ServerConfig struct {
 	// LicenseFile optionally loads and activates a server license (.sigil) at
 	// startup. The license controls the maximum number of clients and proxies.
 	LicenseFile string `json:"licenseFile,omitempty"`
+
+	// LicensePublicKey optionally overrides the issuer public key persisted in
+	// the database. It is the SEC1 uncompressed public key in hex (130 chars).
+	// Vendors should build supnets with their own key or set this in config.
+	LicensePublicKey string `json:"licensePublicKey,omitempty"`
+
+	// LicenseKeyID optionally pins the SM3-derived key id for the issuer key.
+	LicenseKeyID string `json:"licenseKeyId,omitempty"`
+
+	// LicenseRequire rejects all clients when no valid license is active.
+	LicenseRequire bool `json:"licenseRequire,omitempty"`
+
+	// MachineCodeKey encrypts exported .supm machine code files. It must match
+	// the issuer's -machine-key. Empty uses a built-in compatibility key that
+	// hides the contents from casual inspection only.
+	MachineCodeKey string `json:"machineCodeKey,omitempty"`
+
+	// AuditDisabled turns off login and relay connection auditing. Auditing is
+	// enabled by default.
+	AuditDisabled bool `json:"auditDisabled,omitempty"`
 }
 
 func (c *ServerConfig) Complete() {

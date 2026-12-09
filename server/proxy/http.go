@@ -184,7 +184,13 @@ func (pxy *HTTPProxy) GetRealConn(remoteAddr string) (workConn net.Conn, err err
 	}
 
 	workConn = netpkg.WrapReadWriteCloserToConn(rwc, tmpConn)
-	workConn = netpkg.WrapStatsConn(workConn, pxy.updateStatsAfterClosedConn)
+	auditConn := pxy.startAuditConnection(remoteAddr)
+	workConn = netpkg.WrapStatsConn(workConn, func(totalRead, totalWrite int64) {
+		pxy.updateStatsAfterClosedConn(totalRead, totalWrite)
+		if auditConn != nil {
+			auditConn.Finish(totalWrite, totalRead, "")
+		}
+	})
 	metrics.Server.OpenConnection(pxy.GetName(), pxy.GetConfigurer().GetBaseConfig().Type)
 	return
 }

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SupNet 授权签发台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+    <header class="masthead">
+      <div class="brand">
+        <div class="mark">SN</div>
+        <div>
+          <div class="brand-kicker">SUPNET / LICENSE ISSUER</div>
+          <h1>授权签发台</h1>
+        </div>
+      </div>
+      <div class="key-status" id="keyStatus">
+        <span class="dot" id="keyDot"></span>
+        <span id="keyStatusText">未加载签发密钥</span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <aside class="rail">
+        <nav class="tabs" aria-label="功能">
+          <button class="tab active" data-tab="issue"><span>01</span>签发授权</button>
+          <button class="tab" data-tab="records"><span>02</span>授权记录</button>
+          <button class="tab" data-tab="verify"><span>03</span>校验授权</button>
+          <button class="tab" data-tab="settings"><span>04</span>签发设置</button>
+        </nav>
+        <div class="rail-note">
+          <p class="rail-title">签发约定</p>
+          <p>每份授权绑定一个 supnets 机器码，限额为该服务端可同时接入的 supnetc 数量与可建立的端口转发数量。</p>
+          <p>私钥只在本地进程与当前浏览器会话中使用，不会写入记录文件。</p>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <section class="panel active" id="panel-issue">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">ISSUE</div>
+              <h2>签发新授权</h2>
+              <p>填写客户与额度信息，导入客户提供的 <code>.supm</code> 机器码后生成 <code>.sigil</code>。</p>
+            </div>
+            <div class="stamp" id="issueStamp">SUPNET<br />SIGIL</div>
+          </div>
+
+          <form id="issueForm" class="form-grid" autocomplete="off">
+            <label class="field">
+              <span>许可证 ID</span>
+              <div class="inline">
+                <input id="licenseId" name="licenseId" required />
+                <button type="button" class="ghost" id="regenId">重新生成</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>客户名称</span>
+              <input id="customer" name="customer" placeholder="例如：某某科技有限公司" />
+            </label>
+            <label class="field">
+              <span>联系人</span>
+              <input id="contact" name="contact" placeholder="姓名 / 部门" />
+            </label>
+            <label class="field">
+              <span>联系邮箱</span>
+              <input id="email" name="email" type="email" placeholder="ops@example.com" />
+            </label>
+            <label class="field">
+              <span>最大客户端数 <em>0 = 不限</em></span>
+              <input id="maxClients" name="maxClients" type="number" min="0" step="1" value="10" />
+            </label>
+            <label class="field">
+              <span>最大端口转发数 <em>0 = 不限</em></span>
+              <input id="maxProxies" name="maxProxies" type="number" min="0" step="1" value="50" />
+            </label>
+            <label class="field">
+              <span>有效期</span>
+              <select id="validity" name="validity">
+                <option value="365">一年</option>
+                <option value="180">半年</option>
+                <option value="90">三个月</option>
+                <option value="0">永久</option>
+                <option value="custom">自定义日期</option>
+              </select>
+            </label>
+            <label class="field" id="customExpiryField" hidden>
+              <span>到期日期</span>
+              <input id="customExpiry" type="date" />
+            </label>
+            <label class="field span-2">
+              <span>绑定机器码 <em>留空则为不绑定机器的通用授权；支持加密 .supm</em></span>
+              <div class="inline">
+                <input id="machineCode" name="machineCode" placeholder="SUPNET-XXXXXXXX-… 或导入加密 .supm 文件" />
+                <button type="button" class="ghost" id="importMachine">导入机器码</button>
+              </div>
+            </label>
+            <label class="field span-2">
+              <span>备注</span>
+              <textarea id="note" name="note" rows="3" placeholder="合同号、部署环境、到期提醒等，仅保存在本机记录中"></textarea>
+            </label>
+            <div class="form-actions span-2">
+              <button type="submit" class="primary" id="issueButton">生成并下载 .sigil</button>
+              <span class="form-hint" id="formHint">签名使用 SM2 / SM3，与 supnets 服务端验签格式一致。</span>
+            </div>
+          </form>
+
+          <div class="result-card" id="issueResult" hidden>
+            <div class="result-head">
+              <div>
+                <div class="eyebrow">ISSUED</div>
+                <h3 id="resultTitle">授权已生成</h3>
+              </div>
+              <span class="result-badge">SIGNED</span>
+            </div>
+            <dl class="result-grid">
+              <div><dt>许可证 ID</dt><dd id="resultLicenseId"></dd></div>
+              <div><dt>Key ID</dt><dd id="resultKeyId"></dd></div>
+              <div><dt>文件</dt><dd id="resultFileName"></dd></div>
+              <div><dt>有效期至</dt><dd id="resultExpires"></dd></div>
+            </dl>
+            <div class="result-actions">
+              <button type="button" class="primary" id="downloadResult">下载授权文件</button>
+              <button type="button" class="ghost" id="copyPayload">复制载荷 JSON</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-records">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">LEDGER</div>
+              <h2>授权记录</h2>
+              <p>记录保存在签发工具本机，与私钥一起备份即可。</p>
+            </div>
+            <button type="button" class="ghost" id="refreshRecords">刷新</button>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>客户 / 许可证</th>
+                  <th>额度</th>
+                  <th>有效期</th>
+                  <th>机器码</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+            <div class="empty" id="recordsEmpty">暂无签发记录</div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-verify">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">VERIFY</div>
+              <h2>校验授权</h2>
+              <p>离线检查 <code>.sigil</code> 的签名、有效期与绑定信息。</p>
+            </div>
+          </div>
+          <form id="verifyForm" class="form-grid" autocomplete="off">
+            <label class="field span-2">
+              <span>授权内容</span>
+              <textarea id="verifyLicense" rows="5" placeholder="粘贴 base64 / hex，或选择 .sigil 文件"></textarea>
+            </label>
+            <label class="field span-2">
+              <span>签发公钥 <em>留空则使用当前加载的密钥</em></span>
+              <input id="verifyPublicKey" placeholder="04…（SEC1 未压缩公钥 hex）" />
+            </label>
+            <div class="form-actions span-2">
+              <button type="submit" class="primary">校验</button>
+              <button type="button" class="ghost" id="pickVerifyFile">选择 .sigil 文件</button>
+            </div>
+          </form>
+          <div class="verify-result" id="verifyResult" hidden>
+            <div class="verify-status" id="verifyStatus"></div>
+            <pre id="verifyPayload"></pre>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-settings">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">KEY MATERIAL</div>
+              <h2>签发设置</h2>
+              <p>加载用于签发的 SM2 私钥。推荐使用 <code>-key-file</code> 启动参数，避免私钥进入浏览器。</p>
+            </div>
+          </div>
+          <form id="keyForm" class="form-grid" autocomplete="off">
+            <label class="field span-2">
+              <span>签发私钥 <em>64 位 hex，仅保存在当前会话</em></span>
+              <input id="privateKey" type="password" spellcheck="false" autocomplete="new-password" placeholder="请输入签发私钥，或以 -key-file 启动本工具" />
+            </label>
+            <div class="form-actions span-2">
+              <button type="submit" class="primary">载入并核对</button>
+              <button type="button" class="ghost" id="clearKey">清除会话密钥</button>
+            </div>
+          </form>
+          <div class="key-card" id="keyCard">
+            <div class="key-row"><span>Key ID</span><code id="keyIdValue">—</code></div>
+            <div class="key-row"><span>公钥</span><code id="publicKeyValue">—</code></div>
+            <div class="key-row"><span>来源</span><code id="keySourceValue">—</code></div>
+          </div>
+          <div class="settings-note">
+            <p><strong>与服务端配对：</strong>supnets 的 <code>licensePublicKey</code> 必须等于此处的公钥；如使用内置 Sigil Core 验签，还需用同一密钥重建 Core。</p>
+            <p><strong>私钥安全：</strong>请离线保存签发私钥，不要提交到代码仓库或放入安装包。更换密钥后，旧授权将无法被新服务端识别。</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="machineFile" accept=".supm,.json,.txt" hidden />
+    <input type="file" id="licenseFile" accept=".sigil,.bin" hidden />
+    <script src="app.js" defer></script>
+  </body>
+</html>

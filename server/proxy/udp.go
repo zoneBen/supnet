@@ -21,11 +21,13 @@ import (
 	"net"
 	"reflect"
 	"strconv"
+	"sync"
 	"time"
 
 	"supnet/golib/errors"
 	libio "supnet/golib/io"
 
+	"supnet/pkg/audit"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/msg"
 	"supnet/pkg/proto/udp"
@@ -61,6 +63,57 @@ type UDPProxy struct {
 	checkCloseCh chan int
 
 	isClosed bool
+
+	auditMu       sync.Mutex
+	auditSessions map[string]*udpAuditSession
+	auditStopped  bool
+}
+
+// udpAuditSession aggregates traffic for one remote UDP endpoint.
+type udpAuditSession struct {
+	conn *audit.Connection
+	in   int64
+	out  int64
+}
+
+// observeUDP tracks datagrams per remote address. UDP is connectionless, so a
+// session is considered established at the first datagram and finalized when
+// the proxy closes.
+func (pxy *UDPProxy) observeUDP(addr *net.UDPAddr, fromUser bool, size int) {
+	if addr == nil {
+		return
+	}
+	key := addr.String()
+	pxy.auditMu.Lock()
+	defer pxy.auditMu.Unlock()
+	if pxy.auditStopped {
+		return
+	}
+	if pxy.auditSessions == nil {
+		pxy.auditSessions = make(map[string]*udpAuditSession)
+	}
+	session := pxy.auditSessions[key]
+	if session == nil {
+		session = &udpAuditSession{conn: pxy.startAuditConnection(key)}
+		pxy.auditSessions[key] = session
+	}
+	if fromUser {
+		session.in += int64(size)
+	} else {
+		session.out += int64(size)
+	}
+}
+
+func (pxy *UDPProxy) finishUDPAudit() {
+	pxy.auditMu.Lock()
+	defer pxy.auditMu.Unlock()
+	pxy.auditStopped = true
+	for _, session := range pxy.auditSessions {
+		if session.conn != nil {
+			session.conn.Finish(session.in, session.out, "")
+		}
+	}
+	pxy.auditSessions = nil
 }
 
 func NewUDPProxy(baseProxy *BaseProxy) Proxy {
@@ -241,7 +294,7 @@ func (pxy *UDPProxy) Run() (remoteAddr string, err error) {
 	// Response will be wrapped to be forwarded by work connection to server.
 	// Close readCh and sendCh at the end.
 	go func() {
-		udp.ForwardUserConn(udpConn, pxy.readCh, pxy.sendCh, int(pxy.serverCfg.UDPPacketSize))
+		udp.ForwardUserConnObserved(udpConn, pxy.readCh, pxy.sendCh, int(pxy.serverCfg.UDPPacketSize), pxy.observeUDP)
 		pxy.Close()
 	}()
 	return remoteAddr, nil
@@ -263,6 +316,7 @@ func (pxy *UDPProxy) Close() {
 		close(pxy.checkCloseCh)
 		close(pxy.readCh)
 		close(pxy.sendCh)
+		pxy.finishUDPAudit()
 	}
 	pxy.rc.UDPPortManager.Release(pxy.realBindPort)
 }

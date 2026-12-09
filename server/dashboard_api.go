@@ -110,7 +110,14 @@ func (svr *Service) registerRouteHandlers(helper *httppkg.RouterRegisterHelper) 
 	subRouter.HandleFunc("/access/control", svr.UpdateAccessControl).Methods("PUT")
 	subRouter.HandleFunc("/access/lookup", svr.LookupIP).Methods("GET")
 
+	// 登录与连接审计
+	subRouter.HandleFunc("/audit/logins", svr.ListAuditLogins).Methods("GET")
+	subRouter.HandleFunc("/audit/connections", svr.ListAuditConnections).Methods("GET")
+
 	// 授权配置与许可证管理
+	subRouter.HandleFunc("/license/status", svr.GetLicenseStatus).Methods("GET")
+	subRouter.HandleFunc("/license/machine-code", svr.GetMachineCode).Methods("GET")
+	subRouter.HandleFunc("/license/machine-code/export", svr.ExportMachineCode).Methods("GET")
 	subRouter.HandleFunc("/license/config", svr.GetLicenseConfig).Methods("GET")
 	subRouter.HandleFunc("/license/config", svr.UpdateLicenseConfig).Methods("PUT")
 	subRouter.HandleFunc("/licenses", svr.ListLicenses).Methods("GET")

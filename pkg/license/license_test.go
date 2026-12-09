@@ -133,6 +133,27 @@ func TestWasmWithReleaseKey(t *testing.T) {
 	}
 }
 
+func TestInspectBytes(t *testing.T) {
+	payload := []byte(`{"fmt":1,"license_id":"TEST-2026-0003","product":"supnet","modules":["supnet"],"not_before":0,"machine":{"mode":"strict","code":"SUPNET-AAAA-BBBB-CCCC-DDDD"},"max_clients":4,"max_proxies":8}`)
+	lic, err := Issue(payload, devKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, info, err := InspectBytes(lic)
+	if err != nil {
+		t.Fatalf("inspect: %v", err)
+	}
+	if string(raw) != string(payload) {
+		t.Fatalf("payload mismatch: %s", raw)
+	}
+	if info.MachineCode != "SUPNET-AAAA-BBBB-CCCC-DDDD" || info.MachineMode != "strict" {
+		t.Fatalf("machine binding: %q %q", info.MachineMode, info.MachineCode)
+	}
+	if info.MaxClients != 4 || info.MaxProxies != 8 {
+		t.Fatalf("limits: %d/%d", info.MaxClients, info.MaxProxies)
+	}
+}
+
 func TestTamperedLicenseRejected(t *testing.T) {
 	payload := []byte(`{"fmt":1,"license_id":"TEST-2026-0002","product":"supnet","modules":["supnet"],"not_before":0,"machine":{"mode":"none"}}`)
 	lic, err := Issue(payload, devKey)

@@ -31,6 +31,8 @@ func InitDatabase(db *gorm.DB) error {
 		&models.LicenseSetting{},
 		&models.License{},
 		&models.AccessControlSetting{},
+		&models.AuditLogin{},
+		&models.AuditConnection{},
 	); err != nil {
 		return err
 	}
@@ -224,6 +226,7 @@ func seedPermissions(db *gorm.DB) error {
 		{"downloads:manage", "发起下载", "operation", "downloads", "向客户端下发文件下载任务"},
 		{"licenses:view", "查看许可证", "menu", "licenses", "查看授权配置与许可证列表"},
 		{"licenses:manage", "管理许可证", "operation", "licenses", "修改授权配置、导入与删除许可证"},
+		{"audit:view", "查看审计日志", "menu", "audit", "查看登录审计与连接审计日志"},
 	}
 
 	for _, p := range permissions {
@@ -309,6 +312,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"access-control:view", "access-control:manage",
 			"downloads:view", "downloads:manage",
 			"licenses:view", "licenses:manage",
+			"audit:view",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:manage", "projects:maintain",
 			"maintenance:view", "maintenance:manage",
@@ -322,6 +326,7 @@ func assignRolePermissions(db *gorm.DB) error {
 			"access-control:view", "access-control:manage",
 			"downloads:view", "downloads:manage",
 			"licenses:view", "licenses:manage",
+			"audit:view",
 			"apps:view", "apps:manage",
 			"projects:view", "projects:maintain",
 			"maintenance:view", "maintenance:manage",

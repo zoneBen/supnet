@@ -14,6 +14,7 @@ help:
 	@echo
 	@echo "本地构建:"
 	@echo "  quick                  快速构建（当前平台）"
+	@echo "  license-issuer         构建厂商侧授权签发工具"
 	@echo "  local                  构建所有本地平台版本"
 	@echo "  build-amd64            只构建 amd64 架构"
 	@echo "  build-arm              只构建 arm/armv7 架构"
@@ -74,7 +75,7 @@ DOCKER_CMD ?= docker
 # 目标架构
 PLATFORMS := amd64 arm arm64
 
-.PHONY: all env fmt build vet clean quick server client test
+.PHONY: all env fmt build vet clean quick server client license-issuer test
 .PHONY: local docker docker-image docker-clean
 .PHONY: release compress info cross-test
 
@@ -115,6 +116,12 @@ client:
 	@mkdir -p $(BIN_DIR)
 	@echo "Building supnetc..."
 	@env CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" $(BUILDFLAGS) -tags frpc -o $(BIN_DIR)/supnetc ./cmd/supnetc
+
+# 构建厂商侧授权签发工具
+license-issuer:
+	@mkdir -p $(BIN_DIR)
+	@echo "Building supnet-license-issuer..."
+	@env CGO_ENABLED=0 $(GO) build -trimpath -o $(BIN_DIR)/supnet-license-issuer ./license-issuer
 
 # 快速编译（仅本地开发版）
 quick: env

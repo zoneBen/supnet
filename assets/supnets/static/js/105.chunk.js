@@ -857,7 +857,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       };
     }();
     var deleteRecord = function deleteRecord(record) {
-      var modal = (__webpack_require__(5826)/* .Modal */ .aF);
+      var modal = (__webpack_require__(3306)/* .Modal */ .aF);
       modal.confirm({
         title: '确认删除',
         content: "\u786E\u5B9A\u8981\u5220\u9664\u9879\u76EE\u300C".concat(record.projectName, "\u300D\u7684\u7EF4\u62A4\u8BB0\u5F55\u5417\uFF1F"),

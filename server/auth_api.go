@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"supnet/pkg/audit"
 	"supnet/pkg/models"
 	"supnet/pkg/services"
 	httppkg "supnet/pkg/util/http"
@@ -11,10 +12,11 @@ import (
 
 type AuthAPIService struct {
 	service *services.UserService
+	audit   *audit.Recorder
 }
 
-func NewAuthAPIService(service *services.UserService) *AuthAPIService {
-	return &AuthAPIService{service: service}
+func NewAuthAPIService(service *services.UserService, recorder *audit.Recorder) *AuthAPIService {
+	return &AuthAPIService{service: service, audit: recorder}
 }
 
 func (s *AuthAPIService) RegisterRoutes(helper *httppkg.RouterRegisterHelper) {
@@ -68,7 +70,8 @@ func (s *AuthAPIService) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user, perms, err := s.service.GetUserByLoginNameWithPermissions(req.LoginName)
-	if err != nil {
+	if err != nil || user == nil {
+		s.audit.LogLogin("", req.LoginName, audit.ClientIP(r), r.UserAgent(), false, "用户名或密码错误")
 		w.WriteHeader(http.StatusUnauthorized)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"code": 401,
@@ -78,6 +81,7 @@ func (s *AuthAPIService) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !services.CheckPassword(req.Password, user.PasswordHash) {
+		s.audit.LogLogin(user.ID, req.LoginName, audit.ClientIP(r), r.UserAgent(), false, "用户名或密码错误")
 		w.WriteHeader(http.StatusUnauthorized)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"code": 401,
@@ -87,6 +91,7 @@ func (s *AuthAPIService) Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !user.IsValid() {
+		s.audit.LogLogin(user.ID, req.LoginName, audit.ClientIP(r), r.UserAgent(), false, "账号已被禁用或已过期")
 		w.WriteHeader(http.StatusForbidden)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"code": 403,
@@ -109,6 +114,7 @@ func (s *AuthAPIService) Login(w http.ResponseWriter, r *http.Request) {
 
 	token, err := auth.GenerateToken(userCtx)
 	if err != nil {
+		s.audit.LogLogin(user.ID, req.LoginName, audit.ClientIP(r), r.UserAgent(), false, "生成令牌失败")
 		w.WriteHeader(http.StatusInternalServerError)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
 			"code": 500,
@@ -116,6 +122,7 @@ func (s *AuthAPIService) Login(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	s.audit.LogLogin(user.ID, req.LoginName, audit.ClientIP(r), r.UserAgent(), true, "登录成功")
 
 	resp := loginResponse{
 		Token: token,

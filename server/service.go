@@ -35,6 +35,7 @@ import (
 	"supnet/golib/net/mux"
 
 	"supnet/pkg/access"
+	"supnet/pkg/audit"
 	"supnet/pkg/auth"
 	v1 "supnet/pkg/config/v1"
 	"supnet/pkg/database"
@@ -51,6 +52,7 @@ import (
 	"supnet/pkg/util/cert"
 	httppkg "supnet/pkg/util/http"
 	"supnet/pkg/util/log"
+	"supnet/pkg/util/machine"
 	netpkg "supnet/pkg/util/net"
 	"supnet/pkg/util/tcpmux"
 	"supnet/pkg/util/util"
@@ -130,6 +132,9 @@ type Service struct {
 	accessSettingService *services.AccessSettingService
 	// 授权配置与许可证记录
 	licenseService *services.LicenseService
+
+	// 登录与连接审计
+	auditRecorder *audit.Recorder
 
 	// 数据库连接
 	db *gorm.DB
@@ -277,8 +282,16 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 	// 创建端口绑定服务
 	portBindingService := services.NewPortBindingService(db)
 
+	// 审计记录器（全局默认，供代理数据面使用）
+	var auditRecorder *audit.Recorder
+	if !cfg.AuditDisabled {
+		auditRecorder = audit.New(db)
+		auditRecorder.MarkInterrupted()
+		auditRecorder.SetDefault()
+	}
+
 	// 创建认证 API 服务
-	authAPIService := NewAuthAPIService(userService)
+	authAPIService := NewAuthAPIService(userService, auditRecorder)
 
 	// 初始化 JWT 密钥
 	serverauth.InitJWT(cfg.WebServer.Password)
@@ -316,6 +329,7 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 		accessCtrl:                  accessCtrl,
 		accessSettingService:        accessSettingService,
 		licenseService:              licenseService,
+		auditRecorder:               auditRecorder,
 		tlsConfig:                   tlsConfig,
 		cfg:                         cfg,
 		ctx:                         context.Background(),
@@ -338,6 +352,9 @@ func NewService(cfg *v1.ServerConfig) (*Service, error) {
 
 	// 初始化机器别名缓存
 	svr.refreshMachineAliasCache()
+	if err := svr.applyLicenseConfig(cfg); err != nil {
+		return nil, err
+	}
 	if err := svr.reloadLicense(); err != nil {
 		return nil, err
 	}
@@ -553,6 +570,44 @@ func (svr *Service) idleReaperWorker(ctx context.Context) {
 	}
 }
 
+// applyLicenseConfig lets a deployment pin the issuer public key from config
+// instead of the value seeded in the database. This is the recommended way for
+// vendors to ship supnets with their own signing key.
+func (svr *Service) applyLicenseConfig(cfg *v1.ServerConfig) error {
+	if svr.licenseService == nil || cfg == nil {
+		return nil
+	}
+	publicKey := strings.TrimSpace(cfg.LicensePublicKey)
+	keyID := strings.TrimSpace(cfg.LicenseKeyID)
+	if publicKey == "" && keyID == "" && !cfg.LicenseRequire {
+		return nil
+	}
+	setting, err := svr.licenseService.GetSetting()
+	if err != nil {
+		return err
+	}
+	if setting == nil {
+		setting = &models.LicenseSetting{Key: "default", Enabled: true}
+	}
+	changed := false
+	if publicKey != "" && setting.TrustedPublicKey != publicKey {
+		setting.TrustedPublicKey = publicKey
+		changed = true
+	}
+	if keyID != "" && setting.TrustedKeyID != keyID {
+		setting.TrustedKeyID = keyID
+		changed = true
+	}
+	if cfg.LicenseRequire && !setting.RequireLicense {
+		setting.RequireLicense = true
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	return svr.licenseService.SaveSetting(setting)
+}
+
 // reloadLicense refreshes the cached server license from the database.
 func (svr *Service) reloadLicense() error {
 	if svr.licenseService == nil {
@@ -568,7 +623,7 @@ func (svr *Service) reloadLicense() error {
 		if getErr != nil {
 			return getErr
 		}
-		if l != nil && l.IsValid(time.Now().Unix()) {
+		if l != nil && l.IsValid(time.Now().Unix()) && licenseMatchesMachine(l) {
 			active = l
 		}
 	}
@@ -577,6 +632,15 @@ func (svr *Service) reloadLicense() error {
 	svr.activeLicense = active
 	svr.licenseMu.Unlock()
 	return nil
+}
+
+// licenseMatchesMachine reports whether a persisted license is bound to this
+// host. Unbound licenses (empty machine code) are accepted.
+func licenseMatchesMachine(l *models.License) bool {
+	if l == nil || l.MachineCode == "" {
+		return true
+	}
+	return strings.EqualFold(strings.TrimSpace(l.MachineCode), machine.GenerateServerMachineCode())
 }
 
 func (svr *Service) licenseSnapshot() (*models.LicenseSetting, *models.License) {
@@ -668,15 +732,25 @@ func (svr *Service) loadLicenseFile(path string) error {
 	if err != nil {
 		return fmt.Errorf("verify license: %w", err)
 	}
+	if info.Product != "" && !strings.EqualFold(info.Product, "supnet") {
+		return fmt.Errorf("license product %q is not supnet", info.Product)
+	}
+	if len(info.Modules) > 0 && !containsFold(info.Modules, "supnet") {
+		return fmt.Errorf("license does not include the supnet module")
+	}
+	if err := checkLicenseMachine(info); err != nil {
+		return err
+	}
 	l := &models.License{
-		ID:         info.LicenseID,
-		Product:    info.Product,
-		Modules:    strings.Join(info.Modules, ","),
-		MaxClients: info.MaxClients,
-		MaxProxies: info.MaxProxies,
-		NotBefore:  info.NotBefore,
-		ExpiresAt:  info.ExpiresAt,
-		Status:     1,
+		ID:          info.LicenseID,
+		Product:     info.Product,
+		Modules:     strings.Join(info.Modules, ","),
+		MaxClients:  info.MaxClients,
+		MaxProxies:  info.MaxProxies,
+		NotBefore:   info.NotBefore,
+		ExpiresAt:   info.ExpiresAt,
+		MachineCode: info.MachineCode,
+		Status:      1,
 	}
 	if err := svr.licenseService.Upsert(l); err != nil {
 		return err
@@ -768,6 +842,9 @@ func (svr *Service) Close() error {
 		svr.listener = nil
 	}
 	svr.ctlManager.Close()
+	if svr.auditRecorder != nil {
+		svr.auditRecorder.Flush()
+	}
 	if svr.cancel != nil {
 		svr.cancel()
 	}

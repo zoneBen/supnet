@@ -115,6 +115,12 @@ const routes = [
         name: 'Licenses',
         component: () => import('@/pages/licenses/LicenseList.vue'),
         meta: { requiresAuth: true, permissions: ['licenses:view'] }
+      },
+      {
+        path: 'audit',
+        name: 'Audit',
+        component: () => import('@/pages/audit/AuditLog.vue'),
+        meta: { requiresAuth: true, permissions: ['audit:view'] }
       }
     ]
   },

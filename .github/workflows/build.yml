@@ -86,6 +86,9 @@ jobs:
           # 客户端不依赖 SQLite，保持纯 Go 静态构建
           CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags frpc -ldflags "$LDFLAGS" \
             -o "dist/supnetc${EXT}" ./cmd/supnetc
+          # 厂商侧授权签发工具，纯 Go 静态构建
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "$LDFLAGS" \
+            -o "dist/supnet-license-issuer${EXT}" ./license-issuer
 
       - name: Package
         env:
@@ -97,7 +100,8 @@ jobs:
           mkdir -p "$DIR"
           cp dist/* "$DIR"/
           cp -f supnets.toml supnetc.toml LICENSE README.md "$DIR"/ 2>/dev/null || true
-          chmod 0755 "$DIR"/supnets* 2>/dev/null || true
+          cp -f license-issuer/README.md "$DIR"/LICENSE-ISSUER.md 2>/dev/null || true
+          chmod 0755 "$DIR"/supnets* "$DIR"/supnet-license-issuer* 2>/dev/null || true
           if [ "${{ matrix.goos }}" = "windows" ]; then
             ( cd pkg && zip -X -r "../dist/${NAME}.zip" "$NAME" >/dev/null )
             ARCHIVE="${NAME}.zip"

@@ -554,6 +554,7 @@ func (ctl *Control) RegisterProxy(pxyMsg *msg.NewProxy) (remoteAddr string, err 
 		LocalIP:            pxyMsg.LocalIP,
 		LocalPort:          pxyMsg.LocalPort,
 		RemotePort:         pxyMsg.RemotePort,
+		ClientAddr:         ctl.conn.RemoteAddr().String(),
 	})
 	if err != nil {
 		return remoteAddr, err

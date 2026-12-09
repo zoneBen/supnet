@@ -51,6 +51,7 @@ type Info struct {
 	NotBefore      int64    `json:"notBefore"`
 	ExpiresAt      int64    `json:"expiresAt,omitempty"`
 	MachineMode    string   `json:"machineMode,omitempty"`
+	MachineCode    string   `json:"machineCode,omitempty"`
 	MachineScoreBP int      `json:"machineScoreBp,omitempty"`
 	MaxClients     int      `json:"maxClients,omitempty"`
 	MaxProxies     int      `json:"maxProxies,omitempty"`
@@ -66,6 +67,7 @@ type payload struct {
 	ExpiresAt int64    `json:"expires_at"`
 	Machine   struct {
 		Mode string `json:"mode"`
+		Code string `json:"code,omitempty"`
 	} `json:"machine"`
 	// SupNet product extension. Unknown fields are ignored by Sigil Core but
 	// remain part of the signed payload.
@@ -95,6 +97,7 @@ func (p *payload) info() *Info {
 		NotBefore:   p.NotBefore,
 		ExpiresAt:   p.ExpiresAt,
 		MachineMode: p.Machine.Mode,
+		MachineCode: p.Machine.Code,
 		MaxClients:  maxClients,
 		MaxProxies:  maxProxies,
 	}

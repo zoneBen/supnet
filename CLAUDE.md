@@ -84,6 +84,7 @@ Line length limit: 160 chars.
 cmd/
   supnets/     # server entry point (main.go → cobra Execute)
   supnetc/     # client entry point (main.go → sub.Execute())
+license-issuer/ # vendor-side offline license issuer (Go + embedded UI)
 server/        # server-side logic: Service, control, dashboard API, proxy mgmt
   control.go   # ControlManager + per-client Control
   service.go   # top-level Service struct and Run()
@@ -110,7 +111,11 @@ pkg/           # shared packages
   config/      # config types, loading, validation (v1/ current, legacy/ INI support)
   msg/         # protocol message types + MachineInfo heartbeat extension
   auth/        # auth methods (token, oidc)
+  audit/       # async login + relay connection audit recorder
   database/    # GORM + SQLite init, auto-migration, seed data
+  geoip/       # embedded qqwry.dat IPv4 geolocation
+  license/     # .sigil parsing, SM2/SM3 verification, reference issuer
+  machinecode/ # AES-256-GCM sealed .supm machine fingerprint files
   models/      # GORM models: User, Role, UserRole, MachineAlias
   services/    # business logic: UserService, MachineAliasService
   nathole/     # STUN / NAT hole punching
@@ -186,6 +191,15 @@ Shell / terminal API (tunnelled over control connection):
 - `POST /api/clients/{id}/shell/input` — send input
 - `POST /api/clients/{id}/shell/resize` — resize TTY
 
+Audit API in `server/audit_api.go`:
+- `GET /api/audit/logins` — login audit (user, IP, qqwry location, result, time)
+- `GET /api/audit/connections` — relay connection audit (source, target, protocol, relay client, traffic, time)
+
+License API in `server/license_api.go`:
+- `GET /api/license/status` — machine code, active license, quota usage
+- `GET /api/license/machine-code` — export the server machine fingerprint
+- `POST /api/licenses/import` — verify and import a signed `.sigil`
+
 User management API in `server/user_api.go`:
 - `GET/POST /api/users` — list/create users
 - `GET/PUT/DELETE /api/users/{id}` — get/update/delete user
@@ -211,7 +225,7 @@ Two response envelope patterns coexist:
 - DB file: `supnet.db` (in working directory by default)
 - Initialized in `pkg/database/init.go` — `InitDatabase(db)` auto-migrates and seeds
 - Default admin: `admin` / `admin123` (role `admin`, 10-year validity)
-- Models: `User`, `Role`, `UserRole` (many-to-many), `MachineAlias`
+- Models: `User`, `Role`, `UserRole` (many-to-many), `MachineAlias`, `License`, `LicenseSetting`, `AuditLogin`, `AuditConnection`
 - Password hashing: bcrypt (`pkg/services/user_service.go`)
 - Status values: 1=normal, 2=frozen, 3=expired
 - Proxy/runtime state is in-memory only, not persisted

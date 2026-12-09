@@ -31,8 +31,8 @@ import (
 // .sigil file. The payload must be the exact JSON bytes that were signed; this
 // function does not re-serialize it.
 //
-// This is a reference issuer for development and testing. Production issuance
-// should use the StockForge license-issuer or another vetted signer.
+// The standalone license-issuer tool in this repository uses this function, so
+// signatures are byte-compatible with the server verifier.
 func Issue(payloadJSON []byte, privateKeyHex string) ([]byte, error) {
 	var probe struct {
 		Fmt       int    `json:"fmt"`

@@ -39,7 +39,22 @@ func GetContent(m *msg.UDPPacket) (buf []byte, err error) {
 	return
 }
 
+// PacketObserver is notified for each forwarded UDP datagram. fromUser is true
+// for datagrams sent by the remote user towards the target.
+type PacketObserver func(source *net.UDPAddr, fromUser bool, size int)
+
 func ForwardUserConn(udpConn *net.UDPConn, readCh <-chan *msg.UDPPacket, sendCh chan<- *msg.UDPPacket, bufSize int) {
+	ForwardUserConnObserved(udpConn, readCh, sendCh, bufSize, nil)
+}
+
+// ForwardUserConnObserved is ForwardUserConn with an optional packet observer.
+func ForwardUserConnObserved(
+	udpConn *net.UDPConn,
+	readCh <-chan *msg.UDPPacket,
+	sendCh chan<- *msg.UDPPacket,
+	bufSize int,
+	observe PacketObserver,
+) {
 	// read
 	go func() {
 		for udpMsg := range readCh {
@@ -47,7 +62,10 @@ func ForwardUserConn(udpConn *net.UDPConn, readCh <-chan *msg.UDPPacket, sendCh 
 			if err != nil {
 				continue
 			}
-			_, _ = udpConn.WriteToUDP(buf, udpMsg.RemoteAddr)
+			written, err := udpConn.WriteToUDP(buf, udpMsg.RemoteAddr)
+			if err == nil && observe != nil {
+				observe(udpMsg.RemoteAddr, false, written)
+			}
 		}
 	}()
 
@@ -64,6 +82,9 @@ func ForwardUserConn(udpConn *net.UDPConn, readCh <-chan *msg.UDPPacket, sendCh 
 
 		select {
 		case sendCh <- udpMsg:
+			if observe != nil {
+				observe(remoteAddr, true, n)
+			}
 		default:
 		}
 	}

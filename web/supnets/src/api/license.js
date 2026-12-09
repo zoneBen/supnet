@@ -1,5 +1,19 @@
 import request from '@/utils/request';
 
+export async function getLicenseStatus() {
+  const res = await request.get('/license/status');
+  return res.data || {};
+}
+
+export async function getMachineCode() {
+  const res = await request.get('/license/machine-code');
+  return res.data || {};
+}
+
+export async function downloadMachineCode() {
+  return await request.get('/license/machine-code/export', { responseType: 'blob' });
+}
+
 export async function getLicenseConfig() {
   const res = await request.get('/license/config');
   return res.data || {};
@@ -40,6 +54,9 @@ export async function activateLicense(id) {
 }
 
 export default {
+  getLicenseStatus,
+  getMachineCode,
+  downloadMachineCode,
   getLicenseConfig,
   updateLicenseConfig,
   listLicenses,

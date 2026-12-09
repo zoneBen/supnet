@@ -7,7 +7,8 @@
   "expires_at": 1893456000,
   "modules": ["supnet"],
   "machine": {
-    "mode": "none"
+    "mode": "strict",
+    "code": "SUPNET-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"
   },
   "max_clients": 10,
   "max_proxies": 20,

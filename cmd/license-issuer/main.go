@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Command license-issuer is a reference tool for signing Sigil-compatible
-// .sigil licenses for supnetc. Production issuance should use the StockForge
-// license-issuer with the same issuer key.
+// Command license-issuer is a headless CLI for signing Sigil-compatible .sigil
+// licenses for supnets. Most vendors should use the standalone offline issuer
+// in ../../license-issuer instead; this command is useful for automation.
 package main
 
 import (

@@ -25,7 +25,9 @@ import (
 	"github.com/gorilla/mux"
 
 	"supnet/pkg/license"
+	"supnet/pkg/machinecode"
 	"supnet/pkg/models"
+	"supnet/pkg/util/machine"
 	serverauth "supnet/server/auth"
 )
 
@@ -36,6 +38,75 @@ func writeLicenseJSON(w http.ResponseWriter, code int, msg string, data interfac
 		"msg":  msg,
 		"data": data,
 	})
+}
+
+// GetLicenseStatus returns the machine code and the active authorization in a
+// single response, which is what the simplified license page needs.
+// GET /api/license/status
+func (svr *Service) GetLicenseStatus(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
+		return
+	}
+	if svr.licenseService == nil {
+		writeLicenseJSON(w, 500, "许可证服务未初始化", nil)
+		return
+	}
+	setting, active := svr.licenseSnapshot()
+	if setting == nil {
+		s, err := svr.licenseService.GetSetting()
+		if err != nil {
+			writeLicenseJSON(w, 500, err.Error(), nil)
+			return
+		}
+		setting = s
+	}
+	profile := machine.ServerMachineProfile()
+	writeLicenseJSON(w, 200, "", map[string]interface{}{
+		"config":           setting,
+		"active":           active,
+		"machineCode":      profile.MachineCode,
+		"hostname":         profile.Hostname,
+		"os":               profile.OS,
+		"arch":             profile.Arch,
+		"profile":          profile,
+		"connectedClients": len(svr.ctlManager.GetAllControls()),
+		"activeProxies":    svr.pxyManager.Count(),
+		"now":              time.Now().Unix(),
+	})
+}
+
+// GetMachineCode returns this server's machine fingerprint for license
+// binding. The response can be saved as a .supm file by the dashboard.
+// GET /api/license/machine-code
+func (svr *Service) GetMachineCode(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
+		return
+	}
+	writeLicenseJSON(w, 200, "", machine.ServerMachineProfile())
+}
+
+// ExportMachineCode returns an encrypted .supm file for the license issuer.
+// GET /api/license/machine-code/export
+func (svr *Service) ExportMachineCode(w http.ResponseWriter, r *http.Request) {
+	if !serverauth.RequirePermission(w, r, "licenses:view") {
+		return
+	}
+	secret := ""
+	if svr.cfg != nil {
+		secret = svr.cfg.MachineCodeKey
+	}
+	profile := machine.ServerMachineProfile()
+	data, err := machinecode.Seal(machinecode.FromProfile(profile), secret)
+	if err != nil {
+		writeLicenseJSON(w, 500, err.Error(), nil)
+		return
+	}
+	filename := "supnets-machine-" + strings.ReplaceAll(profile.MachineCode, "-", "") + ".supm"
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Header().Set("Content-Disposition", "attachment; filename=\""+filename+"\"")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
 }
 
 // GetLicenseConfig returns the persisted licensing configuration.
@@ -193,6 +264,10 @@ func (svr *Service) ActivateLicense(w http.ResponseWriter, r *http.Request) {
 		writeLicenseJSON(w, 404, "许可证未找到", nil)
 		return
 	}
+	if !licenseMatchesMachine(l) {
+		writeLicenseJSON(w, 400, "许可证绑定的机器码与本机不匹配", nil)
+		return
+	}
 	setting, err := svr.licenseService.GetSetting()
 	if err != nil {
 		writeLicenseJSON(w, 500, err.Error(), nil)
@@ -219,6 +294,7 @@ func (svr *Service) ImportLicense(w http.ResponseWriter, r *http.Request) {
 	if !serverauth.RequirePermission(w, r, "licenses:manage") {
 		return
 	}
+	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 	var req struct {
 		License  string `json:"license"` // base64 or hex
 		Comment  string `json:"comment"`
@@ -247,16 +323,29 @@ func (svr *Service) ImportLicense(w http.ResponseWriter, r *http.Request) {
 		writeLicenseJSON(w, 400, "许可证验签失败: "+err.Error(), nil)
 		return
 	}
+	if info.Product != "" && !strings.EqualFold(info.Product, "supnet") {
+		writeLicenseJSON(w, 400, "许可证产品不匹配: "+info.Product, nil)
+		return
+	}
+	if len(info.Modules) > 0 && !containsFold(info.Modules, "supnet") {
+		writeLicenseJSON(w, 400, "许可证未包含 supnet 模块", nil)
+		return
+	}
+	if err := checkLicenseMachine(info); err != nil {
+		writeLicenseJSON(w, 400, err.Error(), nil)
+		return
+	}
 	l := &models.License{
-		ID:         info.LicenseID,
-		Product:    info.Product,
-		Modules:    strings.Join(info.Modules, ","),
-		MaxClients: info.MaxClients,
-		MaxProxies: info.MaxProxies,
-		NotBefore:  info.NotBefore,
-		ExpiresAt:  info.ExpiresAt,
-		Status:     1,
-		Comment:    req.Comment,
+		ID:          info.LicenseID,
+		Product:     info.Product,
+		Modules:     strings.Join(info.Modules, ","),
+		MaxClients:  info.MaxClients,
+		MaxProxies:  info.MaxProxies,
+		NotBefore:   info.NotBefore,
+		ExpiresAt:   info.ExpiresAt,
+		MachineCode: info.MachineCode,
+		Status:      1,
+		Comment:     req.Comment,
 	}
 	svr.applyLicenseDefaults(l)
 	if err := svr.licenseService.Upsert(l); err != nil {
@@ -272,6 +361,32 @@ func (svr *Service) ImportLicense(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = svr.reloadLicense()
 	writeLicenseJSON(w, 200, "", l)
+}
+
+// checkLicenseMachine enforces machine binding declared in the signed payload.
+func checkLicenseMachine(info *license.Info) error {
+	mode := strings.ToLower(strings.TrimSpace(info.MachineMode))
+	code := strings.TrimSpace(info.MachineCode)
+	if mode == "strict" && code == "" {
+		return errLicenseMachineMissing
+	}
+	if code == "" {
+		return nil
+	}
+	current := machine.GenerateServerMachineCode()
+	if !strings.EqualFold(code, current) {
+		return &licenseInputError{msg: "许可证与本机机器码不匹配（授权机器码 " + code + "，本机 " + current + "）"}
+	}
+	return nil
+}
+
+func containsFold(values []string, want string) bool {
+	for _, value := range values {
+		if strings.EqualFold(strings.TrimSpace(value), want) {
+			return true
+		}
+	}
+	return false
 }
 
 func (svr *Service) applyLicenseDefaults(l *models.License) {
@@ -311,8 +426,9 @@ func decodeLicenseInput(s string) ([]byte, error) {
 }
 
 var (
-	errEmptyLicense       = &licenseInputError{"许可证内容为空"}
-	errBadLicenseEncoding = &licenseInputError{"许可证需为 base64 或 hex 编码"}
+	errEmptyLicense          = &licenseInputError{"许可证内容为空"}
+	errBadLicenseEncoding    = &licenseInputError{"许可证需为 base64 或 hex 编码"}
+	errLicenseMachineMissing = &licenseInputError{"许可证要求绑定机器码，但未包含机器码"}
 )
 
 type licenseInputError struct{ msg string }

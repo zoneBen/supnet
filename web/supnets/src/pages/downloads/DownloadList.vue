@@ -98,7 +98,7 @@
 <script setup>
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue';
 import { message } from 'ant-design-vue';
-import clientApi from '@/api/client';
+import { getClientList } from '@/api/client';
 import { startDownload, getDownloadTasks } from '@/api/download';
 
 const clients = ref([]);
@@ -153,7 +153,7 @@ function formatTime(ts) {
 async function loadClients() {
   loadingClients.value = true;
   try {
-    const res = await clientApi.getClientList();
+    const res = await getClientList();
     clients.value = Array.isArray(res) ? res : (res.data || []);
   } catch (err) {
     message.error(err.message || '加载客户端失败');

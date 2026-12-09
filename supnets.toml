@@ -22,6 +22,11 @@ allowPorts = [
 
 # 服务端授权（可选）：启动时验签 .sigil 并自动设为当前授权
 # licenseFile = "/etc/supnet/supnets.sigil"
+# 厂商签发公钥（SEC1 未压缩 hex）。留空时使用数据库中的默认值。
+# licensePublicKey = "04..."
+# licenseKeyId = "..."
+# 机器码文件加密密钥，需与签发工具 -machine-key 一致
+# machineCodeKey = "..."
 
 # 区域 / IP 段访问控制（也可在控制台配置，配置会持久化到数据库）
 # [accessControl]

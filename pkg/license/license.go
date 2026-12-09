@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Package license verifies Sigil (.sigil) licenses inside supnetc using the
-// embedded Sigil Core WebAssembly module.
+// Package license verifies Sigil (.sigil) licenses for supnets. Verification
+// can use the embedded Sigil Core WebAssembly module or the Go SM2/SM3 path.
 package license
 
 import (
@@ -239,6 +239,31 @@ func (v *Verifier) Status(ctx context.Context) (*Info, *coreResponse, error) {
 func VerifyBytes(licenseBytes []byte, issuerPublicKeyHex string) (*Info, error) {
 	v := &Verifier{cfg: Config{IssuerPublicKey: issuerPublicKeyHex}}
 	return v.verifyGo(licenseBytes)
+}
+
+// InspectBytes extracts the signed payload and parsed info from a .sigil file
+// without verifying its signature. Callers must verify separately before
+// trusting the result.
+func InspectBytes(licenseBytes []byte) (json.RawMessage, *Info, error) {
+	if len(licenseBytes) < 85 || string(licenseBytes[:6]) != licenseMagic {
+		return nil, nil, fmt.Errorf("license: invalid license format")
+	}
+	if licenseBytes[6] != 1 {
+		return nil, nil, fmt.Errorf("license: unsupported license version %d", licenseBytes[6])
+	}
+	payloadLen := binary.LittleEndian.Uint32(licenseBytes[9:13])
+	if payloadLen == 0 || payloadLen > 1<<20 {
+		return nil, nil, fmt.Errorf("license: invalid payload length")
+	}
+	if len(licenseBytes) != int(85+payloadLen) {
+		return nil, nil, fmt.Errorf("license: truncated or trailing data")
+	}
+	payloadJSON := append(json.RawMessage(nil), licenseBytes[13:13+payloadLen]...)
+	info, err := parseInfo(licenseBytes)
+	if err != nil {
+		return nil, nil, err
+	}
+	return payloadJSON, info, nil
 }
 
 // verifyGo validates a license with SM2/SM3 in Go, without the Wasm core.

@@ -143,6 +143,27 @@ udpPacketSize = 1500
 # Retention time for NAT hole punching strategy data.
 natholeAnalysisDataReserveHours = 168
 
+# Server license (.sigil) issued by the SupNet license issuer.
+# The license controls the maximum number of concurrent supnetc clients and
+# the maximum number of registered proxies/port forwards for this server.
+# licenseFile = "/etc/supnet/supnets.sigil"
+#
+# Vendor issuer public key (SEC1 uncompressed hex, 130 characters). Set this to
+# the public key shown by license-issuer so the server trusts your signatures.
+# licensePublicKey = "04..."
+# licenseKeyId = "..."
+# Reject all clients when no valid license is active.
+# licenseRequire = false
+#
+# AES-256-GCM key for exported .supm machine code files. It must match the
+# issuer's -machine-key. Empty uses a built-in compatibility key that only
+# hides the content from casual inspection.
+# machineCodeKey = "your-deployment-secret"
+#
+# Login and relay connection auditing is enabled by default. Set this to true
+# to turn it off (not recommended for production compliance).
+# auditDisabled = false
+
 # ssh tunnel gateway
 # If you want to enable this feature, the bindPort parameter is required, while others are optional.
 # By default, this feature is disabled. It will be enabled if bindPort is greater than 0.

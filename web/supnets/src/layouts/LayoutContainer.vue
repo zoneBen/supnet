@@ -62,6 +62,10 @@
           <component :is="LockOutlined" />
           <span>许可证</span>
         </a-menu-item>
+        <a-menu-item v-if="userStore.hasPermission('audit:view')" key="/audit" path="/audit">
+          <component :is="AuditOutlined" />
+          <span>审计日志</span>
+        </a-menu-item>
         <a-menu-item v-if="userStore.hasPermission('apps:view')" key="/apps" path="/apps">
           <component :is="AppstoreOutlined" />
           <span>应用管理</span>
@@ -218,6 +222,7 @@ import {
   ApartmentOutlined,
   LinkOutlined,
   DownloadOutlined,
+  AuditOutlined,
   AppstoreOutlined,
   ProjectOutlined,
   FileTextOutlined,
