@@ -24,17 +24,17 @@ concurrency:
 jobs:
   build:
     name: build ${{ matrix.goos }}/${{ matrix.goarch }}${{ matrix.suffix }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { goos: linux,   goarch: amd64 }
-          - { goos: linux,   goarch: arm64 }
-          - { goos: linux,   goarch: arm,    goarm: '7', suffix: v7 }
-          - { goos: windows, goarch: amd64,  ext: '.exe' }
-          - { goos: darwin,  goarch: amd64 }
-          - { goos: darwin,  goarch: arm64 }
+          - { runner: ubuntu-latest,  goos: linux,   goarch: amd64, cc: gcc,                      apt: '' }
+          - { runner: ubuntu-latest,  goos: linux,   goarch: arm64, cc: aarch64-linux-gnu-gcc,    apt: 'gcc-aarch64-linux-gnu' }
+          - { runner: ubuntu-latest,  goos: linux,   goarch: arm,   goarm: '7', suffix: v7, cc: arm-linux-gnueabihf-gcc, apt: 'gcc-arm-linux-gnueabihf' }
+          - { runner: ubuntu-latest,  goos: windows, goarch: amd64, ext: '.exe', cc: x86_64-w64-mingw32-gcc, apt: 'gcc-mingw-w64-x86-64' }
+          - { runner: macos-15-intel, goos: darwin,  goarch: amd64, cc: clang,                    apt: '' }
+          - { runner: macos-15,       goos: darwin,  goarch: arm64, cc: clang,                    apt: '' }
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,6 +46,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+
+      - name: Install cross toolchain
+        if: matrix.apt != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ${{ matrix.apt }}
 
       - name: Determine version
         id: version
@@ -64,7 +70,7 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
-          CGO_ENABLED: '0'
+          CC: ${{ matrix.cc }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
@@ -74,9 +80,11 @@ jobs:
           EXT="${{ matrix.ext }}"
           LDFLAGS="-s -w -X supnet/pkg/util/version.version=${VERSION}"
           mkdir -p dist
-          go build -trimpath -buildvcs=false -tags frps -ldflags "$LDFLAGS" \
+          # 服务端依赖 cgo 版 SQLite（mattn/go-sqlite3）
+          CGO_ENABLED=1 go build -trimpath -buildvcs=false -tags frps -ldflags "$LDFLAGS" \
             -o "dist/supnets${EXT}" ./cmd/supnets
-          go build -trimpath -buildvcs=false -tags frpc -ldflags "$LDFLAGS" \
+          # 客户端不依赖 SQLite，保持纯 Go 静态构建
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags frpc -ldflags "$LDFLAGS" \
             -o "dist/supnetc${EXT}" ./cmd/supnetc
 
       - name: Package

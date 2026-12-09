@@ -1,4 +1,4 @@
-//go:build !sqlite_modernc
+//go:build cgo && !sqlite_modernc
 
 package database
 

@@ -40,7 +40,11 @@ supnet_<version>_<os>_<arch>[v7]/
 
 ## 3. 二进制构建要求
 
-- `CGO_ENABLED=0`：纯静态编译，不依赖系统 C 库
+- **supnets（服务端）**：`CGO_ENABLED=1`，使用 cgo 版 SQLite（`mattn/go-sqlite3`）。
+  - Linux amd64 使用系统 gcc；arm64/armv7 使用交叉 gcc；Windows 使用 mingw-w64；macOS 在 macOS runner 上用 clang 原生构建。
+  - 产物为动态链接，目标系统需具备相应的 C 运行库。
+- **supnetc（客户端）**：`CGO_ENABLED=0`，纯 Go 静态编译，不依赖系统 C 库。
+- 交叉编译时通过 `CC` 指定目标工具链；无 cgo 的构建会自动使用纯 Go 的 modernc SQLite 驱动。
 - `-trimpath`：去除本地路径，避免泄漏构建机路径
 - `-buildvcs=false`：不依赖工作区的 VCS 状态，保证 CI 可重复
 - `-ldflags "-s -w"`：剥离符号表与调试信息，压缩体积

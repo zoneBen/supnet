@@ -108,7 +108,7 @@ frpc: client
 server:
 	@mkdir -p $(BIN_DIR)
 	@echo "Building supnets..."
-	@env CGO_ENABLED=0 $(GO) build -trimpath -ldflags "$(LDFLAGS)" $(BUILDFLAGS) -tags frps -o $(BIN_DIR)/supnets ./cmd/supnets
+	@env CGO_ENABLED=$(CGO_ENABLED) $(GO) build -trimpath -ldflags "$(LDFLAGS)" $(BUILDFLAGS) -tags frps -o $(BIN_DIR)/supnets ./cmd/supnets
 
 # 构建客户端
 client:
