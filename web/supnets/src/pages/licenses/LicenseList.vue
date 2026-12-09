@@ -87,7 +87,7 @@
           <a-row :gutter="16" class="quota-row">
             <a-col :xs="24" :md="12">
               <div class="quota-head">
-                <span>客户端额度</span>
+                <span>客户端额度（按机器码）</span>
                 <strong>{{ connectedClients }} / {{ maxClients > 0 ? maxClients : '不限' }}</strong>
               </div>
               <a-progress
@@ -99,7 +99,7 @@
             </a-col>
             <a-col :xs="24" :md="12">
               <div class="quota-head">
-                <span>端口转发额度</span>
+                <span>端口转发额度（当前转发数）</span>
                 <strong>{{ activeProxies }} / {{ maxProxies > 0 ? maxProxies : '不限' }}</strong>
               </div>
               <a-progress
@@ -161,7 +161,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { message } from 'ant-design-vue';
 import {
   CopyOutlined,
@@ -218,6 +218,10 @@ const maxProxies = computed(() => {
   if (status.effectiveMaxProxies > 0) return status.effectiveMaxProxies;
   return effectiveLicense.value?.maxProxies || config.value.maxProxiesDefault || 0;
 });
+// These must be top-level bindings for the template. The counters are the
+// same quota usage values the server enforces.
+const connectedClients = computed(() => status.connectedClients || 0);
+const activeProxies = computed(() => status.activeProxies || 0);
 
 const columns = [
   { title: '许可证', key: 'id', ellipsis: true },
@@ -357,7 +361,22 @@ async function remove(id) {
   }
 }
 
-onMounted(refresh);
+let statusTimer = null;
+
+onMounted(() => {
+  refresh();
+  // Keep quota usage in sync with the online client/proxy counts.
+  statusTimer = setInterval(() => {
+    loadStatus().catch(() => {});
+  }, 10000);
+});
+
+onUnmounted(() => {
+  if (statusTimer) {
+    clearInterval(statusTimer);
+    statusTimer = null;
+  }
+});
 </script>
 
 <style scoped>

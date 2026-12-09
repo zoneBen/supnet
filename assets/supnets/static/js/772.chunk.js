@@ -1,7 +1,7 @@
 "use strict";
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[786],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[772],{
 
-/***/ 7578
+/***/ 7126
 (module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -17,37 +17,37 @@
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, `
-.license-page[data-v-43cb4bf2] {
+.license-page[data-v-990e4698] {
   padding: 24px;
 }
-.license-tip[data-v-43cb4bf2] {
+.license-tip[data-v-990e4698] {
   margin-bottom: 16px;
   border-radius: 12px;
 }
-.machine-card[data-v-43cb4bf2],
-.status-card[data-v-43cb4bf2],
-.history-card[data-v-43cb4bf2] {
+.machine-card[data-v-990e4698],
+.status-card[data-v-990e4698],
+.history-card[data-v-990e4698] {
   border-radius: 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   height: 100%;
 }
-.history-card[data-v-43cb4bf2] {
+.history-card[data-v-990e4698] {
   margin-top: 16px;
 }
-.card-eyebrow[data-v-43cb4bf2] {
+.card-eyebrow[data-v-990e4698] {
   display: block;
   font-size: 11px;
   letter-spacing: 0.18em;
   color: rgba(15, 23, 42, 0.45);
   font-weight: 600;
 }
-.card-title[data-v-43cb4bf2] {
+.card-title[data-v-990e4698] {
   font-size: 18px;
   font-weight: 650;
   color: #0f172a;
   margin-top: 2px;
 }
-.machine-code[data-v-43cb4bf2] {
+.machine-code[data-v-990e4698] {
   margin-top: 8px;
   padding: 16px;
   border-radius: 12px;
@@ -61,7 +61,7 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   color: #0f172a;
   word-break: break-all;
 }
-.machine-meta[data-v-43cb4bf2] {
+.machine-meta[data-v-990e4698] {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -69,69 +69,69 @@ ___CSS_LOADER_EXPORT___.push([module.id, `
   color: rgba(15, 23, 42, 0.55);
   font-size: 12px;
 }
-.machine-actions[data-v-43cb4bf2] {
+.machine-actions[data-v-990e4698] {
   margin-top: 16px;
 }
-.hint[data-v-43cb4bf2] {
+.hint[data-v-990e4698] {
   margin: 14px 0 0;
   font-size: 12px;
   line-height: 1.7;
   color: rgba(15, 23, 42, 0.55);
 }
-.hint code[data-v-43cb4bf2] {
+.hint code[data-v-990e4698] {
   background: #f1f5f9;
   padding: 1px 5px;
   border-radius: 4px;
 }
-.status-head[data-v-43cb4bf2] {
+.status-head[data-v-990e4698] {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
 }
-.status-tag[data-v-43cb4bf2] {
+.status-tag[data-v-990e4698] {
   font-weight: 600;
 }
-.status-desc[data-v-43cb4bf2] {
+.status-desc[data-v-990e4698] {
   margin-top: 16px;
 }
-.quota-row[data-v-43cb4bf2] {
+.quota-row[data-v-990e4698] {
   margin-top: 18px;
 }
-.quota-head[data-v-43cb4bf2] {
+.quota-head[data-v-990e4698] {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
   color: rgba(15, 23, 42, 0.65);
   margin-bottom: 6px;
 }
-.quota-head strong[data-v-43cb4bf2] {
+.quota-head strong[data-v-990e4698] {
   color: #0f172a;
 }
-.license-id[data-v-43cb4bf2] {
+.license-id[data-v-990e4698] {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   font-weight: 600;
   color: #0f172a;
 }
-.license-code[data-v-43cb4bf2],
-.muted[data-v-43cb4bf2] {
+.license-code[data-v-990e4698],
+.muted[data-v-990e4698] {
   font-size: 12px;
   color: rgba(15, 23, 42, 0.45);
 }
-.danger[data-v-43cb4bf2] {
+.danger[data-v-990e4698] {
   color: #cf1322;
 }
-.hidden-input[data-v-43cb4bf2] {
+.hidden-input[data-v-990e4698] {
   display: none;
 }
-`, "",{"version":3,"sources":["webpack://./src/pages/licenses/LicenseList.vue"],"names":[],"mappings":";AA2WA;EACE,aAAa;AACf;AAEA;EACE,mBAAmB;EACnB,mBAAmB;AACrB;AAEA;;;EAGE,mBAAmB;EACnB,4CAA4C;EAC5C,YAAY;AACd;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,cAAc;EACd,eAAe;EACf,sBAAsB;EACtB,6BAA6B;EAC7B,gBAAgB;AAClB;AAEA;EACE,eAAe;EACf,gBAAgB;EAChB,cAAc;EACd,eAAe;AACjB;AAEA;EACE,eAAe;EACf,aAAa;EACb,mBAAmB;EACnB;;WAES;EACT,yCAAyC;EACzC,qEAAqE;EACrE,eAAe;EACf,sBAAsB;EACtB,cAAc;EACd,qBAAqB;AACvB;AAEA;EACE,aAAa;EACb,8BAA8B;EAC9B,SAAS;EACT,gBAAgB;EAChB,6BAA6B;EAC7B,eAAe;AACjB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,gBAAgB;EAChB,eAAe;EACf,gBAAgB;EAChB,6BAA6B;AAC/B;AAEA;EACE,mBAAmB;EACnB,gBAAgB;EAChB,kBAAkB;AACpB;AAEA;EACE,aAAa;EACb,QAAQ;EACR,eAAe;EACf,mBAAmB;AACrB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,aAAa;EACb,8BAA8B;EAC9B,eAAe;EACf,6BAA6B;EAC7B,kBAAkB;AACpB;AAEA;EACE,cAAc;AAChB;AAEA;EACE,qEAAqE;EACrE,gBAAgB;EAChB,cAAc;AAChB;AAEA;;EAEE,eAAe;EACf,6BAA6B;AAC/B;AAEA;EACE,cAAc;AAChB;AAEA;EACE,aAAa;AACf","sourcesContent":["<template>\n  <div class=\"license-page\">\n    <a-alert\n      type=\"info\"\n      show-icon\n      message=\"SupNet 授权只作用于服务端 supnets\"\n      description=\"授权限制本机可同时接入的 supnetc 客户端数量，以及可建立的端口转发数量。supnetc 无需授权。\"\n      class=\"license-tip\"\n    />\n\n    <a-row :gutter=\"16\">\n      <a-col :xs=\"24\" :lg=\"9\">\n        <a-card :bordered=\"false\" class=\"machine-card\">\n          <template #title>\n            <span class=\"card-eyebrow\">MACHINE FINGERPRINT</span>\n            <div class=\"card-title\">本机机器码</div>\n          </template>\n          <div class=\"machine-code\" :title=\"machineCode\">{{ machineCode || '生成中…' }}</div>\n          <div class=\"machine-meta\">\n            <span>{{ profile.hostname || '-' }}</span>\n            <span>{{ profile.os || '-' }}/{{ profile.arch || '-' }}</span>\n          </div>\n          <a-space wrap class=\"machine-actions\">\n            <a-button :disabled=\"!machineCode\" @click=\"copyMachineCode\">\n              <template #icon><CopyOutlined /></template>\n              复制\n            </a-button>\n            <a-button type=\"primary\" :disabled=\"!machineCode\" @click=\"exportMachineCode\">\n              <template #icon><DownloadOutlined /></template>\n              导出机器码\n            </a-button>\n          </a-space>\n          <p class=\"hint\">\n            导出的 <code>.supm</code> 文件使用 AES-256-GCM 加密，需在签发工具中导入。更换主板、网卡或系统标识后机器码会变化。\n          </p>\n        </a-card>\n      </a-col>\n\n      <a-col :xs=\"24\" :lg=\"15\">\n        <a-card :bordered=\"false\" class=\"status-card\">\n          <template #title>\n            <span class=\"card-eyebrow\">AUTHORIZATION</span>\n            <div class=\"card-title\">授权状态</div>\n          </template>\n          <template #extra>\n            <a-space>\n              <a-button :loading=\"loading\" @click=\"refresh\">\n                <template #icon><ReloadOutlined /></template>\n                刷新\n              </a-button>\n              <a-button type=\"primary\" :loading=\"importing\" @click=\"pickLicense\">\n                <template #icon><UploadOutlined /></template>\n                导入授权文件\n              </a-button>\n            </a-space>\n          </template>\n\n          <div class=\"status-head\">\n            <a-tag :color=\"authorized ? 'green' : (config.requireLicense ? 'red' : 'orange')\" class=\"status-tag\">\n              {{ authorized ? '已授权' : (config.requireLicense ? '未授权 · 强制校验' : '未授权 · 默认额度') }}\n            </a-tag>\n            <a-tag v-if=\"config.enabled\" color=\"blue\">授权校验已启用</a-tag>\n            <a-tag v-else>授权校验已关闭</a-tag>\n          </div>\n\n          <a-descriptions :column=\"{ xs: 1, md: 2 }\" size=\"small\" class=\"status-desc\">\n            <a-descriptions-item label=\"许可证 ID\">\n              {{ activeLicense ? activeLicense.id : '—' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"产品\">\n              {{ activeLicense ? (activeLicense.product || 'supnet') : '—' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"生效时间\">\n              {{ activeLicense && activeLicense.notBefore ? formatTime(activeLicense.notBefore) : '立即生效' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"到期时间\">\n              {{ activeLicense && activeLicense.expiresAt ? formatTime(activeLicense.expiresAt) : '永久' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"绑定机器码\">\n              {{ activeLicense && activeLicense.machineCode ? activeLicense.machineCode : '未绑定' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"授权备注\">\n              {{ activeLicense && activeLicense.comment ? activeLicense.comment : '—' }}\n            </a-descriptions-item>\n          </a-descriptions>\n\n          <a-row :gutter=\"16\" class=\"quota-row\">\n            <a-col :xs=\"24\" :md=\"12\">\n              <div class=\"quota-head\">\n                <span>客户端额度</span>\n                <strong>{{ connectedClients }} / {{ maxClients > 0 ? maxClients : '不限' }}</strong>\n              </div>\n              <a-progress\n                :percent=\"quotaPercent(connectedClients, maxClients)\"\n                :show-info=\"false\"\n                :status=\"quotaPercent(connectedClients, maxClients) >= 100 ? 'exception' : 'normal'\"\n                size=\"small\"\n              />\n            </a-col>\n            <a-col :xs=\"24\" :md=\"12\">\n              <div class=\"quota-head\">\n                <span>端口转发额度</span>\n                <strong>{{ activeProxies }} / {{ maxProxies > 0 ? maxProxies : '不限' }}</strong>\n              </div>\n              <a-progress\n                :percent=\"quotaPercent(activeProxies, maxProxies)\"\n                :show-info=\"false\"\n                :status=\"quotaPercent(activeProxies, maxProxies) >= 100 ? 'exception' : 'normal'\"\n                size=\"small\"\n              />\n            </a-col>\n          </a-row>\n        </a-card>\n      </a-col>\n    </a-row>\n\n    <a-card :bordered=\"false\" class=\"history-card\" title=\"授权记录\">\n      <a-table\n        :columns=\"columns\"\n        :data-source=\"licenses\"\n        :loading=\"loading\"\n        :row-key=\"(r) => r.id\"\n        :pagination=\"{ pageSize: 8, hideOnSinglePage: true }\"\n        size=\"middle\"\n      >\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'id'\">\n            <div class=\"license-id\">{{ record.id }}</div>\n            <div v-if=\"record.machineCode\" class=\"license-code\">{{ record.machineCode }}</div>\n          </template>\n          <template v-else-if=\"column.key === 'limits'\">\n            <div>{{ record.maxClients || config.maxClientsDefault || 20 }} 客户端</div>\n            <div class=\"muted\">{{ record.maxProxies || config.maxProxiesDefault || 100 }} 转发</div>\n          </template>\n          <template v-else-if=\"column.key === 'expires'\">\n            <div>{{ record.expiresAt ? formatTime(record.expiresAt) : '永久' }}</div>\n            <div v-if=\"record.expiresAt\" class=\"muted\" :class=\"{ danger: isExpired(record) }\">\n              {{ expiryText(record) }}\n            </div>\n          </template>\n          <template v-else-if=\"column.key === 'status'\">\n            <a-tag :color=\"record.status === 1 ? 'green' : 'red'\">\n              {{ record.status === 1 ? '启用' : '停用' }}\n            </a-tag>\n            <a-tag v-if=\"config.activeLicenseId === record.id\" color=\"blue\">当前</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'action'\">\n            <a-space>\n              <a v-if=\"config.activeLicenseId !== record.id\" @click=\"activate(record.id)\">设为当前</a>\n              <a-popconfirm title=\"删除该授权记录？\" @confirm=\"remove(record.id)\">\n                <a class=\"danger\">删除</a>\n              </a-popconfirm>\n            </a-space>\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n\n    <input ref=\"licenseInput\" type=\"file\" accept=\".sigil,.bin\" class=\"hidden-input\" @change=\"onLicenseFile\" />\n  </div>\n</template>\n\n<script setup>\nimport { ref, reactive, computed, onMounted } from 'vue';\nimport { message } from 'ant-design-vue';\nimport {\n  CopyOutlined,\n  DownloadOutlined,\n  ReloadOutlined,\n  UploadOutlined\n} from '@ant-design/icons-vue';\nimport {\n  getLicenseStatus,\n  listLicenses,\n  importLicense,\n  activateLicense,\n  deleteLicense,\n  downloadMachineCode\n} from '@/api/license';\n\nconst loading = ref(false);\nconst importing = ref(false);\nconst licenses = ref([]);\nconst licenseInput = ref(null);\n\nconst status = reactive({\n  config: {},\n  active: null,\n  machineCode: '',\n  profile: {},\n  connectedClients: 0,\n  activeProxies: 0,\n  effectiveMaxClients: 0,\n  effectiveMaxProxies: 0,\n  limitsEnabled: true\n});\n\nconst config = computed(() => status.config || {});\nconst profile = computed(() => status.profile || {});\nconst machineCode = computed(() => status.machineCode || '');\nconst activeLicense = computed(() => {\n  const activeId = config.value.activeLicenseId;\n  if (activeId) {\n    const found = licenses.value.find((item) => item.id === activeId);\n    if (found) return found;\n  }\n  return status.active || null;\n});\nconst authorized = computed(() => Boolean(activeLicense.value) && activeLicense.value.status === 1 && !isExpired(activeLicense.value));\nconst effectiveLicense = computed(() => (authorized.value ? activeLicense.value : null));\nconst maxClients = computed(() => {\n  if (status.limitsEnabled === false) return 0;\n  if (status.effectiveMaxClients > 0) return status.effectiveMaxClients;\n  return effectiveLicense.value?.maxClients || config.value.maxClientsDefault || 0;\n});\nconst maxProxies = computed(() => {\n  if (status.limitsEnabled === false) return 0;\n  if (status.effectiveMaxProxies > 0) return status.effectiveMaxProxies;\n  return effectiveLicense.value?.maxProxies || config.value.maxProxiesDefault || 0;\n});\n\nconst columns = [\n  { title: '许可证', key: 'id', ellipsis: true },\n  { title: '额度', key: 'limits', width: 150 },\n  { title: '有效期', key: 'expires', width: 190 },\n  { title: '状态', key: 'status', width: 130 },\n  { title: '操作', key: 'action', width: 130 }\n];\n\nfunction formatTime(ts) {\n  if (!ts) return '-';\n  return new Date(ts * 1000).toLocaleString();\n}\n\nfunction isExpired(record) {\n  return Boolean(record?.expiresAt && Date.now() / 1000 > record.expiresAt);\n}\n\nfunction expiryText(record) {\n  if (!record?.expiresAt) return '永久';\n  if (isExpired(record)) return '已过期';\n  const days = Math.ceil((record.expiresAt - Date.now() / 1000) / 86400);\n  return `${days} 天后到期`;\n}\n\nfunction quotaPercent(used, max) {\n  if (!max || max <= 0) return 0;\n  return Math.min(100, Math.round((used / max) * 100));\n}\n\nasync function loadStatus() {\n  const data = await getLicenseStatus();\n  status.config = data.config || {};\n  status.active = data.active || null;\n  status.machineCode = data.machineCode || '';\n  status.profile = data.profile || {};\n  status.connectedClients = data.connectedClients || 0;\n  status.activeProxies = data.activeProxies || 0;\n  status.effectiveMaxClients = data.effectiveMaxClients || 0;\n  status.effectiveMaxProxies = data.effectiveMaxProxies || 0;\n  status.limitsEnabled = data.limitsEnabled !== false;\n}\n\nasync function loadLicenses() {\n  licenses.value = await listLicenses();\n}\n\nasync function refresh() {\n  loading.value = true;\n  try {\n    await Promise.all([loadStatus(), loadLicenses()]);\n  } catch (err) {\n    message.error(err.message || '加载授权信息失败');\n  } finally {\n    loading.value = false;\n  }\n}\n\nasync function copyMachineCode() {\n  try {\n    await navigator.clipboard.writeText(machineCode.value);\n    message.success('机器码已复制');\n  } catch {\n    message.warning('复制失败，请手动选择机器码');\n  }\n}\n\nasync function exportMachineCode() {\n  try {\n    const blob = await downloadMachineCode();\n    const url = URL.createObjectURL(blob);\n    const link = document.createElement('a');\n    const suffix = machineCode.value.replace(/[^A-Z0-9]/gi, '');\n    link.href = url;\n    link.download = `supnets-machine-${suffix || 'code'}.supm`;\n    document.body.appendChild(link);\n    link.click();\n    document.body.removeChild(link);\n    URL.revokeObjectURL(url);\n    message.success('加密机器码文件已导出');\n  } catch (err) {\n    message.error(err.message || '导出机器码失败');\n  }\n}\n\nfunction pickLicense() {\n  licenseInput.value?.click();\n}\n\nfunction readFileBase64(file) {\n  return new Promise((resolve, reject) => {\n    const reader = new FileReader();\n    reader.onload = () => {\n      const result = String(reader.result || '');\n      const comma = result.indexOf(',');\n      resolve(comma >= 0 ? result.slice(comma + 1) : result);\n    };\n    reader.onerror = () => reject(reader.error || new Error('读取文件失败'));\n    reader.readAsDataURL(file);\n  });\n}\n\nasync function onLicenseFile(event) {\n  const file = event.target.files?.[0];\n  event.target.value = '';\n  if (!file) return;\n  importing.value = true;\n  try {\n    const license = await readFileBase64(file);\n    await importLicense({ license, activate: true, comment: file.name });\n    message.success('授权导入成功');\n    await refresh();\n  } catch (err) {\n    message.error(err.message || '授权导入失败');\n  } finally {\n    importing.value = false;\n  }\n}\n\nasync function activate(id) {\n  try {\n    await activateLicense(id);\n    message.success('已切换当前授权');\n    await refresh();\n  } catch (err) {\n    message.error(err.message || '切换授权失败');\n  }\n}\n\nasync function remove(id) {\n  try {\n    await deleteLicense(id);\n    message.success('授权记录已删除');\n    await refresh();\n  } catch (err) {\n    message.error(err.message || '删除失败');\n  }\n}\n\nonMounted(refresh);\n</script>\n\n<style scoped>\n.license-page {\n  padding: 24px;\n}\n\n.license-tip {\n  margin-bottom: 16px;\n  border-radius: 12px;\n}\n\n.machine-card,\n.status-card,\n.history-card {\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);\n  height: 100%;\n}\n\n.history-card {\n  margin-top: 16px;\n}\n\n.card-eyebrow {\n  display: block;\n  font-size: 11px;\n  letter-spacing: 0.18em;\n  color: rgba(15, 23, 42, 0.45);\n  font-weight: 600;\n}\n\n.card-title {\n  font-size: 18px;\n  font-weight: 650;\n  color: #0f172a;\n  margin-top: 2px;\n}\n\n.machine-code {\n  margin-top: 8px;\n  padding: 16px;\n  border-radius: 12px;\n  background:\n    repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.025) 0 8px, transparent 8px 16px),\n    #f8fafc;\n  border: 1px dashed rgba(15, 23, 42, 0.18);\n  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  font-size: 15px;\n  letter-spacing: 0.04em;\n  color: #0f172a;\n  word-break: break-all;\n}\n\n.machine-meta {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  margin-top: 10px;\n  color: rgba(15, 23, 42, 0.55);\n  font-size: 12px;\n}\n\n.machine-actions {\n  margin-top: 16px;\n}\n\n.hint {\n  margin: 14px 0 0;\n  font-size: 12px;\n  line-height: 1.7;\n  color: rgba(15, 23, 42, 0.55);\n}\n\n.hint code {\n  background: #f1f5f9;\n  padding: 1px 5px;\n  border-radius: 4px;\n}\n\n.status-head {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n\n.status-tag {\n  font-weight: 600;\n}\n\n.status-desc {\n  margin-top: 16px;\n}\n\n.quota-row {\n  margin-top: 18px;\n}\n\n.quota-head {\n  display: flex;\n  justify-content: space-between;\n  font-size: 13px;\n  color: rgba(15, 23, 42, 0.65);\n  margin-bottom: 6px;\n}\n\n.quota-head strong {\n  color: #0f172a;\n}\n\n.license-id {\n  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  font-weight: 600;\n  color: #0f172a;\n}\n\n.license-code,\n.muted {\n  font-size: 12px;\n  color: rgba(15, 23, 42, 0.45);\n}\n\n.danger {\n  color: #cf1322;\n}\n\n.hidden-input {\n  display: none;\n}\n</style>\n"],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./src/pages/licenses/LicenseList.vue"],"names":[],"mappings":";AA8XA;EACE,aAAa;AACf;AAEA;EACE,mBAAmB;EACnB,mBAAmB;AACrB;AAEA;;;EAGE,mBAAmB;EACnB,4CAA4C;EAC5C,YAAY;AACd;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,cAAc;EACd,eAAe;EACf,sBAAsB;EACtB,6BAA6B;EAC7B,gBAAgB;AAClB;AAEA;EACE,eAAe;EACf,gBAAgB;EAChB,cAAc;EACd,eAAe;AACjB;AAEA;EACE,eAAe;EACf,aAAa;EACb,mBAAmB;EACnB;;WAES;EACT,yCAAyC;EACzC,qEAAqE;EACrE,eAAe;EACf,sBAAsB;EACtB,cAAc;EACd,qBAAqB;AACvB;AAEA;EACE,aAAa;EACb,8BAA8B;EAC9B,SAAS;EACT,gBAAgB;EAChB,6BAA6B;EAC7B,eAAe;AACjB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,gBAAgB;EAChB,eAAe;EACf,gBAAgB;EAChB,6BAA6B;AAC/B;AAEA;EACE,mBAAmB;EACnB,gBAAgB;EAChB,kBAAkB;AACpB;AAEA;EACE,aAAa;EACb,QAAQ;EACR,eAAe;EACf,mBAAmB;AACrB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,gBAAgB;AAClB;AAEA;EACE,aAAa;EACb,8BAA8B;EAC9B,eAAe;EACf,6BAA6B;EAC7B,kBAAkB;AACpB;AAEA;EACE,cAAc;AAChB;AAEA;EACE,qEAAqE;EACrE,gBAAgB;EAChB,cAAc;AAChB;AAEA;;EAEE,eAAe;EACf,6BAA6B;AAC/B;AAEA;EACE,cAAc;AAChB;AAEA;EACE,aAAa;AACf","sourcesContent":["<template>\n  <div class=\"license-page\">\n    <a-alert\n      type=\"info\"\n      show-icon\n      message=\"SupNet 授权只作用于服务端 supnets\"\n      description=\"授权限制本机可同时接入的 supnetc 客户端数量，以及可建立的端口转发数量。supnetc 无需授权。\"\n      class=\"license-tip\"\n    />\n\n    <a-row :gutter=\"16\">\n      <a-col :xs=\"24\" :lg=\"9\">\n        <a-card :bordered=\"false\" class=\"machine-card\">\n          <template #title>\n            <span class=\"card-eyebrow\">MACHINE FINGERPRINT</span>\n            <div class=\"card-title\">本机机器码</div>\n          </template>\n          <div class=\"machine-code\" :title=\"machineCode\">{{ machineCode || '生成中…' }}</div>\n          <div class=\"machine-meta\">\n            <span>{{ profile.hostname || '-' }}</span>\n            <span>{{ profile.os || '-' }}/{{ profile.arch || '-' }}</span>\n          </div>\n          <a-space wrap class=\"machine-actions\">\n            <a-button :disabled=\"!machineCode\" @click=\"copyMachineCode\">\n              <template #icon><CopyOutlined /></template>\n              复制\n            </a-button>\n            <a-button type=\"primary\" :disabled=\"!machineCode\" @click=\"exportMachineCode\">\n              <template #icon><DownloadOutlined /></template>\n              导出机器码\n            </a-button>\n          </a-space>\n          <p class=\"hint\">\n            导出的 <code>.supm</code> 文件使用 AES-256-GCM 加密，需在签发工具中导入。更换主板、网卡或系统标识后机器码会变化。\n          </p>\n        </a-card>\n      </a-col>\n\n      <a-col :xs=\"24\" :lg=\"15\">\n        <a-card :bordered=\"false\" class=\"status-card\">\n          <template #title>\n            <span class=\"card-eyebrow\">AUTHORIZATION</span>\n            <div class=\"card-title\">授权状态</div>\n          </template>\n          <template #extra>\n            <a-space>\n              <a-button :loading=\"loading\" @click=\"refresh\">\n                <template #icon><ReloadOutlined /></template>\n                刷新\n              </a-button>\n              <a-button type=\"primary\" :loading=\"importing\" @click=\"pickLicense\">\n                <template #icon><UploadOutlined /></template>\n                导入授权文件\n              </a-button>\n            </a-space>\n          </template>\n\n          <div class=\"status-head\">\n            <a-tag :color=\"authorized ? 'green' : (config.requireLicense ? 'red' : 'orange')\" class=\"status-tag\">\n              {{ authorized ? '已授权' : (config.requireLicense ? '未授权 · 强制校验' : '未授权 · 默认额度') }}\n            </a-tag>\n            <a-tag v-if=\"config.enabled\" color=\"blue\">授权校验已启用</a-tag>\n            <a-tag v-else>授权校验已关闭</a-tag>\n          </div>\n\n          <a-descriptions :column=\"{ xs: 1, md: 2 }\" size=\"small\" class=\"status-desc\">\n            <a-descriptions-item label=\"许可证 ID\">\n              {{ activeLicense ? activeLicense.id : '—' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"产品\">\n              {{ activeLicense ? (activeLicense.product || 'supnet') : '—' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"生效时间\">\n              {{ activeLicense && activeLicense.notBefore ? formatTime(activeLicense.notBefore) : '立即生效' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"到期时间\">\n              {{ activeLicense && activeLicense.expiresAt ? formatTime(activeLicense.expiresAt) : '永久' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"绑定机器码\">\n              {{ activeLicense && activeLicense.machineCode ? activeLicense.machineCode : '未绑定' }}\n            </a-descriptions-item>\n            <a-descriptions-item label=\"授权备注\">\n              {{ activeLicense && activeLicense.comment ? activeLicense.comment : '—' }}\n            </a-descriptions-item>\n          </a-descriptions>\n\n          <a-row :gutter=\"16\" class=\"quota-row\">\n            <a-col :xs=\"24\" :md=\"12\">\n              <div class=\"quota-head\">\n                <span>客户端额度（按机器码）</span>\n                <strong>{{ connectedClients }} / {{ maxClients > 0 ? maxClients : '不限' }}</strong>\n              </div>\n              <a-progress\n                :percent=\"quotaPercent(connectedClients, maxClients)\"\n                :show-info=\"false\"\n                :status=\"quotaPercent(connectedClients, maxClients) >= 100 ? 'exception' : 'normal'\"\n                size=\"small\"\n              />\n            </a-col>\n            <a-col :xs=\"24\" :md=\"12\">\n              <div class=\"quota-head\">\n                <span>端口转发额度（当前转发数）</span>\n                <strong>{{ activeProxies }} / {{ maxProxies > 0 ? maxProxies : '不限' }}</strong>\n              </div>\n              <a-progress\n                :percent=\"quotaPercent(activeProxies, maxProxies)\"\n                :show-info=\"false\"\n                :status=\"quotaPercent(activeProxies, maxProxies) >= 100 ? 'exception' : 'normal'\"\n                size=\"small\"\n              />\n            </a-col>\n          </a-row>\n        </a-card>\n      </a-col>\n    </a-row>\n\n    <a-card :bordered=\"false\" class=\"history-card\" title=\"授权记录\">\n      <a-table\n        :columns=\"columns\"\n        :data-source=\"licenses\"\n        :loading=\"loading\"\n        :row-key=\"(r) => r.id\"\n        :pagination=\"{ pageSize: 8, hideOnSinglePage: true }\"\n        size=\"middle\"\n      >\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'id'\">\n            <div class=\"license-id\">{{ record.id }}</div>\n            <div v-if=\"record.machineCode\" class=\"license-code\">{{ record.machineCode }}</div>\n          </template>\n          <template v-else-if=\"column.key === 'limits'\">\n            <div>{{ record.maxClients || config.maxClientsDefault || 20 }} 客户端</div>\n            <div class=\"muted\">{{ record.maxProxies || config.maxProxiesDefault || 100 }} 转发</div>\n          </template>\n          <template v-else-if=\"column.key === 'expires'\">\n            <div>{{ record.expiresAt ? formatTime(record.expiresAt) : '永久' }}</div>\n            <div v-if=\"record.expiresAt\" class=\"muted\" :class=\"{ danger: isExpired(record) }\">\n              {{ expiryText(record) }}\n            </div>\n          </template>\n          <template v-else-if=\"column.key === 'status'\">\n            <a-tag :color=\"record.status === 1 ? 'green' : 'red'\">\n              {{ record.status === 1 ? '启用' : '停用' }}\n            </a-tag>\n            <a-tag v-if=\"config.activeLicenseId === record.id\" color=\"blue\">当前</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'action'\">\n            <a-space>\n              <a v-if=\"config.activeLicenseId !== record.id\" @click=\"activate(record.id)\">设为当前</a>\n              <a-popconfirm title=\"删除该授权记录？\" @confirm=\"remove(record.id)\">\n                <a class=\"danger\">删除</a>\n              </a-popconfirm>\n            </a-space>\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n\n    <input ref=\"licenseInput\" type=\"file\" accept=\".sigil,.bin\" class=\"hidden-input\" @change=\"onLicenseFile\" />\n  </div>\n</template>\n\n<script setup>\nimport { ref, reactive, computed, onMounted, onUnmounted } from 'vue';\nimport { message } from 'ant-design-vue';\nimport {\n  CopyOutlined,\n  DownloadOutlined,\n  ReloadOutlined,\n  UploadOutlined\n} from '@ant-design/icons-vue';\nimport {\n  getLicenseStatus,\n  listLicenses,\n  importLicense,\n  activateLicense,\n  deleteLicense,\n  downloadMachineCode\n} from '@/api/license';\n\nconst loading = ref(false);\nconst importing = ref(false);\nconst licenses = ref([]);\nconst licenseInput = ref(null);\n\nconst status = reactive({\n  config: {},\n  active: null,\n  machineCode: '',\n  profile: {},\n  connectedClients: 0,\n  activeProxies: 0,\n  effectiveMaxClients: 0,\n  effectiveMaxProxies: 0,\n  limitsEnabled: true\n});\n\nconst config = computed(() => status.config || {});\nconst profile = computed(() => status.profile || {});\nconst machineCode = computed(() => status.machineCode || '');\nconst activeLicense = computed(() => {\n  const activeId = config.value.activeLicenseId;\n  if (activeId) {\n    const found = licenses.value.find((item) => item.id === activeId);\n    if (found) return found;\n  }\n  return status.active || null;\n});\nconst authorized = computed(() => Boolean(activeLicense.value) && activeLicense.value.status === 1 && !isExpired(activeLicense.value));\nconst effectiveLicense = computed(() => (authorized.value ? activeLicense.value : null));\nconst maxClients = computed(() => {\n  if (status.limitsEnabled === false) return 0;\n  if (status.effectiveMaxClients > 0) return status.effectiveMaxClients;\n  return effectiveLicense.value?.maxClients || config.value.maxClientsDefault || 0;\n});\nconst maxProxies = computed(() => {\n  if (status.limitsEnabled === false) return 0;\n  if (status.effectiveMaxProxies > 0) return status.effectiveMaxProxies;\n  return effectiveLicense.value?.maxProxies || config.value.maxProxiesDefault || 0;\n});\n// These must be top-level bindings for the template. The counters are the\n// same quota usage values the server enforces.\nconst connectedClients = computed(() => status.connectedClients || 0);\nconst activeProxies = computed(() => status.activeProxies || 0);\n\nconst columns = [\n  { title: '许可证', key: 'id', ellipsis: true },\n  { title: '额度', key: 'limits', width: 150 },\n  { title: '有效期', key: 'expires', width: 190 },\n  { title: '状态', key: 'status', width: 130 },\n  { title: '操作', key: 'action', width: 130 }\n];\n\nfunction formatTime(ts) {\n  if (!ts) return '-';\n  return new Date(ts * 1000).toLocaleString();\n}\n\nfunction isExpired(record) {\n  return Boolean(record?.expiresAt && Date.now() / 1000 > record.expiresAt);\n}\n\nfunction expiryText(record) {\n  if (!record?.expiresAt) return '永久';\n  if (isExpired(record)) return '已过期';\n  const days = Math.ceil((record.expiresAt - Date.now() / 1000) / 86400);\n  return `${days} 天后到期`;\n}\n\nfunction quotaPercent(used, max) {\n  if (!max || max <= 0) return 0;\n  return Math.min(100, Math.round((used / max) * 100));\n}\n\nasync function loadStatus() {\n  const data = await getLicenseStatus();\n  status.config = data.config || {};\n  status.active = data.active || null;\n  status.machineCode = data.machineCode || '';\n  status.profile = data.profile || {};\n  status.connectedClients = data.connectedClients || 0;\n  status.activeProxies = data.activeProxies || 0;\n  status.effectiveMaxClients = data.effectiveMaxClients || 0;\n  status.effectiveMaxProxies = data.effectiveMaxProxies || 0;\n  status.limitsEnabled = data.limitsEnabled !== false;\n}\n\nasync function loadLicenses() {\n  licenses.value = await listLicenses();\n}\n\nasync function refresh() {\n  loading.value = true;\n  try {\n    await Promise.all([loadStatus(), loadLicenses()]);\n  } catch (err) {\n    message.error(err.message || '加载授权信息失败');\n  } finally {\n    loading.value = false;\n  }\n}\n\nasync function copyMachineCode() {\n  try {\n    await navigator.clipboard.writeText(machineCode.value);\n    message.success('机器码已复制');\n  } catch {\n    message.warning('复制失败，请手动选择机器码');\n  }\n}\n\nasync function exportMachineCode() {\n  try {\n    const blob = await downloadMachineCode();\n    const url = URL.createObjectURL(blob);\n    const link = document.createElement('a');\n    const suffix = machineCode.value.replace(/[^A-Z0-9]/gi, '');\n    link.href = url;\n    link.download = `supnets-machine-${suffix || 'code'}.supm`;\n    document.body.appendChild(link);\n    link.click();\n    document.body.removeChild(link);\n    URL.revokeObjectURL(url);\n    message.success('加密机器码文件已导出');\n  } catch (err) {\n    message.error(err.message || '导出机器码失败');\n  }\n}\n\nfunction pickLicense() {\n  licenseInput.value?.click();\n}\n\nfunction readFileBase64(file) {\n  return new Promise((resolve, reject) => {\n    const reader = new FileReader();\n    reader.onload = () => {\n      const result = String(reader.result || '');\n      const comma = result.indexOf(',');\n      resolve(comma >= 0 ? result.slice(comma + 1) : result);\n    };\n    reader.onerror = () => reject(reader.error || new Error('读取文件失败'));\n    reader.readAsDataURL(file);\n  });\n}\n\nasync function onLicenseFile(event) {\n  const file = event.target.files?.[0];\n  event.target.value = '';\n  if (!file) return;\n  importing.value = true;\n  try {\n    const license = await readFileBase64(file);\n    await importLicense({ license, activate: true, comment: file.name });\n    message.success('授权导入成功');\n    await refresh();\n  } catch (err) {\n    message.error(err.message || '授权导入失败');\n  } finally {\n    importing.value = false;\n  }\n}\n\nasync function activate(id) {\n  try {\n    await activateLicense(id);\n    message.success('已切换当前授权');\n    await refresh();\n  } catch (err) {\n    message.error(err.message || '切换授权失败');\n  }\n}\n\nasync function remove(id) {\n  try {\n    await deleteLicense(id);\n    message.success('授权记录已删除');\n    await refresh();\n  } catch (err) {\n    message.error(err.message || '删除失败');\n  }\n}\n\nlet statusTimer = null;\n\nonMounted(() => {\n  refresh();\n  // Keep quota usage in sync with the online client/proxy counts.\n  statusTimer = setInterval(() => {\n    loadStatus().catch(() => {});\n  }, 10000);\n});\n\nonUnmounted(() => {\n  if (statusTimer) {\n    clearInterval(statusTimer);\n    statusTimer = null;\n  }\n});\n</script>\n\n<style scoped>\n.license-page {\n  padding: 24px;\n}\n\n.license-tip {\n  margin-bottom: 16px;\n  border-radius: 12px;\n}\n\n.machine-card,\n.status-card,\n.history-card {\n  border-radius: 14px;\n  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);\n  height: 100%;\n}\n\n.history-card {\n  margin-top: 16px;\n}\n\n.card-eyebrow {\n  display: block;\n  font-size: 11px;\n  letter-spacing: 0.18em;\n  color: rgba(15, 23, 42, 0.45);\n  font-weight: 600;\n}\n\n.card-title {\n  font-size: 18px;\n  font-weight: 650;\n  color: #0f172a;\n  margin-top: 2px;\n}\n\n.machine-code {\n  margin-top: 8px;\n  padding: 16px;\n  border-radius: 12px;\n  background:\n    repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.025) 0 8px, transparent 8px 16px),\n    #f8fafc;\n  border: 1px dashed rgba(15, 23, 42, 0.18);\n  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  font-size: 15px;\n  letter-spacing: 0.04em;\n  color: #0f172a;\n  word-break: break-all;\n}\n\n.machine-meta {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  margin-top: 10px;\n  color: rgba(15, 23, 42, 0.55);\n  font-size: 12px;\n}\n\n.machine-actions {\n  margin-top: 16px;\n}\n\n.hint {\n  margin: 14px 0 0;\n  font-size: 12px;\n  line-height: 1.7;\n  color: rgba(15, 23, 42, 0.55);\n}\n\n.hint code {\n  background: #f1f5f9;\n  padding: 1px 5px;\n  border-radius: 4px;\n}\n\n.status-head {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n  align-items: center;\n}\n\n.status-tag {\n  font-weight: 600;\n}\n\n.status-desc {\n  margin-top: 16px;\n}\n\n.quota-row {\n  margin-top: 18px;\n}\n\n.quota-head {\n  display: flex;\n  justify-content: space-between;\n  font-size: 13px;\n  color: rgba(15, 23, 42, 0.65);\n  margin-bottom: 6px;\n}\n\n.quota-head strong {\n  color: #0f172a;\n}\n\n.license-id {\n  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;\n  font-weight: 600;\n  color: #0f172a;\n}\n\n.license-code,\n.muted {\n  font-size: 12px;\n  color: rgba(15, 23, 42, 0.45);\n}\n\n.danger {\n  color: #cf1322;\n}\n\n.hidden-input {\n  display: none;\n}\n</style>\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
 
 /***/ },
 
-/***/ 7405
+/***/ 3772
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 // ESM COMPAT FLAG
@@ -508,6 +508,14 @@ var _hoisted_10 = ["onClick"];
       if (status.effectiveMaxProxies > 0) return status.effectiveMaxProxies;
       return ((_effectiveLicense$val2 = effectiveLicense.value) === null || _effectiveLicense$val2 === void 0 ? void 0 : _effectiveLicense$val2.maxProxies) || config.value.maxProxiesDefault || 0;
     });
+    // These must be top-level bindings for the template. The counters are the
+    // same quota usage values the server enforces.
+    var connectedClients = (0,vue_esm_bundler/* computed */.EW)(function () {
+      return status.connectedClients || 0;
+    });
+    var activeProxies = (0,vue_esm_bundler/* computed */.EW)(function () {
+      return status.activeProxies || 0;
+    });
     var columns = [{
       title: '许可证',
       key: 'id',
@@ -819,7 +827,20 @@ var _hoisted_10 = ["onClick"];
       }));
       return _remove.apply(this, arguments);
     }
-    (0,vue_esm_bundler/* onMounted */.sV)(refresh);
+    var statusTimer = null;
+    (0,vue_esm_bundler/* onMounted */.sV)(function () {
+      refresh();
+      // Keep quota usage in sync with the online client/proxy counts.
+      statusTimer = setInterval(function () {
+        loadStatus()["catch"](function () {});
+      }, 10000);
+    });
+    (0,vue_esm_bundler/* onUnmounted */.hi)(function () {
+      if (statusTimer) {
+        clearInterval(statusTimer);
+        statusTimer = null;
+      }
+    });
     return function (_ctx, _cache) {
       var _component_a_alert = (0,vue_esm_bundler/* resolveComponent */.g2)("a-alert");
       var _component_a_button = (0,vue_esm_bundler/* resolveComponent */.g2)("a-button");
@@ -1037,10 +1058,10 @@ var _hoisted_10 = ["onClick"];
                         md: 12
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_5, [_cache[9] || (_cache[9] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "客户端额度", -1 /* CACHED */)), (0,vue_esm_bundler/* createElementVNode */.Lk)("strong", null, (0,vue_esm_bundler/* toDisplayString */.v_)(_ctx.connectedClients) + " / " + (0,vue_esm_bundler/* toDisplayString */.v_)(maxClients.value > 0 ? maxClients.value : '不限'), 1 /* TEXT */)]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_progress, {
-                            percent: quotaPercent(_ctx.connectedClients, maxClients.value),
+                          return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_5, [_cache[9] || (_cache[9] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "客户端额度（按机器码）", -1 /* CACHED */)), (0,vue_esm_bundler/* createElementVNode */.Lk)("strong", null, (0,vue_esm_bundler/* toDisplayString */.v_)(connectedClients.value) + " / " + (0,vue_esm_bundler/* toDisplayString */.v_)(maxClients.value > 0 ? maxClients.value : '不限'), 1 /* TEXT */)]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_progress, {
+                            percent: quotaPercent(connectedClients.value, maxClients.value),
                             "show-info": false,
-                            status: quotaPercent(_ctx.connectedClients, maxClients.value) >= 100 ? 'exception' : 'normal',
+                            status: quotaPercent(connectedClients.value, maxClients.value) >= 100 ? 'exception' : 'normal',
                             size: "small"
                           }, null, 8 /* PROPS */, ["percent", "status"])];
                         }),
@@ -1050,10 +1071,10 @@ var _hoisted_10 = ["onClick"];
                         md: 12
                       }, {
                         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
-                          return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_6, [_cache[10] || (_cache[10] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "端口转发额度", -1 /* CACHED */)), (0,vue_esm_bundler/* createElementVNode */.Lk)("strong", null, (0,vue_esm_bundler/* toDisplayString */.v_)(_ctx.activeProxies) + " / " + (0,vue_esm_bundler/* toDisplayString */.v_)(maxProxies.value > 0 ? maxProxies.value : '不限'), 1 /* TEXT */)]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_progress, {
-                            percent: quotaPercent(_ctx.activeProxies, maxProxies.value),
+                          return [(0,vue_esm_bundler/* createElementVNode */.Lk)("div", _hoisted_6, [_cache[10] || (_cache[10] = (0,vue_esm_bundler/* createElementVNode */.Lk)("span", null, "端口转发额度（当前转发数）", -1 /* CACHED */)), (0,vue_esm_bundler/* createElementVNode */.Lk)("strong", null, (0,vue_esm_bundler/* toDisplayString */.v_)(activeProxies.value) + " / " + (0,vue_esm_bundler/* toDisplayString */.v_)(maxProxies.value > 0 ? maxProxies.value : '不限'), 1 /* TEXT */)]), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_progress, {
+                            percent: quotaPercent(activeProxies.value, maxProxies.value),
                             "show-info": false,
-                            status: quotaPercent(_ctx.activeProxies, maxProxies.value) >= 100 ? 'exception' : 'normal',
+                            status: quotaPercent(activeProxies.value, maxProxies.value) >= 100 ? 'exception' : 'normal',
                             size: "small"
                           }, null, 8 /* PROPS */, ["percent", "status"])];
                         }),
@@ -1181,9 +1202,9 @@ var insertStyleElement_default = /*#__PURE__*/__webpack_require__.n(insertStyleE
 // EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleTagTransform.js
 var styleTagTransform = __webpack_require__(1113);
 var styleTagTransform_default = /*#__PURE__*/__webpack_require__.n(styleTagTransform);
-// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=43cb4bf2&scoped=true&lang=css
-var LicenseListvue_type_style_index_0_id_43cb4bf2_scoped_true_lang_css = __webpack_require__(7578);
-;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=43cb4bf2&scoped=true&lang=css
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=990e4698&scoped=true&lang=css
+var LicenseListvue_type_style_index_0_id_990e4698_scoped_true_lang_css = __webpack_require__(7126);
+;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=990e4698&scoped=true&lang=css
 
       
       
@@ -1205,14 +1226,14 @@ options.setAttributes = (setAttributesWithoutAttributes_default());
 options.domAPI = (styleDomAPI_default());
 options.insertStyleElement = (insertStyleElement_default());
 
-var update = injectStylesIntoStyleTag_default()(LicenseListvue_type_style_index_0_id_43cb4bf2_scoped_true_lang_css/* default */.A, options);
+var update = injectStylesIntoStyleTag_default()(LicenseListvue_type_style_index_0_id_990e4698_scoped_true_lang_css/* default */.A, options);
 
 
 
 
-       /* harmony default export */ const licenses_LicenseListvue_type_style_index_0_id_43cb4bf2_scoped_true_lang_css = (LicenseListvue_type_style_index_0_id_43cb4bf2_scoped_true_lang_css/* default */.A && LicenseListvue_type_style_index_0_id_43cb4bf2_scoped_true_lang_css/* default */.A.locals ? LicenseListvue_type_style_index_0_id_43cb4bf2_scoped_true_lang_css/* default */.A.locals : undefined);
+       /* harmony default export */ const licenses_LicenseListvue_type_style_index_0_id_990e4698_scoped_true_lang_css = (LicenseListvue_type_style_index_0_id_990e4698_scoped_true_lang_css/* default */.A && LicenseListvue_type_style_index_0_id_990e4698_scoped_true_lang_css/* default */.A.locals ? LicenseListvue_type_style_index_0_id_990e4698_scoped_true_lang_css/* default */.A.locals : undefined);
 
-;// ./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=43cb4bf2&scoped=true&lang=css
+;// ./src/pages/licenses/LicenseList.vue?vue&type=style&index=0&id=990e4698&scoped=true&lang=css
 
 // EXTERNAL MODULE: ./node_modules/vue-loader/dist/exportHelper.js
 var exportHelper = __webpack_require__(6262);
@@ -1223,11 +1244,11 @@ var exportHelper = __webpack_require__(6262);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(LicenseListvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-43cb4bf2"]])
+const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(LicenseListvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-990e4698"]])
 
 /* harmony default export */ const LicenseList = (__exports__);
 
 /***/ }
 
 }]);
-//# sourceMappingURL=786.chunk.js.map
+//# sourceMappingURL=772.chunk.js.map
