@@ -31,6 +31,7 @@ import (
 	"supnet/pkg/audit"
 	"supnet/pkg/config/types"
 	v1 "supnet/pkg/config/v1"
+	"supnet/pkg/models"
 	"supnet/pkg/msg"
 	plugin "supnet/pkg/plugin/server"
 	"supnet/pkg/util/limit"
@@ -47,6 +48,12 @@ func RegisterProxyFactory(proxyConfType reflect.Type, factory func(*BaseProxy) P
 }
 
 type GetWorkConnFn func() (net.Conn, error)
+
+// UserAccessController decides whether an end user may reach a proxied
+// service. *access.Controller implements this interface.
+type UserAccessController interface {
+	Allowed(ipStr string) (bool, string)
+}
 
 type Proxy interface {
 	Context() context.Context
@@ -66,6 +73,9 @@ type Proxy interface {
 	// IsIdle reports whether the proxy has had no active user connection for
 	// longer than timeout. A non-positive timeout always returns false.
 	IsIdle(timeout time.Duration) bool
+	// RejectDisallowedUserConns closes live user connections that no longer
+	// pass the access rules, e.g. after an administrator adds a blacklist.
+	RejectDisallowedUserConns(allowed func(string) (bool, string))
 }
 
 type BaseProxy struct {
@@ -80,6 +90,7 @@ type BaseProxy struct {
 	userInfo      plugin.UserInfo
 	loginMsg      *msg.Login
 	clientAddr    string
+	accessCtrl    UserAccessController
 	configurer    v1.ProxyConfigurer
 	LocalIP       string
 	LocalPort     int
@@ -90,6 +101,10 @@ type BaseProxy struct {
 	// idle tracking
 	activeConns    int64
 	lastActiveNano int64
+
+	// user connection tracking for access-control revocation
+	userConnMu sync.Mutex
+	userConns  map[net.Conn]string
 }
 
 func (pxy *BaseProxy) markActive() {
@@ -199,6 +214,71 @@ func (pxy *BaseProxy) startAuditConnection(sourceAddr string) *audit.Connection 
 		SourceAddr:  sourceAddr,
 		TargetAddr:  localIP,
 		TargetPort:  pxy.LocalPort,
+	})
+}
+
+func (pxy *BaseProxy) trackUserConn(conn net.Conn) {
+	pxy.userConnMu.Lock()
+	if pxy.userConns == nil {
+		pxy.userConns = make(map[net.Conn]string)
+	}
+	pxy.userConns[conn] = conn.RemoteAddr().String()
+	pxy.userConnMu.Unlock()
+}
+
+func (pxy *BaseProxy) untrackUserConn(conn net.Conn) {
+	pxy.userConnMu.Lock()
+	delete(pxy.userConns, conn)
+	pxy.userConnMu.Unlock()
+}
+
+// RejectDisallowedUserConns closes live user connections that no longer match
+// the current access rules.
+func (pxy *BaseProxy) RejectDisallowedUserConns(allowed func(string) (bool, string)) {
+	if allowed == nil {
+		return
+	}
+	pxy.userConnMu.Lock()
+	var rejected []net.Conn
+	for conn, addr := range pxy.userConns {
+		if ok, _ := allowed(addr); !ok {
+			rejected = append(rejected, conn)
+		}
+	}
+	pxy.userConnMu.Unlock()
+	for _, conn := range rejected {
+		_ = conn.Close()
+	}
+}
+
+// allowUserConn applies the region/IP access rules to an end-user connection.
+func (pxy *BaseProxy) allowUserConn(addr string) (bool, string) {
+	if pxy.accessCtrl == nil || addr == "" {
+		return true, ""
+	}
+	return pxy.accessCtrl.Allowed(addr)
+}
+
+// logUserAccessDenied records a user connection rejected by access control.
+func (pxy *BaseProxy) logUserAccessDenied(addr, reason string) {
+	xl := xlog.FromContextSafe(pxy.Context())
+	xl.Warnf("reject user connection [%s]: %s", addr, reason)
+	recorder := audit.Default()
+	if recorder == nil {
+		return
+	}
+	proxyName, proxyType := "", ""
+	if configurer := pxy.GetConfigurer(); configurer != nil {
+		cfg := configurer.GetBaseConfig()
+		proxyName, proxyType = cfg.Name, cfg.Type
+	}
+	recorder.LogClientAccess(audit.ClientAccessInfo{
+		IP:        addr,
+		Category:  models.AuditAccessCategoryUserAccess,
+		Reason:    reason,
+		ProxyName: proxyName,
+		ProxyType: proxyType,
+		Allowed:   false,
 	})
 }
 
@@ -314,6 +394,13 @@ func (pxy *BaseProxy) handleUserTCPConnection(userConn net.Conn) {
 	xl := xlog.FromContextSafe(pxy.Context())
 	defer userConn.Close()
 
+	if ok, reason := pxy.allowUserConn(userConn.RemoteAddr().String()); !ok {
+		pxy.logUserAccessDenied(userConn.RemoteAddr().String(), reason)
+		return
+	}
+	pxy.trackUserConn(userConn)
+	defer pxy.untrackUserConn(userConn)
+
 	serverCfg := pxy.serverCfg
 	cfg := pxy.configurer.GetBaseConfig()
 	// server plugin hook
@@ -392,6 +479,9 @@ type Options struct {
 	LocalPort          int
 	RemotePort         int
 	ClientAddr         string
+	// AccessController filters incoming end-user connections with the same
+	// region/IP rules used for supnetc logins.
+	AccessController UserAccessController
 }
 
 func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
@@ -417,6 +507,7 @@ func NewProxy(ctx context.Context, options *Options) (pxy Proxy, err error) {
 		userInfo:      options.UserInfo,
 		loginMsg:      options.LoginMsg,
 		clientAddr:    options.ClientAddr,
+		accessCtrl:    options.AccessController,
 		configurer:    configurer,
 		LocalIP:       options.LocalIP,
 		LocalPort:     options.LocalPort,

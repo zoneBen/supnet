@@ -67,6 +67,9 @@ type UDPProxy struct {
 	auditMu       sync.Mutex
 	auditSessions map[string]*udpAuditSession
 	auditStopped  bool
+
+	denyMu       sync.Mutex
+	denyLoggedAt map[string]int64
 }
 
 // udpAuditSession aggregates traffic for one remote UDP endpoint.
@@ -114,6 +117,30 @@ func (pxy *UDPProxy) finishUDPAudit() {
 		}
 	}
 	pxy.auditSessions = nil
+}
+
+// allowUserUDP applies access control per source address. Audit writes are
+// throttled per source IP so a blocked peer cannot flood the audit table.
+func (pxy *UDPProxy) allowUserUDP(addr *net.UDPAddr) bool {
+	if addr == nil {
+		return true
+	}
+	ok, reason := pxy.allowUserConn(addr.String())
+	if ok {
+		return true
+	}
+	now := time.Now().Unix()
+	key := addr.IP.String()
+	pxy.denyMu.Lock()
+	if pxy.denyLoggedAt == nil {
+		pxy.denyLoggedAt = make(map[string]int64)
+	}
+	if now-pxy.denyLoggedAt[key] >= 30 {
+		pxy.denyLoggedAt[key] = now
+		pxy.logUserAccessDenied(addr.String(), reason)
+	}
+	pxy.denyMu.Unlock()
+	return false
 }
 
 func NewUDPProxy(baseProxy *BaseProxy) Proxy {
@@ -294,7 +321,7 @@ func (pxy *UDPProxy) Run() (remoteAddr string, err error) {
 	// Response will be wrapped to be forwarded by work connection to server.
 	// Close readCh and sendCh at the end.
 	go func() {
-		udp.ForwardUserConnObserved(udpConn, pxy.readCh, pxy.sendCh, int(pxy.serverCfg.UDPPacketSize), pxy.observeUDP)
+		udp.ForwardUserConnFiltered(udpConn, pxy.readCh, pxy.sendCh, int(pxy.serverCfg.UDPPacketSize), pxy.observeUDP, pxy.allowUserUDP)
 		pxy.Close()
 	}()
 	return remoteAddr, nil

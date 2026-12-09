@@ -43,8 +43,12 @@ func GetContent(m *msg.UDPPacket) (buf []byte, err error) {
 // for datagrams sent by the remote user towards the target.
 type PacketObserver func(source *net.UDPAddr, fromUser bool, size int)
 
+// PacketFilter decides whether a user datagram may be forwarded. Returning
+// false drops the packet.
+type PacketFilter func(source *net.UDPAddr) bool
+
 func ForwardUserConn(udpConn *net.UDPConn, readCh <-chan *msg.UDPPacket, sendCh chan<- *msg.UDPPacket, bufSize int) {
-	ForwardUserConnObserved(udpConn, readCh, sendCh, bufSize, nil)
+	ForwardUserConnFiltered(udpConn, readCh, sendCh, bufSize, nil, nil)
 }
 
 // ForwardUserConnObserved is ForwardUserConn with an optional packet observer.
@@ -54,6 +58,19 @@ func ForwardUserConnObserved(
 	sendCh chan<- *msg.UDPPacket,
 	bufSize int,
 	observe PacketObserver,
+) {
+	ForwardUserConnFiltered(udpConn, readCh, sendCh, bufSize, observe, nil)
+}
+
+// ForwardUserConnFiltered is ForwardUserConnObserved with an optional user
+// packet filter.
+func ForwardUserConnFiltered(
+	udpConn *net.UDPConn,
+	readCh <-chan *msg.UDPPacket,
+	sendCh chan<- *msg.UDPPacket,
+	bufSize int,
+	observe PacketObserver,
+	filter PacketFilter,
 ) {
 	// read
 	go func() {
@@ -76,6 +93,9 @@ func ForwardUserConnObserved(
 		n, remoteAddr, err := udpConn.ReadFromUDP(buf)
 		if err != nil {
 			return
+		}
+		if filter != nil && !filter(remoteAddr) {
+			continue
 		}
 		// buf[:n] will be encoded to string, so the bytes can be reused
 		udpMsg := NewUDPPacket(buf[:n], nil, remoteAddr)

@@ -327,6 +327,14 @@ func (rp *HTTPReverseProxy) ServeHTTP(rw http.ResponseWriter, req *http.Request)
 	}
 
 	newreq := rp.injectRequestInfoToCtx(req)
+	if rc, ok := newreq.Context().Value(RouteConfigKey).(*RouteConfig); ok && rc != nil && rc.CheckAccess != nil {
+		if info, ok := newreq.Context().Value(RouteInfoKey).(*RequestRouteInfo); ok && info != nil {
+			if err := rc.CheckAccess(info.RemoteAddr); err != nil {
+				http.Error(rw, http.StatusText(http.StatusForbidden), http.StatusForbidden)
+				return
+			}
+		}
+	}
 	if req.Method == http.MethodConnect {
 		rp.connectHandler(rw, newreq)
 	} else {

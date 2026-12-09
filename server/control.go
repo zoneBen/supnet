@@ -541,6 +541,12 @@ func (ctl *Control) RegisterProxy(pxyMsg *msg.NewProxy) (remoteAddr string, err 
 		RunID: ctl.runID,
 	}
 
+	// Reuse the same region/IP rules for incoming end-user connections.
+	var accessCtrl proxy.UserAccessController
+	if ctl.service != nil && ctl.service.accessCtrl != nil {
+		accessCtrl = ctl.service.accessCtrl
+	}
+
 	// NewProxy will return an interface Proxy.
 	// In fact, it creates different proxies based on the proxy type. We just call run() here.
 	pxy, err := proxy.NewProxy(ctl.ctx, &proxy.Options{
@@ -555,6 +561,7 @@ func (ctl *Control) RegisterProxy(pxyMsg *msg.NewProxy) (remoteAddr string, err 
 		LocalPort:          pxyMsg.LocalPort,
 		RemotePort:         pxyMsg.RemotePort,
 		ClientAddr:         ctl.conn.RemoteAddr().String(),
+		AccessController:   accessCtrl,
 	})
 	if err != nil {
 		return remoteAddr, err

@@ -947,7 +947,7 @@ var routes = [{
     path: 'access-control',
     name: 'AccessControl',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 408).then(__webpack_require__.bind(__webpack_require__, 8408));
+      return __webpack_require__.e(/* import() */ 490).then(__webpack_require__.bind(__webpack_require__, 490));
     },
     meta: {
       requiresAuth: true,
@@ -977,7 +977,7 @@ var routes = [{
     path: 'audit',
     name: 'Audit',
     component: function component() {
-      return __webpack_require__.e(/* import() */ 375).then(__webpack_require__.bind(__webpack_require__, 9756));
+      return __webpack_require__.e(/* import() */ 379).then(__webpack_require__.bind(__webpack_require__, 1379));
     },
     meta: {
       requiresAuth: true,

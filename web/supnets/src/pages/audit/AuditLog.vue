@@ -157,6 +157,7 @@
               <a-select-option value="blacklist">黑名单</a-select-option>
               <a-select-option value="quota">客户端额度</a-select-option>
               <a-select-option value="license">授权校验</a-select-option>
+              <a-select-option value="user-access">用户访问</a-select-option>
             </a-select>
             <a-range-picker v-model:value="accessQuery.range" style="width: 250px" @change="searchAccess" />
             <a-button type="primary" @click="searchAccess">查询</a-button>
@@ -176,8 +177,8 @@
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'time'">{{ formatTime(record.createdAt) }}</template>
               <template v-else-if="column.key === 'identity'">
-                <div class="mono">{{ record.machineCode || '-' }}</div>
-                <div class="muted">{{ record.hostname || '-' }}</div>
+                <div class="mono">{{ record.machineCode || record.proxyName || '-' }}</div>
+                <div class="muted">{{ record.hostname || (record.proxyType ? record.proxyType.toUpperCase() : '-') }}</div>
                 <div class="muted mono">{{ record.runId || '-' }}</div>
               </template>
               <template v-else-if="column.key === 'ip'">
@@ -505,7 +506,8 @@ function accessCategoryText(category) {
     'ip-access': '访问控制',
     blacklist: '黑名单',
     quota: '客户端额度',
-    license: '授权校验'
+    license: '授权校验',
+    'user-access': '用户访问'
   }[category] || category || '-';
 }
 
@@ -514,7 +516,8 @@ function accessCategoryColor(category) {
     'ip-access': 'orange',
     blacklist: 'red',
     quota: 'gold',
-    license: 'purple'
+    license: 'purple',
+    'user-access': 'volcano'
   }[category] || 'default';
 }
 

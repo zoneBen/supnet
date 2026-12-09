@@ -15,6 +15,7 @@
 package proxy
 
 import (
+	"fmt"
 	"io"
 	"net"
 	"reflect"
@@ -64,6 +65,13 @@ func (pxy *HTTPProxy) Run() (remoteAddr string, err error) {
 		Username:        pxy.cfg.HTTPUser,
 		Password:        pxy.cfg.HTTPPassword,
 		CreateConnFn:    pxy.GetRealConn,
+		CheckAccess: func(remoteAddr string) error {
+			if ok, reason := pxy.allowUserConn(remoteAddr); !ok {
+				pxy.logUserAccessDenied(remoteAddr, reason)
+				return fmt.Errorf("access denied: %s", reason)
+			}
+			return nil
+		},
 	}
 
 	locations := pxy.cfg.Locations
@@ -153,6 +161,10 @@ func (pxy *HTTPProxy) Run() (remoteAddr string, err error) {
 
 func (pxy *HTTPProxy) GetRealConn(remoteAddr string) (workConn net.Conn, err error) {
 	xl := pxy.xl
+	if ok, reason := pxy.allowUserConn(remoteAddr); !ok {
+		pxy.logUserAccessDenied(remoteAddr, reason)
+		return nil, fmt.Errorf("access denied: %s", reason)
+	}
 	rAddr, errRet := net.ResolveTCPAddr("tcp", remoteAddr)
 	if errRet != nil {
 		xl.Warnf("resolve TCP addr [%s] error: %v", remoteAddr, errRet)

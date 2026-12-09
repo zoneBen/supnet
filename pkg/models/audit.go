@@ -35,10 +35,11 @@ const (
 
 // Audit client access categories.
 const (
-	AuditAccessCategoryIP        = "ip-access"
-	AuditAccessCategoryBlacklist = "blacklist"
-	AuditAccessCategoryQuota     = "quota"
-	AuditAccessCategoryLicense   = "license"
+	AuditAccessCategoryIP         = "ip-access"
+	AuditAccessCategoryBlacklist  = "blacklist"
+	AuditAccessCategoryQuota      = "quota"
+	AuditAccessCategoryLicense    = "license"
+	AuditAccessCategoryUserAccess = "user-access"
 )
 
 // AuditClientAccess records a supnetc admission decision. Denied entries are
@@ -53,6 +54,8 @@ type AuditClientAccess struct {
 	Category    string `gorm:"index" json:"category"`
 	Result      int    `gorm:"index" json:"result"` // 1 allowed, 2 denied
 	Reason      string `json:"reason"`
+	ProxyName   string `json:"proxyName"`
+	ProxyType   string `json:"proxyType"`
 	CreatedAt   int64  `gorm:"index" json:"createdAt"`
 }
 

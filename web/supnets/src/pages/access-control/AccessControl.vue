@@ -11,7 +11,7 @@
       <a-alert
         type="info"
         show-icon
-        message="开启后，登录连接会先经过区域与 IP 段规则校验；规则按 拒绝优先 → 允许 → 白名单兜底 的顺序生效。"
+        message="开启后，仅对用户访问转发端口的连接生效，不影响 supnetc 客户端登录；规则按 拒绝优先 → 允许 → 白名单兜底 的顺序生效。"
         style="margin-bottom: 16px"
       />
 

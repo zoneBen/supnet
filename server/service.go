@@ -869,20 +869,8 @@ func (svr *Service) handleConnection(ctx context.Context, conn net.Conn, interna
 	// TODO 流量处理入口
 	switch m := rawMsg.(type) {
 	case *msg.Login:
-		if svr.accessCtrl != nil {
-			remoteAddr := conn.RemoteAddr().String()
-			if ok, reason := svr.accessCtrl.Allowed(remoteAddr); !ok {
-				xl.Warnf("reject client %s: %s", remoteAddr, reason)
-				svr.observeClient(m, remoteAddr)
-				svr.recordClientAccessDenied(m, remoteAddr, models.AuditAccessCategoryIP, reason)
-				_ = msg.WriteMsg(conn, &msg.LoginResp{
-					Version: version.Full(),
-					Error:   "access denied: " + reason,
-				})
-				conn.Close()
-				return
-			}
-		}
+		// Access control applies to end users reaching proxied services, not
+		// to supnetc clients establishing their control connection.
 		// server plugin hook
 		content := &plugin.LoginContent{
 			Login:         *m,

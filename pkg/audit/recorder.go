@@ -147,6 +147,8 @@ type ClientAccessInfo struct {
 	IP          string
 	Category    string
 	Reason      string
+	ProxyName   string
+	ProxyType   string
 	Allowed     bool
 }
 
@@ -171,6 +173,8 @@ func (r *Recorder) LogClientAccess(info ClientAccessInfo) {
 		Category:    truncate(info.Category, 32),
 		Result:      result,
 		Reason:      truncate(info.Reason, 512),
+		ProxyName:   truncate(info.ProxyName, 128),
+		ProxyType:   truncate(info.ProxyType, 32),
 		CreatedAt:   time.Now().Unix(),
 	}
 	r.enqueue(func() {

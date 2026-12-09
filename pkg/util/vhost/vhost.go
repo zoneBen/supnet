@@ -106,6 +106,10 @@ type CreateConnFunc func(remoteAddr string) (net.Conn, error)
 
 type CreateConnByEndpointFunc func(endpoint, remoteAddr string) (net.Conn, error)
 
+// CheckAccessFunc rejects a request before it is proxied. Returning an error
+// produces a 403 response.
+type CheckAccessFunc func(remoteAddr string) error
+
 // RouteConfig is the params used to match HTTP requests
 type RouteConfig struct {
 	Domain          string
@@ -120,6 +124,7 @@ type RouteConfig struct {
 	CreateConnFn           CreateConnFunc
 	ChooseEndpointFn       ChooseEndpointFunc
 	CreateConnByEndpointFn CreateConnByEndpointFunc
+	CheckAccess            CheckAccessFunc
 }
 
 // listen for a new domain name, if rewriteHost is not empty and rewriteHost func is not nil,

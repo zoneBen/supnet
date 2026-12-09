@@ -70,6 +70,7 @@ func (svr *Service) UpdateAccessControl(w http.ResponseWriter, r *http.Request) 
 		writeAccessJSON(w, 400, err.Error(), nil)
 		return
 	}
+	svr.revokeDisallowedUserConns()
 	if svr.accessSettingService != nil {
 		if err := svr.accessSettingService.Save(cfg); err != nil {
 			writeAccessJSON(w, 500, "persist failed: "+err.Error(), nil)
@@ -77,6 +78,17 @@ func (svr *Service) UpdateAccessControl(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	writeAccessJSON(w, 200, "", cfg)
+}
+
+// revokeDisallowedUserConns closes live user connections that the updated
+// access rules no longer permit. New connections are checked at accept time.
+func (svr *Service) revokeDisallowedUserConns() {
+	if svr.accessCtrl == nil || svr.pxyManager == nil {
+		return
+	}
+	for _, pxy := range svr.pxyManager.GetPxys() {
+		pxy.RejectDisallowedUserConns(svr.accessCtrl.Allowed)
+	}
 }
 
 // LookupIP resolves the region of an IP address.
