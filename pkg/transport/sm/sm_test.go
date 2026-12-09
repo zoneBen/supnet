@@ -2,6 +2,7 @@ package sm
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"net"
 	"testing"
@@ -159,6 +160,123 @@ func TestServerPassthroughWhenNotRequired(t *testing.T) {
 	if string(buf) != "plain-data" {
 		t.Fatalf("got %q", buf)
 	}
+}
+
+// TestConcurrentFullDuplex guards against sharing one cipher instance between
+// the read and write paths. Full-duplex traffic is the normal case for a
+// multiplexed control connection, and the underlying SM4 cipher is not
+// concurrency-safe.
+func TestConcurrentFullDuplex(t *testing.T) {
+	cli, srv := handshake(t, []byte("test-token-123"))
+	defer cli.Close()
+	defer srv.Close()
+
+	const (
+		rounds = 200
+		size   = 4096
+	)
+	payloadA := bytes.Repeat([]byte{0xA5}, size)
+	payloadB := bytes.Repeat([]byte{0x5A}, size)
+
+	type writeJob struct {
+		name    string
+		conn    net.Conn
+		payload []byte
+	}
+	type readJob struct {
+		name   string
+		conn   net.Conn
+		expect []byte
+	}
+	writes := []writeJob{
+		{name: "client->server", conn: cli, payload: payloadA},
+		{name: "server->client", conn: srv, payload: payloadB},
+	}
+	reads := []readJob{
+		{name: "server<-client", conn: srv, expect: payloadA},
+		{name: "client<-server", conn: cli, expect: payloadB},
+	}
+
+	errCh := make(chan error, 4)
+	for _, j := range writes {
+		j := j
+		go func() {
+			for i := 0; i < rounds; i++ {
+				if _, err := j.conn.Write(j.payload); err != nil {
+					errCh <- fmt.Errorf("%s write: %w", j.name, err)
+					return
+				}
+			}
+			errCh <- nil
+		}()
+	}
+	for _, j := range reads {
+		j := j
+		go func() {
+			buf := make([]byte, len(j.expect))
+			for i := 0; i < rounds; i++ {
+				if _, err := io.ReadFull(j.conn, buf); err != nil {
+					errCh <- fmt.Errorf("%s read: %w", j.name, err)
+					return
+				}
+				if !bytes.Equal(buf, j.expect) {
+					errCh <- fmt.Errorf("%s: %w", j.name, errMismatch)
+					return
+				}
+			}
+			errCh <- nil
+		}()
+	}
+
+	for i := 0; i < 4; i++ {
+		select {
+		case err := <-errCh:
+			if err != nil {
+				t.Fatal(err)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatal("full duplex timeout")
+		}
+	}
+}
+
+func handshake(t *testing.T, secret []byte) (client net.Conn, server net.Conn) {
+	t.Helper()
+
+	clientRaw, serverRaw := net.Pipe()
+	type result struct {
+		c   net.Conn
+		err error
+	}
+	srvCh := make(chan result, 1)
+	cliCh := make(chan result, 1)
+
+	go func() {
+		c, err := Server(serverRaw, secret, true)
+		srvCh <- result{c, err}
+	}()
+	go func() {
+		c, err := Client(clientRaw, secret)
+		cliCh <- result{c, err}
+	}()
+
+	for i := 0; i < 2; i++ {
+		select {
+		case r := <-srvCh:
+			if r.err != nil {
+				t.Fatalf("server handshake: %v", r.err)
+			}
+			server = r.c
+		case r := <-cliCh:
+			if r.err != nil {
+				t.Fatalf("client handshake: %v", r.err)
+			}
+			client = r.c
+		case <-time.After(3 * time.Second):
+			t.Fatal("handshake timeout")
+		}
+	}
+	return client, server
 }
 
 var errMismatch = &mismatchError{}

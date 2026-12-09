@@ -190,7 +190,13 @@ func deriveKey(secret, clientNonce, serverNonce []byte) []byte {
 // conn is an authenticated, encrypted net.Conn using SM4-GCM frames.
 type conn struct {
 	net.Conn
-	aead     cipher.AEAD
+	// encAEAD and decAEAD must be separate instances. tjfoc/gmsm's SM4 cipher
+	// keeps scratch buffers on the cipher object, so Encrypt is not safe for
+	// concurrent use. Seal (write path) and Open (read path) run on different
+	// goroutines; sharing one AEAD corrupts frames under full-duplex traffic
+	// and surfaces as spurious authentication failures.
+	encAEAD  cipher.AEAD
+	decAEAD  cipher.AEAD
 	encNonce [12]byte
 	decNonce [12]byte
 	encSeq   uint64
@@ -202,7 +208,7 @@ type conn struct {
 	err error
 }
 
-func newConn(c net.Conn, key []byte, direction byte) (net.Conn, error) {
+func newGCM(key []byte) (cipher.AEAD, error) {
 	block, err := sm4.NewCipher(key)
 	if err != nil {
 		return nil, fmt.Errorf("sm: create cipher: %w", err)
@@ -211,7 +217,19 @@ func newConn(c net.Conn, key []byte, direction byte) (net.Conn, error) {
 	if err != nil {
 		return nil, fmt.Errorf("sm: create gcm: %w", err)
 	}
-	cc := &conn{Conn: c, aead: aead}
+	return aead, nil
+}
+
+func newConn(c net.Conn, key []byte, direction byte) (net.Conn, error) {
+	encAEAD, err := newGCM(key)
+	if err != nil {
+		return nil, err
+	}
+	decAEAD, err := newGCM(key)
+	if err != nil {
+		return nil, err
+	}
+	cc := &conn{Conn: c, encAEAD: encAEAD, decAEAD: decAEAD}
 	// Nonces are (direction || counter) so the two directions never collide
 	// even though both use the same session key. The sender and receiver must
 	// agree on the direction byte, so each side encodes with its own direction
@@ -244,7 +262,7 @@ func (c *conn) Write(p []byte) (int, error) {
 		chunk := p[:n]
 		setCounter(&c.encNonce, c.encSeq)
 		c.encSeq++
-		sealed := c.aead.Seal(nil, c.encNonce[:], chunk, nil)
+		sealed := c.encAEAD.Seal(nil, c.encNonce[:], chunk, nil)
 
 		var header [4]byte
 		binary.BigEndian.PutUint32(header[:], uint32(len(sealed)))
@@ -286,7 +304,7 @@ func (c *conn) readFrame() ([]byte, error) {
 		return nil, err
 	}
 	size := binary.BigEndian.Uint32(header[:])
-	if size == 0 || size > uint32(maxFrameSize+c.aead.Overhead()) {
+	if size == 0 || size > uint32(maxFrameSize+c.decAEAD.Overhead()) {
 		return nil, ErrFrame
 	}
 	sealed := make([]byte, size)
@@ -295,7 +313,7 @@ func (c *conn) readFrame() ([]byte, error) {
 	}
 	setCounter(&c.decNonce, c.decSeq)
 	c.decSeq++
-	plain, err := c.aead.Open(nil, c.decNonce[:], sealed, nil)
+	plain, err := c.decAEAD.Open(nil, c.decNonce[:], sealed, nil)
 	if err != nil {
 		return nil, ErrAuth
 	}
