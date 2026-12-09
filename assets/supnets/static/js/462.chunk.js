@@ -1,7 +1,7 @@
 "use strict";
-(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[640],{
+(self["webpackChunksupnets_web"] = self["webpackChunksupnets_web"] || []).push([[462],{
 
-/***/ 369
+/***/ 6236
 (module, __webpack_exports__, __webpack_require__) {
 
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
@@ -17,30 +17,30 @@
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_1___default()((_node_modules_css_loader_dist_runtime_sourceMaps_js__WEBPACK_IMPORTED_MODULE_0___default()));
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, `
-.download-page[data-v-7cb22647] {
+.download-page[data-v-2829ef91] {
   padding: 24px;
 }
-.target[data-v-7cb22647] {
+.target[data-v-2829ef91] {
   font-family: monospace;
 }
-.url[data-v-7cb22647] {
+.url[data-v-2829ef91] {
   color: rgba(0, 0, 0, 0.45);
   font-size: 12px;
   word-break: break-all;
 }
-.err[data-v-7cb22647] {
+.err[data-v-2829ef91] {
   color: #cf1322;
   font-size: 12px;
   margin-top: 4px;
 }
-`, "",{"version":3,"sources":["webpack://./src/pages/downloads/DownloadList.vue"],"names":[],"mappings":";AAsNA;EACE,aAAa;AACf;AACA;EACE,sBAAsB;AACxB;AACA;EACE,0BAA0B;EAC1B,eAAe;EACf,qBAAqB;AACvB;AACA;EACE,cAAc;EACd,eAAe;EACf,eAAe;AACjB","sourcesContent":["<template>\n  <div class=\"download-page\">\n    <a-card title=\"下发下载任务\" :bordered=\"false\">\n      <a-form layout=\"vertical\" @finish=\"submit\">\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"8\">\n            <a-form-item label=\"目标客户端\" required>\n              <a-select\n                v-model:value=\"form.clientId\"\n                show-search\n                placeholder=\"选择在线客户端\"\n                option-filter-prop=\"label\"\n                :loading=\"loadingClients\"\n              >\n                <a-select-option\n                  v-for=\"c in clients\"\n                  :key=\"c.id\"\n                  :value=\"c.id\"\n                  :label=\"`${c.name || c.hostname || c.id} (${c.ip || '-'})`\"\n                >\n                  {{ c.name || c.hostname || c.id }} ({{ c.ip || '-' }})\n                </a-select-option>\n              </a-select>\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"16\">\n            <a-form-item label=\"下载地址 URL\" required>\n              <a-input v-model:value=\"form.url\" placeholder=\"https://example.com/file.tar.gz\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"10\">\n            <a-form-item label=\"保存路径\" required>\n              <a-input v-model:value=\"form.savePath\" placeholder=\"/tmp/file.tar.gz 或 C:\\\\tmp\\\\file.zip\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"8\">\n            <a-form-item label=\"SHA256 校验（可选）\">\n              <a-input v-model:value=\"form.sha256\" placeholder=\"下载完成后校验，不匹配则失败\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"3\">\n            <a-form-item label=\"超时（秒）\">\n              <a-input-number v-model:value=\"form.timeout\" :min=\"1\" :max=\"86400\" style=\"width: 100%\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"3\">\n            <a-form-item label=\" \">\n              <a-button type=\"primary\" html-type=\"submit\" :loading=\"submitting\" block>下发</a-button>\n            </a-form-item>\n          </a-col>\n        </a-row>\n      </a-form>\n    </a-card>\n\n    <a-card title=\"下载任务\" :bordered=\"false\" style=\"margin-top: 16px\">\n      <template #extra>\n        <a-space>\n          <a-button :loading=\"loadingTasks\" @click=\"loadTasks\">刷新</a-button>\n        </a-space>\n      </template>\n      <a-table\n        :columns=\"columns\"\n        :data-source=\"tasks\"\n        :row-key=\"(r) => r.taskId\"\n        :pagination=\"{ pageSize: 10 }\"\n        size=\"middle\"\n      >\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'status'\">\n            <a-tag :color=\"statusColor(record.status)\">{{ statusText(record.status) }}</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'progress'\">\n            <a-progress\n              :percent=\"record.progress || 0\"\n              :status=\"record.status === 'failed' ? 'exception' : record.status === 'success' ? 'success' : 'active'\"\n              size=\"small\"\n            />\n          </template>\n          <template v-else-if=\"column.key === 'size'\">\n            {{ formatBytes(record.received) }}<span v-if=\"record.total > 0\"> / {{ formatBytes(record.total) }}</span>\n          </template>\n          <template v-else-if=\"column.key === 'target'\">\n            <div class=\"target\">{{ record.savePath }}</div>\n            <div class=\"url\">{{ record.url }}</div>\n            <div v-if=\"record.error\" class=\"err\">{{ record.error }}</div>\n          </template>\n          <template v-else-if=\"column.key === 'time'\">\n            {{ formatTime(record.updatedAt) }}\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n  </div>\n</template>\n\n<script setup>\nimport { ref, reactive, onMounted, onBeforeUnmount } from 'vue';\nimport { message } from 'ant-design-vue';\nimport { getClientList } from '@/api/client';\nimport { startDownload, getDownloadTasks } from '@/api/download';\n\nconst clients = ref([]);\nconst tasks = ref([]);\nconst loadingClients = ref(false);\nconst loadingTasks = ref(false);\nconst submitting = ref(false);\nlet timer = null;\n\nconst form = reactive({\n  clientId: undefined,\n  url: '',\n  savePath: '',\n  sha256: '',\n  timeout: 600\n});\n\nconst columns = [\n  { title: '客户端', dataIndex: 'clientId', key: 'clientId', width: 180, ellipsis: true },\n  { title: '目标 / 来源', key: 'target' },\n  { title: '状态', key: 'status', width: 100 },\n  { title: '进度', key: 'progress', width: 160 },\n  { title: '大小', key: 'size', width: 160 },\n  { title: '更新时间', key: 'time', width: 180 }\n];\n\nfunction statusText(s) {\n  return { pending: '排队中', running: '下载中', success: '成功', failed: '失败' }[s] || s || '-';\n}\n\nfunction statusColor(s) {\n  return { pending: 'default', running: 'processing', success: 'success', failed: 'error' }[s] || 'default';\n}\n\nfunction formatBytes(n) {\n  if (!n || n <= 0) return '0 B';\n  const units = ['B', 'KB', 'MB', 'GB', 'TB'];\n  let v = n;\n  let i = 0;\n  while (v >= 1024 && i < units.length - 1) {\n    v /= 1024;\n    i++;\n  }\n  return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;\n}\n\nfunction formatTime(ts) {\n  if (!ts) return '-';\n  return new Date(ts * 1000).toLocaleString();\n}\n\nasync function loadClients() {\n  loadingClients.value = true;\n  try {\n    const res = await getClientList();\n    clients.value = Array.isArray(res) ? res : (res.data || []);\n  } catch (err) {\n    message.error(err.message || '加载客户端失败');\n  } finally {\n    loadingClients.value = false;\n  }\n}\n\nasync function loadTasks() {\n  loadingTasks.value = true;\n  try {\n    tasks.value = await getDownloadTasks();\n  } catch (err) {\n    message.error(err.message || '加载下载任务失败');\n  } finally {\n    loadingTasks.value = false;\n  }\n}\n\nasync function submit() {\n  if (!form.clientId) {\n    message.warning('请选择目标客户端');\n    return;\n  }\n  if (!form.url || !form.savePath) {\n    message.warning('下载地址与保存路径均为必填');\n    return;\n  }\n  submitting.value = true;\n  try {\n    await startDownload(form.clientId, {\n      url: form.url,\n      savePath: form.savePath,\n      sha256: form.sha256,\n      timeout: form.timeout\n    });\n    message.success('下载任务已下发');\n    form.url = '';\n    form.sha256 = '';\n    await loadTasks();\n  } catch (err) {\n    message.error(err.message || '下发失败');\n  } finally {\n    submitting.value = false;\n  }\n}\n\nonMounted(async () => {\n  await Promise.all([loadClients(), loadTasks()]);\n  timer = setInterval(loadTasks, 2000);\n});\n\nonBeforeUnmount(() => {\n  if (timer) clearInterval(timer);\n});\n</script>\n\n<style scoped>\n.download-page {\n  padding: 24px;\n}\n.target {\n  font-family: monospace;\n}\n.url {\n  color: rgba(0, 0, 0, 0.45);\n  font-size: 12px;\n  word-break: break-all;\n}\n.err {\n  color: #cf1322;\n  font-size: 12px;\n  margin-top: 4px;\n}\n</style>\n"],"sourceRoot":""}]);
+`, "",{"version":3,"sources":["webpack://./src/pages/downloads/DownloadList.vue"],"names":[],"mappings":";AAsNA;EACE,aAAa;AACf;AACA;EACE,sBAAsB;AACxB;AACA;EACE,0BAA0B;EAC1B,eAAe;EACf,qBAAqB;AACvB;AACA;EACE,cAAc;EACd,eAAe;EACf,eAAe;AACjB","sourcesContent":["<template>\n  <div class=\"download-page\">\n    <a-card title=\"下发下载任务\" :bordered=\"false\">\n      <a-form :model=\"form\" layout=\"vertical\" @finish=\"submit\">\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"8\">\n            <a-form-item label=\"目标客户端\" required>\n              <a-select\n                v-model:value=\"form.clientId\"\n                show-search\n                placeholder=\"选择在线客户端\"\n                option-filter-prop=\"label\"\n                :loading=\"loadingClients\"\n              >\n                <a-select-option\n                  v-for=\"c in clients\"\n                  :key=\"c.id\"\n                  :value=\"c.id\"\n                  :label=\"`${c.name || c.hostname || c.id} (${c.ip || '-'})`\"\n                >\n                  {{ c.name || c.hostname || c.id }} ({{ c.ip || '-' }})\n                </a-select-option>\n              </a-select>\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"16\">\n            <a-form-item label=\"下载地址 URL\" required>\n              <a-input v-model:value=\"form.url\" placeholder=\"https://example.com/file.tar.gz\" />\n            </a-form-item>\n          </a-col>\n        </a-row>\n        <a-row :gutter=\"16\">\n          <a-col :xs=\"24\" :md=\"10\">\n            <a-form-item label=\"保存路径\" required>\n              <a-input v-model:value=\"form.savePath\" placeholder=\"/tmp/file.tar.gz 或 C:\\\\tmp\\\\file.zip\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"8\">\n            <a-form-item label=\"SHA256 校验（可选）\">\n              <a-input v-model:value=\"form.sha256\" placeholder=\"下载完成后校验，不匹配则失败\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"3\">\n            <a-form-item label=\"超时（秒）\">\n              <a-input-number v-model:value=\"form.timeout\" :min=\"1\" :max=\"86400\" style=\"width: 100%\" />\n            </a-form-item>\n          </a-col>\n          <a-col :xs=\"24\" :md=\"3\">\n            <a-form-item label=\" \">\n              <a-button type=\"primary\" html-type=\"submit\" :loading=\"submitting\" block>下发</a-button>\n            </a-form-item>\n          </a-col>\n        </a-row>\n      </a-form>\n    </a-card>\n\n    <a-card title=\"下载任务\" :bordered=\"false\" style=\"margin-top: 16px\">\n      <template #extra>\n        <a-space>\n          <a-button :loading=\"loadingTasks\" @click=\"loadTasks\">刷新</a-button>\n        </a-space>\n      </template>\n      <a-table\n        :columns=\"columns\"\n        :data-source=\"tasks\"\n        :row-key=\"(r) => r.taskId\"\n        :pagination=\"{ pageSize: 10 }\"\n        size=\"middle\"\n      >\n        <template #bodyCell=\"{ column, record }\">\n          <template v-if=\"column.key === 'status'\">\n            <a-tag :color=\"statusColor(record.status)\">{{ statusText(record.status) }}</a-tag>\n          </template>\n          <template v-else-if=\"column.key === 'progress'\">\n            <a-progress\n              :percent=\"record.progress || 0\"\n              :status=\"record.status === 'failed' ? 'exception' : record.status === 'success' ? 'success' : 'active'\"\n              size=\"small\"\n            />\n          </template>\n          <template v-else-if=\"column.key === 'size'\">\n            {{ formatBytes(record.received) }}<span v-if=\"record.total > 0\"> / {{ formatBytes(record.total) }}</span>\n          </template>\n          <template v-else-if=\"column.key === 'target'\">\n            <div class=\"target\">{{ record.savePath }}</div>\n            <div class=\"url\">{{ record.url }}</div>\n            <div v-if=\"record.error\" class=\"err\">{{ record.error }}</div>\n          </template>\n          <template v-else-if=\"column.key === 'time'\">\n            {{ formatTime(record.updatedAt) }}\n          </template>\n        </template>\n      </a-table>\n    </a-card>\n  </div>\n</template>\n\n<script setup>\nimport { ref, reactive, onMounted, onBeforeUnmount } from 'vue';\nimport { message } from 'ant-design-vue';\nimport { getClientList } from '@/api/client';\nimport { startDownload, getDownloadTasks } from '@/api/download';\n\nconst clients = ref([]);\nconst tasks = ref([]);\nconst loadingClients = ref(false);\nconst loadingTasks = ref(false);\nconst submitting = ref(false);\nlet timer = null;\n\nconst form = reactive({\n  clientId: undefined,\n  url: '',\n  savePath: '',\n  sha256: '',\n  timeout: 600\n});\n\nconst columns = [\n  { title: '客户端', dataIndex: 'clientId', key: 'clientId', width: 180, ellipsis: true },\n  { title: '目标 / 来源', key: 'target' },\n  { title: '状态', key: 'status', width: 100 },\n  { title: '进度', key: 'progress', width: 160 },\n  { title: '大小', key: 'size', width: 160 },\n  { title: '更新时间', key: 'time', width: 180 }\n];\n\nfunction statusText(s) {\n  return { pending: '排队中', running: '下载中', success: '成功', failed: '失败' }[s] || s || '-';\n}\n\nfunction statusColor(s) {\n  return { pending: 'default', running: 'processing', success: 'success', failed: 'error' }[s] || 'default';\n}\n\nfunction formatBytes(n) {\n  if (!n || n <= 0) return '0 B';\n  const units = ['B', 'KB', 'MB', 'GB', 'TB'];\n  let v = n;\n  let i = 0;\n  while (v >= 1024 && i < units.length - 1) {\n    v /= 1024;\n    i++;\n  }\n  return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`;\n}\n\nfunction formatTime(ts) {\n  if (!ts) return '-';\n  return new Date(ts * 1000).toLocaleString();\n}\n\nasync function loadClients() {\n  loadingClients.value = true;\n  try {\n    const res = await getClientList();\n    clients.value = Array.isArray(res) ? res : (res.data || []);\n  } catch (err) {\n    message.error(err.message || '加载客户端失败');\n  } finally {\n    loadingClients.value = false;\n  }\n}\n\nasync function loadTasks() {\n  loadingTasks.value = true;\n  try {\n    tasks.value = await getDownloadTasks();\n  } catch (err) {\n    message.error(err.message || '加载下载任务失败');\n  } finally {\n    loadingTasks.value = false;\n  }\n}\n\nasync function submit() {\n  if (!form.clientId) {\n    message.warning('请选择目标客户端');\n    return;\n  }\n  if (!form.url || !form.savePath) {\n    message.warning('下载地址与保存路径均为必填');\n    return;\n  }\n  submitting.value = true;\n  try {\n    await startDownload(form.clientId, {\n      url: form.url,\n      savePath: form.savePath,\n      sha256: form.sha256,\n      timeout: form.timeout\n    });\n    message.success('下载任务已下发');\n    form.url = '';\n    form.sha256 = '';\n    await loadTasks();\n  } catch (err) {\n    message.error(err.message || '下发失败');\n  } finally {\n    submitting.value = false;\n  }\n}\n\nonMounted(async () => {\n  await Promise.all([loadClients(), loadTasks()]);\n  timer = setInterval(loadTasks, 2000);\n});\n\nonBeforeUnmount(() => {\n  if (timer) clearInterval(timer);\n});\n</script>\n\n<style scoped>\n.download-page {\n  padding: 24px;\n}\n.target {\n  font-family: monospace;\n}\n.url {\n  color: rgba(0, 0, 0, 0.45);\n  font-size: 12px;\n  word-break: break-all;\n}\n.err {\n  color: #cf1322;\n  font-size: 12px;\n  margin-top: 4px;\n}\n</style>\n"],"sourceRoot":""}]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
 
 /***/ },
 
-/***/ 7640
+/***/ 4462
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 // ESM COMPAT FLAG
@@ -378,6 +378,7 @@ var _hoisted_5 = {
       }, {
         "default": (0,vue_esm_bundler/* withCtx */.k6)(function () {
           return [(0,vue_esm_bundler/* createVNode */.bF)(_component_a_form, {
+            model: form,
             layout: "vertical",
             onFinish: submit
           }, {
@@ -555,7 +556,7 @@ var _hoisted_5 = {
               })];
             }),
             _: 1 /* STABLE */
-          })];
+          }, 8 /* PROPS */, ["model"])];
         }),
         _: 1 /* STABLE */
       }), (0,vue_esm_bundler/* createVNode */.bF)(_component_a_card, {
@@ -645,9 +646,9 @@ var insertStyleElement_default = /*#__PURE__*/__webpack_require__.n(insertStyleE
 // EXTERNAL MODULE: ./node_modules/style-loader/dist/runtime/styleTagTransform.js
 var styleTagTransform = __webpack_require__(1113);
 var styleTagTransform_default = /*#__PURE__*/__webpack_require__.n(styleTagTransform);
-// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/downloads/DownloadList.vue?vue&type=style&index=0&id=7cb22647&scoped=true&lang=css
-var DownloadListvue_type_style_index_0_id_7cb22647_scoped_true_lang_css = __webpack_require__(369);
-;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/downloads/DownloadList.vue?vue&type=style&index=0&id=7cb22647&scoped=true&lang=css
+// EXTERNAL MODULE: ./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/downloads/DownloadList.vue?vue&type=style&index=0&id=2829ef91&scoped=true&lang=css
+var DownloadListvue_type_style_index_0_id_2829ef91_scoped_true_lang_css = __webpack_require__(6236);
+;// ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/vue-loader/dist/index.js??ruleSet[1].rules[9].use[0]!./src/pages/downloads/DownloadList.vue?vue&type=style&index=0&id=2829ef91&scoped=true&lang=css
 
       
       
@@ -669,14 +670,14 @@ options.setAttributes = (setAttributesWithoutAttributes_default());
 options.domAPI = (styleDomAPI_default());
 options.insertStyleElement = (insertStyleElement_default());
 
-var update = injectStylesIntoStyleTag_default()(DownloadListvue_type_style_index_0_id_7cb22647_scoped_true_lang_css/* default */.A, options);
+var update = injectStylesIntoStyleTag_default()(DownloadListvue_type_style_index_0_id_2829ef91_scoped_true_lang_css/* default */.A, options);
 
 
 
 
-       /* harmony default export */ const downloads_DownloadListvue_type_style_index_0_id_7cb22647_scoped_true_lang_css = (DownloadListvue_type_style_index_0_id_7cb22647_scoped_true_lang_css/* default */.A && DownloadListvue_type_style_index_0_id_7cb22647_scoped_true_lang_css/* default */.A.locals ? DownloadListvue_type_style_index_0_id_7cb22647_scoped_true_lang_css/* default */.A.locals : undefined);
+       /* harmony default export */ const downloads_DownloadListvue_type_style_index_0_id_2829ef91_scoped_true_lang_css = (DownloadListvue_type_style_index_0_id_2829ef91_scoped_true_lang_css/* default */.A && DownloadListvue_type_style_index_0_id_2829ef91_scoped_true_lang_css/* default */.A.locals ? DownloadListvue_type_style_index_0_id_2829ef91_scoped_true_lang_css/* default */.A.locals : undefined);
 
-;// ./src/pages/downloads/DownloadList.vue?vue&type=style&index=0&id=7cb22647&scoped=true&lang=css
+;// ./src/pages/downloads/DownloadList.vue?vue&type=style&index=0&id=2829ef91&scoped=true&lang=css
 
 // EXTERNAL MODULE: ./node_modules/vue-loader/dist/exportHelper.js
 var exportHelper = __webpack_require__(6262);
@@ -687,11 +688,11 @@ var exportHelper = __webpack_require__(6262);
 ;
 
 
-const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(DownloadListvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-7cb22647"]])
+const __exports__ = /*#__PURE__*/(0,exportHelper/* default */.A)(DownloadListvue_type_script_setup_true_lang_js, [['__scopeId',"data-v-2829ef91"]])
 
 /* harmony default export */ const DownloadList = (__exports__);
 
 /***/ }
 
 }]);
-//# sourceMappingURL=640.chunk.js.map
+//# sourceMappingURL=462.chunk.js.map

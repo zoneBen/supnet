@@ -957,7 +957,7 @@ var routes = [{
     path: 'downloads',
     name: 'Downloads',
     component: function component() {
-      return Promise.all(/* import() */[__webpack_require__.e(615), __webpack_require__.e(640)]).then(__webpack_require__.bind(__webpack_require__, 7640));
+      return Promise.all(/* import() */[__webpack_require__.e(615), __webpack_require__.e(462)]).then(__webpack_require__.bind(__webpack_require__, 4462));
     },
     meta: {
       requiresAuth: true,
